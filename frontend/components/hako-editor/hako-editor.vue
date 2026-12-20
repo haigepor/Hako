@@ -1,0 +1,41 @@
+<template>
+	<hako-sheet :title="title" @close="emit('close')">
+		<picker v-if="date" mode="date" :value="draft || today" :end="today" @change="draft = $event.detail.value">
+			<view class="input-box row">{{ format(draft) || '选择日期' }}</view>
+		</picker>
+		<input v-else class="input-box" :maxlength="limit || 32" v-model="draft" :placeholder="title" />
+		<view v-if="suggestions.length" class="suggestions">
+			<button v-for="item in suggestions" :key="item" class="pill soft" @click="draft = item">{{ format(item) }}</button>
+		</view>
+		<view v-if="error" class="error">{{ error }}</view>
+		<view class="decisions">
+			<button class="pill cancel" :disabled="busy" @click="emit('close')">取消</button>
+			<button class="pill" :disabled="busy || (!optional && !draft.trim())" @click="emit('confirm',draft.trim())">确定</button>
+		</view>
+	</hako-sheet>
+</template>
+
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
+	const props = defineProps<{
+		title: string; initial: string; suggestions: string[]; date?: boolean; optional?: boolean
+		limit?: number; busy?: boolean; error?: string
+	}>()
+	const emit = defineEmits<{ confirm: [value: string]; close: [] }>()
+	const draft = ref(props.initial)
+	const now = new Date()
+	const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+	function format(value: string) {
+		if (!props.date || !value) return value
+		const [, month, day] = value.split('-').map(Number)
+		return props.title === '选择生日' ? month + ' 月 ' + day + ' 日' : value.replace(/-/g, '.')
+	}
+</script>
+
+<style scoped>
+	.input-box { background: #f1f4f9; border-radius: 14px; padding: 0 16px; height: 56px; font-size: 16px; margin: 14px 0 19px; }
+	.suggestions { display: flex; flex-direction: column; gap: 6px; margin-bottom: 23px; }
+	.suggestions .pill { height: 44px; font-size: 15px; font-weight: 500; }
+	.decisions { margin-top: 0; }
+</style>
