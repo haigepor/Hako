@@ -1,3 +1,4 @@
+import { withProgress } from './progress'
 import { clearToken, getToken, saveToken } from '@/utils/session'
 
 export const apiOrigin = __HAKO_LOCAL_API__ || 'https://api.haioup.top'
@@ -44,6 +45,7 @@ async function runCloud(ticket:string) {
 // #endif
 
 type Options = {
+	silent?: boolean
 	cloud?: boolean
 	method?: UniNamespace.RequestOptions['method']
 	data?: Record<string, unknown>
@@ -66,6 +68,11 @@ function header(headers: unknown, name: string) {
 }
 
 export async function request<T>(path: `/${string}`, parse: (value: unknown) => T, options: Options = {}): Promise<T> {
+	const operation = send(path, parse, options)
+	return options.silent ? operation : withProgress(operation)
+}
+
+async function send<T>(path: `/${string}`, parse: (value: unknown) => T, options: Options): Promise<T> {
 	const auth = options.auth ?? 'required'
 	const token = getToken()
 	const headers: Record<string, string> = {}

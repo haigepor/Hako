@@ -83,6 +83,7 @@
 			</view>
 		</hako-sheet>
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

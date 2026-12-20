@@ -5,7 +5,7 @@
 			<image class="house" src="./static/invite.webp" mode="aspectFit" />
 			<view class="headline">双人空间加载失败</view>
 			<view class="subtitle">检查网络连接后再试试。</view>
-			<button class="pill" hover-class="pressed" @click="space.refresh">重新加载</button>
+			<button class="pill" hover-class="pressed" @click="space.refresh()">重新加载</button>
 		</view>
 		<hako-skeleton v-else-if="!space.signedIn || space.pair === undefined" label="正在读取空间" />
 		<template v-else-if="page === 'invite'">
@@ -100,6 +100,7 @@
 			</view>
 		</hako-sheet>
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
@@ -154,7 +155,7 @@
 			busy.value || checking || now.value < nextCheck) return
 		checking = true
 		nextCheck = now.value + 5000
-		try { await space.refresh() }
+		try { await space.refresh(true) }
 		finally { checking = false }
 	}, 1000)
 	onUnmounted(() => clearInterval(timer))

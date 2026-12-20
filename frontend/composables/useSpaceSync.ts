@@ -71,7 +71,7 @@ export function useSpaceSync(view: SyncView, enabled = () => true) {
 					// 先取得游标，再读快照；读快照期间的改动在下一次等待时补齐。
 					const query = revision === undefined ? '' : '?after=' + revision
 					const next = await request(`/couples/${id}/${channel}${query}`,
-						value => num(object(value).revision), { onTask: value => { task = value } })
+						value => num(object(value).revision), { silent: true, onTask: value => { task = value } })
 					task = undefined
 					if (stopped) return
 					if (next === revision && (channel !== 'meal-sync' || dinner.today === today())) {

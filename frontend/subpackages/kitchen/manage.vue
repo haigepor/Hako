@@ -199,6 +199,7 @@
 		</view>
 		</template>
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

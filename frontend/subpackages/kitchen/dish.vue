@@ -149,12 +149,13 @@
 		<hako-skeleton v-if="store.loading || auth.busy || (dish && connection !== 'retrying') || (space.signedIn && space.pair === undefined && !space.failed)" label="正在加载菜品" />
 		<hako-empty v-else-if="dish" failed title="菜品详情暂时无法同步" hint="网络恢复后会自动重试。" action="重新加载" @action="retryDetail" />
 		<hako-empty v-else-if="space.failed && !store.scope" art="/subpackages/kitchen/static/dine.webp"
-			title="双人空间加载失败" action="重新加载" @action="space.refresh" />
+			title="双人空间加载失败" action="重新加载" @action="space.refresh()" />
 		<hako-empty v-else-if="store.failure" art="/subpackages/kitchen/static/dine.webp"
 			title="菜品加载失败" :hint="store.failure" action="重新加载" @action="store.refresh(false)" />
 		<hako-empty v-else art="/subpackages/kitchen/static/not-found.webp" title="找不到这道菜"
 			hint="菜品可能已移除，或不在当前厨房里。" action="去选菜" @action="kitchen('choose')" />
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

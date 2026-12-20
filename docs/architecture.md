@@ -38,6 +38,12 @@ HBuilderX 从 `frontend/` 构建微信小程序。前后端各自管理依赖和
 - **图标**：统一用 [Heroicons](https://github.com/tailwindlabs/heroicons)。常规操作选 24/outline，紧凑状态选 20/solid。示例：`<hako-icon name="swatch" color="#fff" :size="20" />`。新增时在 `components/hako-icon/hako-icon.vue` 静态导入所需的 `.svg?raw` 并登记名称，保留 MIT 声明。与图标相邻的按钮文字负责说明用途。
 
 
+### 请求反馈
+
+每个注册页面在模板末尾放一次 `<hako-request-progress />`，和内容根节点并列，不随加载、错误或空态分支销毁。通过 [request](../frontend/api/request.ts) 发送的前台请求共用一条主题色进度线。超过 230 毫秒才显示，出现后至少显示 320 毫秒，最后一个请求结束才收起。进度线不拦截操作，提交按钮仍需防止重复点击。
+
+长轮询和后台定时检查传 `{ silent: true }`，例如[双人同步](../frontend/composables/useSpaceSync.ts)。图片下载、媒体上传和字体加载保留各自的进度或占位状态。
+
 ## 服务器与联调
 
 本地启动步骤见[项目首页](../README.md#本地运行)。API 默认监听 `127.0.0.1:3100`。进程从环境变量读取配置，`npm run dev` 和 `npm run migrate` 还会加载 backend 目录下的 `.env`。不要把本机配置打进镜像。用[镜像构建文件](../backend/Dockerfile)构建时，构建上下文为 `backend/`，容器服务需按实际网络设置 `HOST`、认证回调地址和数据库连接。

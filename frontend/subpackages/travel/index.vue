@@ -94,7 +94,7 @@
 							<text class="grow ellipsis">{{ item.preview || '添加第一站' }}</text>
 						</view>
 					</button>
-					<button v-if="space.failed" class="field" @click="space.refresh">双人空间加载失败，点此重试</button>
+					<button v-if="space.failed" class="field" @click="space.refresh()">双人空间加载失败，点此重试</button>
 					<view v-if="!trips.length && (auth.busy || syncing)" class="hint syncing">正在同步行程…</view>
 					<view v-else-if="!trips.length && !failed" class="first-trip">
 						<view class="trip-scene">
@@ -191,6 +191,7 @@
 			<button class="pill submit-trip" :disabled="busy" @click="submit">{{ existing ? '确认追加' : toSpace ? '创建双人行程' : '创建个人行程' }}</button>
 		</hako-sheet>
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
@@ -299,7 +300,7 @@
 			if (!id || !agreed.value || (!exploring.value && !personal.value) || trip.value || sheet.value || busy.value || syncing.value) return
 			const ticket = ++sequence
 			try {
-				const state = await travel(id).board()
+				const state = await travel(id).board(true)
 				if (ticket === sequence) board.value = state
 			} catch (error) {
 				if (ticket === sequence && error instanceof ApiError && error.status === 404) space.update(null)

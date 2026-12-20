@@ -46,6 +46,7 @@
 			<button class="pill" hover-class="pressed" @click="kitchen('menu')">{{ store.menuTitle }}{{ store.choices.length ? ' · ' + store.choices.length + ' 道菜' : '' }}</button>
 		</view>
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

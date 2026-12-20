@@ -96,6 +96,7 @@
 		</view>
 		<choice-sheet v-if="adjusting" :dish="adjusting" @close="adjusting = undefined" />
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

@@ -17,6 +17,7 @@
 		</view>
 		<view class="footer save"><button class="pill" hover-class="pressed" @click="finish">保存</button></view>
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

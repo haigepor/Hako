@@ -160,6 +160,7 @@
 		<archive-filter v-if="sheet" :album="tab === 'album'" :today="today" :filters="filters" @close="sheet = false" @apply="applyFilters" />
 		<story-media-viewer v-if="preview" :items="preview.items" :start="preview.start" :story="preview.story" @close="closePreview" @favorite="favorite" />
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

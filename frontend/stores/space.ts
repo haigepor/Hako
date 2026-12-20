@@ -33,12 +33,12 @@ export const useSpace = defineStore('space', () => {
 		dinner.customAnniversary = Boolean(value?.anniversary)
 	}
 
-	async function refresh() {
+	async function refresh(silent = false) {
 		if (!auth.signedIn || demo.value) return
 		const version = ++revision
 		failed.value = false
 		try {
-			const result = await current()
+			const result = await current(silent)
 			if (version === revision) update(result)
 		} catch {
 			if (version === revision) failed.value = true

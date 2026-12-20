@@ -21,6 +21,7 @@
 				@edit="beginEdit" @refresh="load" @deleted="deleted" />
 		</template>
 	</view>
+	<hako-request-progress />
 </template>
 <script setup lang="ts">
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'

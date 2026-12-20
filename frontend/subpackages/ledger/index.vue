@@ -186,6 +186,7 @@
 			<hako-skeleton v-else label="正在读取账单" />
 		</template>
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

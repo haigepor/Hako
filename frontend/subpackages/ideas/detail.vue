@@ -141,6 +141,7 @@
 		<hako-empty v-else-if="error" failed :title="error" action="重新加载" @action="load" />
 		<hako-skeleton v-else label="正在加载灵感" />
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

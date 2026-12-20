@@ -11,6 +11,7 @@
 		</view>
 		<view class="footer save"><button class="pill" @click="back">返回</button></view>
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

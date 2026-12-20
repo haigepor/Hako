@@ -32,11 +32,11 @@ function space(data: unknown): Space {
 	return { id, anniversary, daysTogether, partner: person(data.partner), settings: { partnerAlias, shareTaste, notifyMenu } }
 }
 
-export function current() {
+export function current(silent = false) {
 	return request('/couples/current', data => {
 		if (!isRecord(data)) invalid()
 		return data.space === null ? null : space(data.space)
-	})
+	}, { silent })
 }
 
 export function invite() {

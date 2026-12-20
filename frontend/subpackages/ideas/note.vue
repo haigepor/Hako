@@ -74,6 +74,7 @@
 		<hako-empty v-else-if="error" failed :title="error" hint="请稍后重试，或返回上一页查看其他笔记。" action="重新加载" @action="load" />
 		<hako-skeleton v-else label="正在加载笔记" />
 	</view>
+	<hako-request-progress />
 </template>
 <script setup lang="ts">
 	import { computed, ref, nextTick } from 'vue'

@@ -72,6 +72,7 @@
 			<button class="touch center" :disabled="store.writing" @click="undo">撤销</button>
 		</view>
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

@@ -131,7 +131,7 @@ export function travel(spaceId: string | null) {
 			return request(`${url}/trips/${t.id}/stop-note`,trip,{method:'POST',data:{day,index,version:t.version,minutes,at,note}})
 		},
 		trips: () => request(`${url}/trips`, v => list(object(v).items, trip)),
-		board: () => request(`${url}/board`, board),
+		board: (silent = false) => request(`${url}/board`, board, { silent }),
 		remove: (t: Trip) => request(`${url}/trips/${t.id}/delete`, ok, { method: 'POST', data: { version: t.version } }),
 		save(draft: Draft, edit?: Trip) {
 			const { title, startDate, days } = draft

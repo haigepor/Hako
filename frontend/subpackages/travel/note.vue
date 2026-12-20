@@ -67,6 +67,7 @@
 			<button class="pill" :disabled="sending || !draft.trim()" @click="send">{{ sending ? '发布中…' : '公开发布' }}</button>
 		</hako-sheet>
 	</view>
+	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
