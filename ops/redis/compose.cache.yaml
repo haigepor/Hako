@@ -1,0 +1,15 @@
+services:
+  api:
+    environment:
+      HAKO_RECIPE_REDIS: /run/redis/hako.sock
+      HAKO_RECIPE_WARMUP: "1"
+      HAKO_PUBLIC_CACHE: "1"
+    group_add:
+      - "${HAKO_REDIS_GID:?Set HAKO_REDIS_GID to the host redis group ID}"
+    volumes:
+      - type: bind
+        source: /run/redis
+        target: /run/redis
+        read_only: true
+        bind:
+          create_host_path: false
