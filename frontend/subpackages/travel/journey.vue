@@ -12,25 +12,25 @@
 						<view class="dot" /><text>{{ totalStops }} 站</text>
 					</view>
 				</view>
-				<button class="chip blue" hover-class="pressed" @click="editTitle"><hako-icon name="edit" :size="15" :color="theme.accent" />编辑行程</button>
+				<button class="chip blue" hover-class="none" @click="editTitle"><hako-icon name="edit" :size="15" :color="theme.accent" />编辑行程</button>
 			</view>
 			<view class="between visibility">
 				<view class="row hint"><hako-icon :name="trip.spaceId ? 'users' : 'lock'" :size="16" color="#71717a" />{{ trip.spaceId ? '双人行程 · 共同编辑' : '个人行程 · 仅自己可见' }}</view>
-				<button v-if="!trip.spaceId && spaceId" class="row accent touch share-trip" :disabled="busy" @click="emit('shareTrip',trip)">
+				<button hover-class="none" v-if="!trip.spaceId && spaceId" class="row accent touch share-trip" :disabled="busy" @click="emit('shareTrip',trip)">
 					<hako-icon :name="trip.sharedId ? 'users' : 'plane'" :size="16" :color="theme.accent" />{{ trip.sharedId ? '查看双人副本' : '分享给另一半' }}
 				</button>
 			</view>
-			<button v-if="trip.spaceId && blankDays && available.length" class="row planner" :disabled="busy" hover-class="pressed" @click="form='itinerary'">
+			<button v-if="trip.spaceId && blankDays && available.length" class="row planner" :disabled="busy" hover-class="none" @click="form='itinerary'">
 				<hako-icon name="calendar" :size="22" :color="theme.accent" />
 				<view class="grow"><view class="strong">从想去清单排行程</view><view class="hint">{{ available.length }} 个地点可选 · {{ blankDays }} 天待安排</view></view>
 				<hako-icon name="next" :size="16" color="#65728b" />
 			</button>
 			<scroll-view v-if="days.length > 1" class="day-tabs" scroll-x :show-scrollbar="false" :scroll-into-view="'day-' + (index > 0 ? index+1 : 0)">
 				<view class="day-rail" :class="{ three:days.length === 3 }">
-					<button id="day-0" class="center overview" :aria-selected="index === -1" :class="{ chosen:index === -1 }" @click="selectDay(-1)">
+					<button hover-class="none" id="day-0" class="center overview" :aria-selected="index === -1" :class="{ chosen:index === -1 }" @click="selectDay(-1)">
 						<hako-icon name="map" :size="17" :color="index === -1 ? '#fff' : '#71717a'" />全览
 					</button>
-					<button v-for="(day,i) in days" :key="i" :id="'day-' + (i+1)" class="center day-tab" :style="{ '--tab-color':dayColor(theme.accent,i) }" :class="{ chosen:index === i }"
+					<button hover-class="none" v-for="(day,i) in days" :key="i" :id="'day-' + (i+1)" class="center day-tab" :style="{ '--tab-color':dayColor(theme.accent,i) }" :class="{ chosen:index === i }"
 						:aria-label="'第'+(i+1)+'天，'+day.stops.length+'站'" :aria-selected="index === i" @click="selectDay(i)">
 						<text>{{ nextDate(trip.startDate,i).slice(5).replace('-','/') }}</text><text class="day-count">{{ day.stops.length }}</text>
 					</button>
@@ -41,10 +41,10 @@
 			</view>
 			<view v-if="hasLine && current && (road || board.roadEnabled)" class="between hint">
 				<text>{{ road ? '驾车约 ' + road.minutes + ' 分钟 · ' + km(road.meters) : '' }}</text>
-				<button v-if="board.roadEnabled" class="accent touch small" :disabled="busy" @click="trace">查驾车路线</button>
+				<button hover-class="none" v-if="board.roadEnabled" class="accent touch small" :disabled="busy" @click="trace">查驾车路线</button>
 			</view>
 			<view v-for="(day,d) in shown" :key="d" class="day-list" :style="{ '--day':dayColor(theme.accent,current ? index : d) }">
-				<button v-if="!current" class="row day-heading touch" @click="selectDay(d)">
+				<button hover-class="none" v-if="!current" class="row day-heading touch" @click="selectDay(d)">
 					<text>第{{ d+1 }}天</text>
 					<text class="hint grow">{{ day.stops.length }} 站</text>
 					<hako-icon name="next" :size="16" color="#a1a1aa" />
@@ -53,14 +53,14 @@
 					<image :src="art('folded-map')" mode="aspectFit" aria-hidden="true" />
 					<view class="strong">这一天还没安排地点</view>
 					<view class="hint">{{ wishes.length ? '从想去清单里，按游览顺序选几站。' : '添加第一站后，就能在这里查看路线。' }}</view>
-					<button class="pill" :disabled="busy" hover-class="pressed" @click="add"><hako-icon name="add" :size="18" color="#fff" />添加站点</button>
+					<button class="pill" :disabled="busy" hover-class="none" @click="add"><hako-icon name="add" :size="18" color="#fff" />添加站点</button>
 				</view>
-				<button v-else-if="!day.stops.length" class="field" @click="selectDay(d); add()">
+				<button hover-class="none" v-else-if="!day.stops.length" class="field" @click="selectDay(d); add()">
 					<text class="hint">这一天还没安排地点</text><text class="accent">添加站点</text>
 				</button>
 				<view v-for="(s,i) in day.stops" :key="i" class="station" :class="{ linked:i+1 < day.stops.length }">
 					<view class="row stop">
-						<button class="row grow point" @click="inspect(s.place,d,i)">
+						<button hover-class="none" class="row grow point" @click="inspect(s.place,d,i)">
 							<text class="num">{{ i+1 }}</text>
 							<view class="center photo" :style="{backgroundColor:symbol({ place:s.place,tag:'' }).color+'16'}">
 								<hako-icon :name="symbol({ place:s.place,tag:'' }).icon" :color="symbol({ place:s.place,tag:'' }).color" :size="23" />
@@ -74,12 +74,12 @@
 								</view>
 							</view>
 						</button>
-						<button class="center touch arrange" hover-class="pressed" :aria-label="((s.note || s.at) ? '编辑安排：' : '添加安排：')+s.place.name" @click="inspect(s.place,d,i)">
+						<button class="center touch arrange" hover-class="none" :aria-label="((s.note || s.at) ? '编辑安排：' : '添加安排：')+s.place.name" @click="inspect(s.place,d,i)">
 							<view v-if="(s.note || s.at)" class="center edit-stop"><hako-icon name="edit" :size="14" color="#52525b" />编辑</view>
 							<view v-else class="center add-stop"><hako-icon name="add" :size="15" :color="theme.accent" />安排</view>
 						</button>
 					</view>
-					<button v-if="s.note" class="row memo" @click="inspect(s.place,d,i)">
+					<button hover-class="none" v-if="s.note" class="row memo" @click="inspect(s.place,d,i)">
 						<hako-icon name="edit" :size="16" color="#60616d" />
 						<text class="grow">{{ s.note }}</text>
 						<hako-icon name="next" :size="14" color="#90909b" />
@@ -91,41 +91,41 @@
 				</view>
 			</view>
 			<view v-if="current" class="row options" :class="{ center: !current.stops.length }">
-				<button class="chip blue" @click="origin">住宿与起点</button>
-				<button v-if="current.stops.length > 1" class="chip blue" @click="suggest(false)">按距离优化</button>
-				<button v-if="undo" class="chip" @click="restore">撤销调整</button>
+				<button hover-class="none" class="chip blue" @click="origin">住宿与起点</button>
+				<button hover-class="none" v-if="current.stops.length > 1" class="chip blue" @click="suggest(false)">按距离优化</button>
+				<button hover-class="none" v-if="undo" class="chip" @click="restore">撤销调整</button>
 			</view>
 			<hako-trip-reminder v-if="trip.spaceId" :space-id="trip.spaceId" :trip-id="trip.id" :version="trip.version" />
 		</view>
 		<spot-notes v-if="relatedPlace" :near="relatedPlace" topic="攻略" />
 		<view v-if="!current || current.stops.length" class="row footer">
-			<button v-if="current && current.stops.length > 1" class="pill soft grow recommend" :disabled="busy" @click="form='consent'"><hako-icon name="star" :size="16" :color="theme.accent"/>AI 推荐顺序</button>
-			<button class="pill grow" :disabled="busy" @click="add"><hako-icon :name="current ? 'add' : 'calendar'" color="#fff" :size="18" />{{ current ? '添加站点' : '选择一天' }}</button>
+			<button hover-class="none" v-if="current && current.stops.length > 1" class="pill soft grow recommend" :disabled="busy" @click="form='consent'"><hako-icon name="star" :size="16" :color="theme.accent"/>AI 推荐顺序</button>
+			<button hover-class="none" class="pill grow" :disabled="busy" @click="add"><hako-icon :name="current ? 'add' : 'calendar'" color="#fff" :size="18" />{{ current ? '添加站点' : '选择一天' }}</button>
 		</view>
 		<itinerary-sheet v-if="form === 'itinerary' && trip.spaceId" :key="trip.version" :trip="trip" :space-id="trip.spaceId"
 			:places="available" :saving="busy" @close="close" @reload="emit('reload')" @apply="applyPlan" />
 		<hako-sheet v-if="form === 'stop' && selected" :title="selected.place.name" @close="close">
 			<view class="between">
 				<text class="hint grow">第 {{ index+1 }} 天 · 第 {{ position+1 }} 站{{ selected.place.address ? ' · '+selected.place.address : '' }}</text>
-				<button v-if="spaceId" class="row accent touch small" @click="emit('wish',selected.place)">
+				<button hover-class="none" v-if="spaceId" class="row accent touch small" @click="emit('wish',selected.place)">
 					<hako-icon :name="mine(selected.place) ? 'bookmarkOn' : 'bookmark'" :size="16" :color="theme.accent" />{{ mine(selected.place) ? '取消想去' : '想去' }}
 				</button>
 			</view>
 			<stop-fields :note="selected.note" :at="selected.at" :duration="duration" :signed-in="auth.signedIn" :shared="!!trip.spaceId"
 				@note="selected.note=$event" @at="selected.at=$event" @duration="duration=$event" />
 			<view class="row options">
-				<button class="chip" :disabled="position <= 0" @click="move(-1)">上移</button>
-				<button class="chip" :disabled="position >= current.stops.length - 1" @click="move(1)">下移</button>
+				<button hover-class="none" class="chip" :disabled="position <= 0" @click="move(-1)">上移</button>
+				<button hover-class="none" class="chip" :disabled="position >= current.stops.length - 1" @click="move(1)">下移</button>
 				<picker v-if="days.length>1" :range="dayLabels" :value="index" @change="moveDay(Number($event.detail.value))"><view class="chip blue">移到其他天</view></picker>
 			</view>
 			<view class="row options">
-				<button class="chip danger" @click="removeStop">移除</button>
-				<button class="pill grow save-stop" :disabled="busy" @click="saveStop">保存安排</button>
+				<button hover-class="none" class="chip danger" @click="removeStop">移除</button>
+				<button hover-class="none" class="pill grow save-stop" :disabled="busy" @click="saveStop">保存安排</button>
 			</view>
 		</hako-sheet>
 
 		<hako-sheet v-if="form === 'chooseDay'" title="添加到哪一天？" @close="close">
-			<button v-for="(d,i) in days" :key="i" class="field" @click="selectDay(i); add()">
+			<button hover-class="none" v-for="(d,i) in days" :key="i" class="field" @click="selectDay(i); add()">
 				<text>第 {{ i+1 }} 天</text><text class="hint">{{ d.stops.length }} 站 ›</text>
 			</button>
 		</hako-sheet>
@@ -135,13 +135,13 @@
 			<travel-prompt v-if="!wishes.length" image="hearts" title="想去清单还是空的" action="去精选地图挑一站" @press="emit('browse')" />
 			<!-- #endif -->
 			<!-- #ifndef H5 -->
-			<button class="pill" @click="choose(addPoint,current.stops[0]?.place)">打开地图选点</button>
+			<button hover-class="none" class="pill" @click="choose(addPoint,current.stops[0]?.place)">打开地图选点</button>
 			<!-- #endif -->
 			<view v-if="wishes.length" class="hint instruction">也可以按顺序点选想去的地点</view>
-			<button v-for="p in wishes" :key="placeKey(p)" class="between field" @click="toggle(p)">
+			<button hover-class="none" v-for="p in wishes" :key="placeKey(p)" class="between field" @click="toggle(p)">
 				<text>{{ p.name }}</text><text class="accent">{{ picks.findIndex(v => placeKey(v) === placeKey(p)) + 1 || '+' }}</text>
 			</button>
-			<button v-if="picks.length" class="pill" :disabled="busy" @click="append(picks)">添加 {{ picks.length }} 站</button>
+			<button hover-class="none" v-if="picks.length" class="pill" :disabled="busy" @click="append(picks)">添加 {{ picks.length }} 站</button>
 		</hako-sheet>
 
 		<hako-sheet v-if="form === 'origin'" title="住宿与起点" @close="close">
@@ -149,27 +149,27 @@
 			<view class="hint">地图选点请在微信小程序中打开。</view>
 			<view v-if="home" class="field">当前起点 · {{ home.name }}</view>
 			<travel-prompt v-if="!wishes.length && !home && !current.origin" image="folded-map" title="先收藏一个起点" action="去精选地图挑选" @press="emit('browse')" />
-			<button v-for="p in wishes" :key="placeKey(p)" class="field" @click="setHome(p)">{{ p.name }}<text class="accent">设为起点</text></button>
+			<button hover-class="none" v-for="p in wishes" :key="placeKey(p)" class="field" @click="setHome(p)">{{ p.name }}<text class="accent">设为起点</text></button>
 			<!-- #endif -->
 			<!-- #ifndef H5 -->
-			<button class="field" @click="choose(setHome,home || current.stops[0]?.place)">{{ home?.name || '从地图选择起点' }} ›</button>
+			<button hover-class="none" class="field" @click="choose(setHome,home || current.stops[0]?.place)">{{ home?.name || '从地图选择起点' }} ›</button>
 			<!-- #endif -->
 			<view v-if="home" class="between field">结束后返回起点<switch :checked="loop" :color="theme.accent" @change="loop = !loop" /></view>
-			<button v-if="home" class="chip" @click="home = null; loop = false">清除起点</button>
-			<button v-if="home || current.origin" class="pill" :disabled="busy" @click="commit({ ...current, origin:home, loop })">保存</button>
+			<button hover-class="none" v-if="home" class="chip" @click="home = null; loop = false">清除起点</button>
+			<button hover-class="none" v-if="home || current.origin" class="pill" :disabled="busy" @click="commit({ ...current, origin:home, loop })">保存</button>
 		</hako-sheet>
 
 		<hako-sheet v-if="form === 'consent'" title="AI 推荐顺序" @close="close">
 			<view class="field comparison">第 {{ index+1 }} 天 · {{ current.stops.length }} 站<view class="hint">{{ names(current) }}</view></view>
 			<view class="hint">仅发送站点间距离、编号和顺序约束，不发送地名、坐标和备注。保留固定预约；AI 不可用时按直线距离比较。确认采用前不会更改行程。</view>
-			<button class="pill ask" :disabled="busy" @click="suggest(true)">生成建议</button>
+			<button hover-class="none" class="pill ask" :disabled="busy" @click="suggest(true)">生成建议</button>
 		</hako-sheet>
 		<hako-sheet v-if="form === 'compare' && proposal" title="比较路线" @close="close">
 			<view class="hint">{{ byAi ? 'AI 建议' : '按直线距离优化' }} · 不移动固定预约，不含路况</view>
 			<view class="field comparison">原顺序 · {{ km(proposal.before) }}<view class="hint">{{ names(current) }}</view></view>
 			<view class="field comparison">建议顺序 · {{ km(proposal.after) }}<view class="hint">{{ names(proposal.day) }}</view></view>
-			<button v-if="proposal.same" class="pill" @click="close">保留原顺序</button>
-			<button v-else class="pill" :disabled="busy" @click="commit(proposal.day,true)">采用建议</button>
+			<button hover-class="none" v-if="proposal.same" class="pill" @click="close">保留原顺序</button>
+			<button hover-class="none" v-else class="pill" :disabled="busy" @click="commit(proposal.day,true)">采用建议</button>
 		</hako-sheet>
 
 		<hako-sheet v-if="form === 'title'" title="编辑行程" @close="close">
@@ -177,8 +177,8 @@
 			<picker mode="date" :value="start" @change="start = String($event.detail.value)"><view class="field">出发日期 · {{ start }}</view></picker>
 			<view class="between field">天数<input class="minutes" type="number" maxlength="2" v-model="duration" /></view>
 			<view v-if="trip.spaceId" class="hint">修改后需重新设置行程提醒。</view>
-			<button class="pill" :disabled="busy" @click="resize">保存</button>
-			<button class="chip danger" @click="removeTrip">删除行程</button>
+			<button hover-class="none" class="pill" :disabled="busy" @click="resize">保存</button>
+			<button hover-class="none" class="chip danger" @click="removeTrip">删除行程</button>
 		</hako-sheet>
 	</view>
 </template>
@@ -190,7 +190,7 @@
 	import HakoTripReminder from '@/components/hako-trip-reminder/hako-trip-reminder.vue'
 	import { useTheme } from '@/composables/useTheme'
 	import { ApiError } from '@/api/request'
-	import { travel, type Board, type Trip, type Place, type Stop, type Day, type Road, type Draft } from '@/api/travel'
+	import { travel, type Board, type Trip, type Place, type Stop, type Day, type Road, type Draft } from './api'
 	import { art, path, emptyDay, period, placeKey, stop, stay, nextDate } from './guide'
 	// #ifdef H5
 	import TravelPrompt from './travel-prompt.vue'

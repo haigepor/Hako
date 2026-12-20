@@ -1,11 +1,11 @@
 <template>
 	<view class="life shopping" :style="{ '--accent': theme.accent }">
 		<hako-header title="买菜清单" />
-		<hako-skeleton v-if="store.loading && !store.groceries.length" label="正在同步清单" />
+		<hako-skeleton v-if="store.loading && !store.groceries.length" layout="menu" label="正在同步清单" />
 		<hako-empty v-else-if="store.failure" failed title="清单加载失败" :hint="store.failure" action="重新加载" @action="store.refresh()" />
 		<template v-else>
 			<view class="panel bill row">
-				<image class="scene" src="/subpackages/kitchen/static/grocery-banner.webp" mode="scaleToFill" aria-hidden="true" />
+				<image class="scene" :src="artwork + 'kitchen/grocery-banner.jpg'" mode="scaleToFill" aria-hidden="true" />
 				<view class="progress">
 					<view v-if="connection === 'retrying'" class="muted">同步暂停，正在重连…</view>
 					<view v-else class="muted">{{ store.menuTitle }}{{ store.choices.length ? ' · ' + store.choices.length + ' 道菜' : '' }}</view>
@@ -22,10 +22,10 @@
 				<view v-if="index && group.length" class="between heading ready">已有或已买<text class="muted">{{ group.length }} 样</text></view>
 				<view v-if="!index || group.length" class="panel">
 					<view v-for="item in group" :key="item.key" class="clip">
-						<button v-if="revealed === item.key" class="pill danger delete" :disabled="store.writing" @click="remove(item)">移除</button>
+						<button hover-class="none" v-if="revealed === item.key" class="pill danger delete" :disabled="store.writing" @click="remove(item)">移除</button>
 						<view class="row item" :class="{ shifted: revealed === item.key, bought: item.bought }"
 							@touchstart="startSwipe($event)" @touchend="swipe(item.key,$event)" @longpress="reveal(item.key)">
-							<button class="row fill toggle" :aria-checked="item.bought" :disabled="store.writing || !item.amount" @click="check(item)">
+							<button hover-class="none" class="row fill toggle" :aria-checked="item.bought" :disabled="store.writing || !item.amount" @click="check(item)">
 								<view class="center check"><hako-icon v-if="item.bought" name="check" color="#fff" :size="15" /></view>
 								<image v-if="item.icon" class="food" :src="categoryImage(item.icon)" mode="aspectFit" />
 								<view class="fill">
@@ -42,9 +42,9 @@
 									:aria-label="item.name + '总用量'" :cursor-spacing="28" :selection-start="0" :selection-end="selectionEnd"
 									@input="editHint = ''" @blur="commit(item.key)" @confirm="commit(item.key)" />
 								<text v-if="!editHint">{{ item.unit }}</text>
-								<button v-else class="touch center" aria-label="放弃修改" @click="editing = ''"><hako-icon name="x" :size="17" /></button>
+								<button hover-class="none" v-else class="touch center" aria-label="放弃修改" @click="editing = ''"><hako-icon name="x" :size="17" /></button>
 							</view>
-							<button v-else class="row amount" :disabled="store.writing" :aria-label="'修改' + item.name + '总用量'" @click="edit(item)">
+							<button hover-class="none" v-else class="row amount" :disabled="store.writing" :aria-label="'修改' + item.name + '总用量'" @click="edit(item)">
 								<text v-if="item.prepared && !item.bought" class="unit">共</text>
 								<text>{{ item.amount }}</text><text class="unit">{{ item.unit }}</text>
 							</button>
@@ -59,7 +59,7 @@
 								:cursor-spacing="40" confirm-type="next" :focus="focused === 'amount'" @focus="focus('amount')" @blur="blur('amount')" @confirm="focus('unit')" />
 							<input v-model="unit" maxlength="8" :disabled="adding" placeholder="单位" aria-label="食材单位"
 								:cursor-spacing="40" confirm-type="done" :focus="focused === 'unit'" @focus="focus('unit')" @blur="blur('unit')" @confirm="add" />
-							<button class="pill submit" aria-label="添加食材" :disabled="store.writing || adding" hover-class="pressed" @click="add">
+							<button class="pill submit" aria-label="添加食材" :disabled="store.writing || adding" hover-class="none" @click="add">
 								<hako-icon name="add" color="#fff" :size="22" />
 							</button>
 						</view>
@@ -69,13 +69,14 @@
 		</template>
 		<view v-if="removed" class="between undo">
 			<text class="fill ellipsis">已移除「{{ removed.name }}」</text>
-			<button class="touch center" :disabled="store.writing" @click="undo">撤销</button>
+			<button hover-class="none" class="touch center" :disabled="store.writing" @click="undo">撤销</button>
 		</view>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork } from '@/utils/artwork'
 	import { computed, ref, onUnmounted, watch } from 'vue'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
@@ -257,6 +258,10 @@
 	onUnmounted(() => {
 		context++
 		clearTimeout(timer)
+	})
+
+	usePullRefresh(async () => {
+		if (store.scope) await store.refresh()
 	})
 </script>
 

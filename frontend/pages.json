@@ -12,18 +12,18 @@
 				{ "path": "detail", "style": { "disableScroll": true } },
 				{ "path": "note", "style": { "disableScroll": true } },
 				{ "path": "video", "style": { "disableScroll": true, "navigationBarTextStyle": "white", "backgroundColor": "#0a0a0b" } },
-				{ "path": "author" }
+				{ "path": "author", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }
 			]
 		},
-		{ "root": "subpackages/ledger", "pages": [{ "path": "index" }] },
-		{ "root": "subpackages/dates", "pages": [{ "path": "index" }] },
-		{ "root": "subpackages/travel", "pages": [{ "path": "index" }, { "path": "note" }, { "path": "collections" }] },
+		{ "root": "subpackages/ledger", "pages": [{ "path": "index", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }] },
+		{ "root": "subpackages/dates", "pages": [{ "path": "index", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }] },
+		{ "root": "subpackages/travel", "pages": [{ "path": "index", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }, { "path": "note", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }, { "path": "collections", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }] },
 		{
 			"root": "subpackages/account",
 			"pages": [
 				{ "path": "login" },
-				{ "path": "security" },
-				{ "path": "space" },
+				{ "path": "security", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "space", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
 				{ "path": "legal" },
 				{ "path": "guide" }
 			]
@@ -31,7 +31,7 @@
 		{
 			"root": "subpackages/settings",
 			"pages": [
-				{ "path": "personal" },
+				{ "path": "personal", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
 				{
 					"path": "appearance",
 					"style": { "navigationBarTitleText": "外观设置" }
@@ -42,15 +42,15 @@
 			"root": "subpackages/kitchen",
 			"pages": [
 				{ "path": "choose", "style": { "disableScroll": true } },
-				{ "path": "menu" },
-				{ "path": "shopping" },
-				{ "path": "record" },
-				{ "path": "archive" },
-				{ "path": "dish" },
-				{ "path": "search" },
-				{ "path": "recipes" },
-				{ "path": "manage" },
-				{ "path": "categories" }
+				{ "path": "menu", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "shopping", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "record", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "archive", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "dish", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "search", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "recipes", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "manage", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "categories", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }
 			]
 		}
 	],

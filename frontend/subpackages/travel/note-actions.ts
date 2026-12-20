@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { getReactions, react, type Reactions } from '@/api/discover'
+import { getReactions, react, type Reactions } from './discover'
 import { useAuthStore } from '@/stores/auth'
 import { account } from '@/utils/navigation'
 import { failure } from './actions'

@@ -1,37 +1,37 @@
 <template>
 	<hako-header :title="refund ? '记录退款' : review ? '核对账单' : bill ? '编辑账单' : '手动记账'" intercept @back="back" />
-	<view class="form fade-in">
+	<view class="form">
 		<view v-if="refund && bill" class="panel row summary"><text class="symbol">{{ icon }}</text>
 			<view class="fill"><view class="ellipsis heading">{{ title(bill) }}</view><view class="ellipsis sub">{{ who(bill.payerId) }}支付 · {{ when(bill.spentAt) }}</view></view>
 			<view class="limit"><view class="sub">可退金额</view>{{ money(net(bill)) }}</view></view>
 		<template v-if="review && bill">
 			<view v-if="bill.imageIds.length" class="receipt" @click="preview = 0"><hako-photo :src="image(bill.imageIds[0])" mode="aspectFit" /></view>
 			<view class="review-hint">{{ bill.reason || '请核对实付金额和商品分类' }}</view>
-			<view v-if="bill.candidates.length" class="chips"><button v-for="n in bill.candidates" :key="n" class="chip" :class="{ chosen: n === amount }" @click="setAmount(n)"><hako-icon v-if="n === amount" name="checkCircle" :size="16" :color="theme.accent" />{{ money(n) }}</button></view>
+			<view v-if="bill.candidates.length" class="chips"><button hover-class="none" v-for="n in bill.candidates" :key="n" class="chip" :class="{ chosen: n === amount }" @click="setAmount(n)"><hako-icon v-if="n === amount" name="checkCircle" :size="16" :color="theme.accent" />{{ money(n) }}</button></view>
 		</template>
 		<view class="amount" :class="{ invalid: !!warning }">
 			<view class="between"><text>{{ refund ? '退款金额' : '支出金额' }}</text>
-				<button v-if="refund && bill" class="accent touch" @click="setAmount(net(bill))">全部退回</button>
-				<button v-else-if="input && keys" class="clear center touch" aria-label="清空金额" @click="input = ''"><hako-icon name="x" :size="17" color="#385959" /></button>
-				<button v-else class="clear center touch" aria-label="编辑金额" @click="keys = true"><hako-icon name="edit" :size="17" color="#385959" /></button>
+				<button hover-class="none" v-if="refund && bill" class="accent touch" @click="setAmount(net(bill))">全部退回</button>
+				<button hover-class="none" v-else-if="input && keys" class="clear center touch" aria-label="清空金额" @click="input = ''"><hako-icon name="x" :size="17" color="#385959" /></button>
+				<button hover-class="none" v-else class="clear center touch" aria-label="编辑金额" @click="keys = true"><hako-icon name="edit" :size="17" color="#385959" /></button>
 			</view>
-			<button class="value row" :class="{ faint: !input, over: !!warning, compact: input.length > 8 }" @click="keys = !keys" aria-label="切换数字键盘"><text>¥</text>{{ input || '0.00' }}<view v-if="keys" class="cursor" /></button>
+			<button hover-class="none" class="value row" :class="{ faint: !input, over: !!warning, compact: input.length > 8 }" @click="keys = !keys" aria-label="切换数字键盘"><text>¥</text>{{ input || '0.00' }}<view v-if="keys" class="cursor" /></button>
 			<view v-if="warning" class="error">{{ warning }}</view>
 			<view v-else-if="refund && bill" class="after">退款后支出 {{ money(net(bill) - amount) }}</view>
 		</view>
 		<view v-if="!refund" class="panel picker">
-			<button class="between touch" @click="categoryIndex = -1"><text class="heading">快捷分类</text><view class="row muted">{{ isQuick ? '全部' : form.category }}<hako-icon name="next" :size="14" /></view></button>
-			<button v-if="!options.length" class="quick-hint row touch" @click="categoryIndex = -1">
+			<button hover-class="none" class="between touch" @click="categoryIndex = -1"><text class="heading">快捷分类</text><view class="row muted">{{ isQuick ? '全部' : form.category }}<hako-icon name="next" :size="14" /></view></button>
+			<button hover-class="none" v-if="!options.length" class="quick-hint row touch" @click="categoryIndex = -1">
 				<hako-icon name="add" :size="18" :color="theme.accent" />在「管理」中添加常用分类
 			</button>
 			<view v-else class="row">
-				<button v-for="c in options" :key="c.name" class="fill option" :class="{ chosen: form.category === c.name }" @click="form.category = c.name">
+				<button hover-class="none" v-for="c in options" :key="c.name" class="fill option" :class="{ chosen: form.category === c.name }" @click="form.category = c.name">
 					<view class="symbol">{{ c.icon }}</view><view class="ellipsis">{{ c.name }}</view><view v-if="form.category === c.name" class="tick"><hako-icon name="checkCircle" :size="16" :color="theme.accent" /></view>
 				</button>
 			</view>
 		</view>
 		<view class="panel">
-			<button v-if="!refund" class="entry row" @click="payer = true"><text class="fill">付款人</text><image class="avatar" :src="avatar(form.payerId)" mode="aspectFill" /><text class="selected-name ellipsis">{{ who(form.payerId) }}</text><hako-icon name="next" :size="14" /></button>
+			<button hover-class="none" v-if="!refund" class="entry row" @click="payer = true"><text class="fill">付款人</text><image class="avatar" :src="avatar(form.payerId)" mode="aspectFill" /><text class="selected-name ellipsis">{{ who(form.payerId) }}</text><hako-icon name="next" :size="14" /></button>
 			<view class="entry row">
 				<text class="fill">{{ refund ? '退款' : '消费' }}时间</text>
 				<picker mode="date" class="date-control" :start="refund && bill ? bill.spentAt.slice(0,10) : '1900-01-01'" :value="form.spentAt.slice(0,10)" :end="now().slice(0,10)" @change="form.spentAt = $event.detail.value + form.spentAt.slice(10)">{{ form.spentAt.slice(0,10) === now().slice(0,10) ? '今天' : form.spentAt.slice(0,10) }}</picker>
@@ -39,35 +39,40 @@
 			</view>
 			<view v-if="review || form.merchant" class="entry row"><text>商家</text><input v-model="form.merchant" maxlength="80" class="fill" @focus="keys = false" placeholder="填写商家" /></view>
 			<view class="entry row"><hako-icon name="edit" :size="16" /><input v-model="form.note" class="fill" maxlength="100" :placeholder="refund ? '添加退款备注' : '添加备注'" @focus="keys = false" />
-				<button v-if="!refund && (!review || bill?.keepPhoto)" class="touch center" aria-label="添加凭证" @click="choose"><hako-icon name="camera" /></button>
+				<button hover-class="none" v-if="!refund && (!review || bill?.keepPhoto)" class="touch center" aria-label="添加凭证" @click="choose"><hako-icon name="camera" /></button>
 			</view>
-			<view v-if="paths.length && (!review || paths.length > 1)" class="row thumbs">
+			<view v-if="paths.length && (!review || bill?.voice || paths.length > 1)" class="row thumbs">
 				<view class="photo" v-for="(path,i) in paths" :key="path" @click="preview = i"><hako-photo :src="path" />
-					<button class="remove center" aria-label="移除图片" v-if="!review || i !== 0" @click.stop="paths.splice(i,1)"><hako-icon name="x" color="white" :size="16" /></button>
+					<button hover-class="none" class="remove center" aria-label="移除图片" v-if="!review || bill?.voice || i !== 0" @click.stop="paths.splice(i,1)"><hako-icon name="x" color="white" :size="16" /></button>
 				</view>
 			</view>
 		</view>
 		<view v-if="keys && bill && !refund" class="keypad">
-			<button v-for="key in pad" :key="key" hover-class="pressed" @click="input = keypad(input,key)">{{ key }}</button>
+			<button v-for="key in pad" :key="key" hover-class="none" @click="input = keypad(input,key)">{{ key }}</button>
 		</view>
-		<view v-if="!refund && (bill?.batchId || form.items.length)" class="panel">
-			<view class="between entry heading">商品明细<button v-if="form.items.length < 100" class="link" @click="editItem(form.items.length)">＋ 补一项</button></view>
+		<view v-if="!refund && (bill?.batchId && !bill.voice || form.items.length)" class="panel">
+			<view class="between entry heading">商品明细<button hover-class="none" v-if="form.items.length < 100" class="link" @click="editItem(form.items.length)">＋ 补一项</button></view>
+			<view v-if="form.items.length" class="notice">点商品调整名称或小计，点分类单独修改。月报按商品分类分摊实付。</view>
+			<view v-if="form.items.length > 1" class="row entry">
+				<text class="fill muted">整单分类 · {{ form.category }}</text>
+				<button hover-class="none" class="link" @click="applyCategory">应用到全部商品</button>
+			</view>
 			<view v-for="(line,i) in form.items" :key="i" class="row entry">
-				<button class="fill item-name" @click="editItem(i)">{{ line.name }}</button>
-				<button class="link row item-link" @click="categoryIndex = i">{{ line.category }}<hako-icon name="down" :color="theme.accent" :size="14" /></button>
-				<button class="row item-link" @click="editItem(i)">{{ money(line.amountCents) }}<hako-icon name="edit" :color="theme.accent" :size="14" /></button>
+				<button hover-class="none" class="fill item-name" @click="editItem(i)">{{ line.name }}</button>
+				<button hover-class="none" class="link row item-link" @click="categoryIndex = i">{{ line.category }}<hako-icon name="down" :color="theme.accent" :size="14" /></button>
+				<button hover-class="none" class="row item-link" @click="editItem(i)">{{ money(line.amountCents) }}<hako-icon name="edit" :color="theme.accent" :size="14" /></button>
 			</view>
 			<view v-if="form.items.length && gross !== amount" class="between entry">{{ gross > amount ? '明细高于实付' : '明细低于实付' }}<text>{{ money(Math.abs(gross-amount)) }}</text></view>
-			<view v-if="form.items.length && gross !== amount" class="notice">请核对优惠和缺漏项，月报会按各项小计分摊实付。</view>
+			<view v-if="form.items.length && gross !== amount" class="notice">请核对优惠、运费和缺漏项。</view>
 		</view>
 		<view v-if="refund" class="notice">仅记录已收到的退款，不会发起转账</view>
-		<view v-if="last" class="between saved">上一笔 {{ money(last.amountCents) }} 已保存<button @click="undoLast">撤销</button></view>
+		<view v-if="last" class="between saved">上一笔 {{ money(last.amountCents) }} 已保存<button hover-class="none" @click="undoLast">撤销</button></view>
 		<view v-if="keys && (!bill || refund)" class="keypad">
-			<button v-for="key in pad" :key="key" hover-class="pressed" @click="input = keypad(input,key)">{{ key }}</button>
+			<button v-for="key in pad" :key="key" hover-class="none" @click="input = keypad(input,key)">{{ key }}</button>
 		</view>
 		<view class="footer actions">
-			<button v-if="!bill" class="pill soft" :disabled="disabled" @click="submit(true)">再记一笔</button>
-			<button class="pill" :disabled="disabled" @click="submit(false)">{{ busy ? '保存中…' : refund ? '保存退款记录' : review ? '确认入账 ' + money(amount) : bill ? '保存修改' : '保存' }}</button>
+			<button hover-class="none" v-if="!bill" class="pill soft" :disabled="disabled" @click="submit(true)">再记一笔</button>
+			<button hover-class="none" class="pill" :disabled="disabled" @click="submit(false)">{{ busy ? '保存中…' : refund ? '保存退款记录' : review ? '确认入账 ' + money(amount) : bill ? '保存修改' : '保存' }}</button>
 		</view>
 	</view>
 	<hako-sheet v-if="editing" :title="editing.index === form.items.length ? '补充商品' : '修改商品'" @close="editing = null">
@@ -76,12 +81,12 @@
 		<view class="heading">本行小计（元）</view>
 		<input v-model="editing.subtotal" class="field" type="digit" placeholder="不扣除整单优惠" />
 		<view class="actions">
-			<button v-if="editing.index < form.items.length" class="pill danger" @click="form.items.splice(editing.index,1); editing = null">移除商品</button>
-			<button class="pill" :disabled="!validItem" @click="saveItem">确定</button>
+			<button hover-class="none" v-if="editing.index < form.items.length" class="pill danger" @click="form.items.splice(editing.index,1); editing = null">移除商品</button>
+			<button hover-class="none" class="pill" :disabled="!validItem" @click="saveItem">确定</button>
 		</view>
 	</hako-sheet>
 	<hako-sheet v-if="payer" title="选择付款人" @close="payer = false">
-		<button v-for="id in [book.userId,book.partnerId]" :key="id" class="row person" :class="{ chosen: id === form.payerId }" @click="form.payerId = id; payer = false">
+		<button hover-class="none" v-for="id in [book.userId,book.partnerId]" :key="id" class="row person" :class="{ chosen: id === form.payerId }" @click="form.payerId = id; payer = false">
 			<image class="avatar" :src="avatar(id)" mode="aspectFill" /><text class="fill ellipsis">{{ who(id) }}{{ id === book.userId ? '（我）' : '' }}</text>
 			<hako-icon v-if="id === form.payerId" name="checkCircle" :color="theme.accent" />
 		</button>
@@ -99,7 +104,7 @@
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import Categories from './categories.vue'
 	import { useTheme } from '@/composables/useTheme'
-	import { ledger,ledgerError,type Bill,type Month,type Fields } from '@/api/ledger'
+	import { ledger,ledgerError,type Bill,type Month,type Fields } from './api'
 	import { ApiError } from '@/api/request'
 	import { submissionId } from '@/api/records'
 	import { imageBatch } from '@/api/images'
@@ -165,6 +170,12 @@
 		input.value = (n / 100).toFixed(2)
 		keys.value = false
 	}
+	async function applyCategory() {
+		const category = form.value.category
+		if (await confirm('统一商品分类？','将本单全部商品改为「' + category + '」，保存账单后生效。','统一分类')) {
+			for (const item of form.value.items) item.category = category
+		}
+	}
 	function selectCategory(name: string) {
 		const index = categoryIndex.value
 		if (index === -1) form.value.category = name
@@ -205,6 +216,7 @@
 	}
 	async function edit(prior: Bill,data: Fields) {
 		try {
+			if (prior.status === 'duplicate' && !await confirm('仍要新增这笔支出？','已有相似账单。继续将再计入 ' + money(data.amountCents) + '，不会覆盖原账单。','仍要入账')) return
 			const saved = await api.save(prior,data,prior.status === 'duplicate')
 			emit('saved',saved,prior)
 		} catch (err) {

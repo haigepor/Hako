@@ -3,75 +3,75 @@
 		<view class="between">
 			<text class="section-title">一起做点什么</text>
 			<view class="row controls">
-				<button class="center touch" aria-label="搜索灵感" hover-class="pressed" @click="ideas.panel = 'search'">
+				<button class="center touch" aria-label="搜索灵感" hover-class="none" @click="ideas.panel = 'search'">
 					<hako-icon name="search" :size="19" />
 				</button>
-				<button class="center touch switch" hover-class="pressed" @click="shuffle">
+				<button class="center touch switch" hover-class="none" @click="shuffle">
 					<hako-icon name="retry" :size="17" />换一批
 				</button>
-				<button class="center touch" :class="{ accent: filtered }" hover-class="pressed" @click="ideas.panel = 'filter'">
+				<button class="center touch" :class="{ accent: filtered }" hover-class="none" @click="ideas.panel = 'filter'">
 					<hako-icon name="filter" :size="18" :color="filtered ? theme.accent : '#18181b'" />筛选{{ filtered ? '·' + filtered : '' }}
 				</button>
 			</view>
 		</view>
-		<scroll-view class="topics" scroll-x :show-scrollbar="false" :scroll-into-view="'topic-' + selectedIndex">
-			<button v-for="(name, index) in categories" :id="'topic-' + index" :key="name" class="topic" :class="{ handbook: name === journal }"
+		<scroll-view class="topics" scroll-x :show-scrollbar="false" :scroll-into-view="'topic-' + Math.max(0, selectedIndex - 2)">
+			<button hover-class="none" v-for="(name, index) in categories" :id="'topic-' + index" :key="name" class="topic" :class="{ handbook: name === journal }"
 				:aria-selected="selectedIndex === index" @click="select(name)">
 				<text class="topic-label" :class="{ on: selectedIndex === index }">{{ name }}</text>
 			</button>
 		</scroll-view>
 		<view v-if="ideas.filter.q || filtered" class="row active-search">
 			<text class="fill ellipsis">{{ displayText(resultLabel) }}</text>
-			<button class="row touch" @click="clear">清除条件<hako-icon name="x" :size="14" /></button>
+			<button hover-class="none" class="row touch" @click="clear">清除条件<hako-icon name="x" :size="14" /></button>
 		</view>
 		<button v-if="ideas.filter.kind === 'note' && ideas.filter.q" class="external touch row accent"
-			hover-class="pressed" @click="copyKeyword">
+			hover-class="none" @click="copyKeyword">
 			复制搜索词<hako-icon name="next" :size="14" :color="theme.accent" />
 		</button>
 		<view v-if="mixed && source === 'archive' && items.length" class="muted touch row">实时内容暂不可用，正在显示已收录笔记</view>
-		<view v-if="cards.length" class="flow-grid">
-			<view v-for="(column, side) in columns" :key="side" class="flow-column">
-				<view v-for="item in column" :key="item.id">
-				<view v-if="'author' in item" class="live"><hako-xhs-card :item="item" /></view>
-				<view v-else class="flow-card" hover-class="pressed" @click="ideas.open(item.id)">
-					<view class="flow-cover" :style="{ paddingTop: item.frame + '%' }">
-						<view class="flow-image"><hako-photo :src="item.cover.src" /></view>
-						<view v-if="status(item)" class="row status">
-							<hako-icon v-if="item.planned" name="calendar" :size="14" :color="theme.accent" />
-							<hako-icon v-else-if="item.mine || item.partner" name="heartOn" :size="14" color="#f4677a" />
-							<hako-icon v-else name="checkCircle" :size="14" :color="theme.accent" />
-							<text class="ellipsis">{{ status(item) }}</text>
+		<view class="results">
+			<view v-if="hasCards" class="flow-grid">
+				<view v-for="(column, side) in columns" :key="side" class="flow-column">
+					<view v-for="item in column" :key="item.id">
+					<view v-if="'author' in item" class="live"><hako-xhs-card :item="item" /></view>
+					<view v-else class="flow-card" hover-class="none" @click="ideas.open(item.id)">
+						<view class="flow-cover" :style="{ paddingTop: item.frame + '%' }">
+							<view class="flow-image"><hako-photo :src="item.cover.src" /></view>
+							<view v-if="status(item)" class="row status">
+								<hako-icon v-if="item.planned" name="calendar" :size="14" :color="theme.accent" />
+								<hako-icon v-else-if="item.mine || item.partner" name="heartOn" :size="14" color="#f4677a" />
+								<hako-icon v-else name="checkCircle" :size="14" :color="theme.accent" />
+								<text class="ellipsis">{{ status(item) }}</text>
+							</view>
+						</view>
+						<view class="flow-title">{{ displayText(item.title) }}</view>
+						<view class="flow-meta">
+							<view class="flow-face">
+								<hako-icon :name="item.kind === 'note' ? 'book' : 'star'" :size="14" :color="item.kind === 'note' ? '#e84c69' : theme.accent" />
+							</view>
+							<text class="flow-author">{{ byline(item) }}</text>
+							<button hover-class="none" class="flow-action" :aria-label="item.favorite ? '取消收藏' : '收藏灵感'"
+								:disabled="ideas.saving[item.id]" @click.stop="bookmark(item)">
+								<hako-icon :name="item.favorite ? 'bookmarkOn' : 'bookmark'" :size="17" :color="item.favorite ? theme.accent : '#5e6572'" />
+							</button>
 						</view>
 					</view>
-					<view class="flow-title">{{ displayText(item.title) }}</view>
-					<view class="flow-meta">
-						<view class="flow-face">
-							<hako-icon :name="item.kind === 'note' ? 'book' : 'star'" :size="14" :color="item.kind === 'note' ? '#e84c69' : theme.accent" />
-						</view>
-						<text class="flow-author">{{ byline(item) }}</text>
-						<button class="flow-action" :aria-label="item.favorite ? '取消收藏' : '收藏灵感'"
-							:disabled="ideas.saving[item.id]" @click.stop="bookmark(item)">
-							<hako-icon :name="item.favorite ? 'bookmarkOn' : 'bookmark'" :size="17" :color="item.favorite ? theme.accent : '#5e6572'" />
-						</button>
 					</view>
-				</view>
 				</view>
 			</view>
+			<hako-skeleton v-if="(ideas.busy || loading) && !hasCards" layout="feed" label="正在加载灵感" />
+			<button hover-class="none" v-else-if="mixed && !loading && (failed || !items.length)" class="end center touch accent" @click="retry">
+				{{ failed ? '实时内容加载失败，点此重试' : '看看更多情侣灵感' }}
+			</button>
+			<button hover-class="none" v-if="ideas.failed" class="end center touch accent" @click="ideas.retry">Hako 灵感加载失败，点此重试</button>
+			<view v-else-if="!mixed && !ideas.busy && !ideas.items.length" class="no-result">
+				<view class="muted">没有找到合适的灵感</view>
+				<button hover-class="none" class="center touch accent" @click="ideas.apply({})">看看全部推荐</button>
+			</view>
+			<button hover-class="none" v-else-if="hasCards && !(failed && items.length)" class="end center touch muted" :disabled="!canLoad || ideas.busy || loading" @click="more">
+				{{ ideas.busy || loading ? '正在加载…' : canLoad ? '加载更多' : '已经到底了' }}
+			</button>
 		</view>
-		<view v-if="(ideas.busy || loading) && !cards.length" class="flow-grid">
-			<view class="fill waiting" /><view class="fill waiting short" />
-		</view>
-		<button v-else-if="mixed && !loading && !items.length" class="end center touch accent" @click="retry">
-			{{ failed ? '实时内容加载失败，点此重试' : cards.length ? '看看更多情侣灵感，点此重试' : '暂无实时内容，点此重试' }}
-		</button>
-		<button v-if="ideas.failed && (!mixed || ideas.items.length)" class="end center touch accent" @click="ideas.retry">Hako 灵感加载失败，点此重试</button>
-		<view v-else-if="!mixed && !ideas.busy && !ideas.items.length" class="no-result">
-			<view class="muted">没有找到合适的灵感</view>
-			<button class="center touch accent" @click="ideas.apply({})">看看全部推荐</button>
-		</view>
-		<button v-else-if="ideas.items.length && !loading" class="end center touch muted" :disabled="ideas.next === null || ideas.busy" @click="ideas.more">
-			{{ ideas.busy ? '正在加载…' : ideas.next === null ? '已经到底了' : '加载更多' }}
-		</button>
 	</view>
 </template>
 
@@ -79,6 +79,7 @@
 	import { displayText } from '@/utils/xhs'
 	import { computed } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
 	import HakoXhsCard from '@/components/hako-xhs-card/hako-xhs-card.vue'
 	import { useDiscovery } from '@/composables/useXhsDiscovery'
@@ -88,7 +89,7 @@
 	import { useDinner } from '@/stores/dinner'
 	import { useSpace } from '@/stores/space'
 	import { account } from '@/utils/navigation'
-	import { waterfall } from '@/utils/waterfall'
+	import { createWaterfall } from '@/utils/waterfall'
 	import type { Card } from '@/api/ideas'
 
 	const { theme } = useTheme()
@@ -127,14 +128,27 @@
 		void ideas.apply({ ...base, category: name === '推荐' ? undefined : name })
 	}
 	const mixed = computed(() => !journalOnly.value && !ideas.filter.q && !filtered.value)
-	const { items, loading, failed, source, refresh } = useDiscovery(() => mixed.value ? ideas.filter.category || '' : null)
+	const { items, slots, loading, failed, source, hasMore, refresh, load } =
+		useDiscovery(() => mixed.value ? ideas.filter.category || '' : null)
+	const canLoad = computed(() => mixed.value && items.value.length ? hasMore.value : ideas.next !== null)
+	async function more() {
+		if (loading.value || ideas.busy || !canLoad.value) return
+		if (!mixed.value || !items.value.length) return ideas.more()
+		if (failed.value) return
+		// 每批最多 20 条实时内容，最多再用 9 条原创。加载前补足下一批，避免翻页时跳位。
+		if (ideas.items.length - slots.value.length < 9) await ideas.more()
+		if (mixed.value && items.value.length && hasMore.value) await load()
+	}
+	function reload() { return Promise.all([ideas.refresh(), mixed.value ? refresh(false, true) : undefined]) }
+	defineExpose({ more, reload })
 	function shuffle() {
 		void ideas.apply({ ...ideas.filter, seed: Date.now() })
 		if (mixed.value) void refresh(true)
 	}
-	function retry() {
-		if (ideas.failed) void ideas.retry()
-		void refresh()
+	async function retry() {
+		if (failed.value) await load()
+		else await refresh(true)
+		if (slots.value.length > ideas.items.length) await ideas.more()
 	}
 	function bookmark(card: Card) {
 		if (!space.signedIn || space.demo) return account('login')
@@ -152,26 +166,43 @@
 	function byline(card: Card) {
 		if (card.kind === 'note') return 'haok · ' + (ideas.filter.kind ? card.category + '笔记' : '原笔记')
 		const min = card.durationMax
-		if (!min) return ideas.filter.kind ? card.category : 'Hako 原创'
+		if (!min) return 'Hako 原创'
 		const duration = min % 60 === 0 ? min / 60 + '小时' : min + '分钟'
-		return (ideas.filter.kind ? card.category : 'Hako') + ' · ' + duration
+		return 'Hako · ' + duration
 	}
 
-	const cards = computed(() => {
-		const seen = new Set(ideas.items.map(item => item.id.replace(/^xhs-/, '')))
-		const live = items.value.filter(item => !seen.has(item.id))
-		const result: (Card | LiveCard)[] = []
-		for (let i = 0; i < Math.max(live.length, ideas.items.length); i++) {
-			if (ideas.items[i]) result.push(ideas.items[i])
-			if (live[i]) result.push(live[i])
+	const columns = computed(() => {
+		const flow = createWaterfall<Card | LiveCard>(card => {
+			if ('author' in card) return 1.25
+			const { width, height } = card.cover
+			return card.kind === 'original' && width === height ? undefined : height / width
+		})
+		if (!mixed.value || !items.value.length) {
+			if (!loading.value || !mixed.value) ideas.items.forEach(flow.push)
+			return flow.columns
 		}
-		return result
+		if (ideas.busy && !ideas.items.length) return flow.columns
+
+		const originals = ideas.items.filter(card => card.kind === 'original')
+		const counts = [0, 0]
+		let next = 0
+		items.value.forEach((item, index) => {
+			const original = originals[next]
+			if (index !== slots.value[next] || !original) {
+				flow.push(item)
+				return
+			}
+			// 若随机卡位落在原创较多的一列，让当前实时卡先补短列，再放原创。
+			const side = flow.shorter()
+			const defer = counts[side] > counts[1 - side]
+			if (defer) flow.push(item)
+			counts[flow.push(original)]++
+			if (!defer) flow.push(item)
+			next++
+		})
+		return flow.columns
 	})
-	const columns = computed(() => waterfall(cards.value, card => {
-		if ('author' in card) return 1.25
-		const { width, height } = card.cover
-		return card.kind === 'original' && width === height ? undefined : height / width
-	}))
+	const hasCards = computed(() => columns.value[0].length > 0)
 </script>
 
 <style scoped>
@@ -192,8 +223,7 @@
 	.status { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 32px); gap: 3px; border-radius: 15px; background: #fffffff2; padding: 4px 8px; font-size: 12px; font-weight: 500; }
 	.end { width: 100%; font-size: 13px; }
 	.no-result { text-align: center; padding: 28px 0; }
-	.waiting { height: 190px; background: #ffffffac; border-radius: 14px; }
-	.short { height: 150px; }
+	.results { min-height: 85vh; }
 	@media (max-width: 355px) {
 		.inspirations .flow-face { display: none; }
 		.section-title { font-size: 17px; }

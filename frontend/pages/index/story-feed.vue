@@ -2,42 +2,42 @@
 	<view class="between tools">
 		<view class="row switch">
 			<text class="current">时光轴</text>
-			<button hover-class="pressed" aria-label="共同相册" @click="archive('album')">相册</button>
+			<button hover-class="none" aria-label="共同相册" @click="archive('album')">相册</button>
 		</view>
 		<view class="row">
-			<button class="touch center" aria-label="搜索日常" @click="archive('search')"><hako-icon name="search" /></button>
-			<button class="touch center" aria-label="日历" @click="archive('calendar')"><hako-icon name="calendar" /></button>
-			<button class="center create" hover-class="pressed" @click="emit('create')"><hako-icon name="add" :size="16" color="#fff" />记录</button>
+			<button hover-class="none" class="touch center" aria-label="搜索日常" @click="archive('search')"><hako-icon name="search" /></button>
+			<button hover-class="none" class="touch center" aria-label="日历" @click="archive('calendar')"><hako-icon name="calendar" /></button>
+			<button class="center create" hover-class="none" @click="emit('create')"><hako-icon name="add" :size="16" color="#fff" />记录</button>
 		</view>
 	</view>
 	<view v-if="store.scope" class="row shortcuts">
-		<button v-if="history" class="row" @click="archive('memories')"><hako-icon name="history" :size="16" :color="theme.accent" />往年今日</button>
-		<button class="row" @click="archive('drafts')"><hako-icon name="edit" :size="16" :color="theme.accent" />草稿箱<text v-if="draftCount" class="draft-count">{{ draftCount }}</text></button>
+		<button hover-class="none" v-if="history" class="row" @click="archive('memories')"><hako-icon name="history" :size="16" :color="theme.accent" />往年今日</button>
+		<button hover-class="none" class="row" @click="archive('drafts')"><hako-icon name="edit" :size="16" :color="theme.accent" />草稿箱<text v-if="draftCount" class="draft-count">{{ draftCount }}</text></button>
 	</view>
-	<button v-if="items.length && store.recordsFailed && !store.moreRecords" class="row retry center" @click="store.loadRecords(true)">
+	<button hover-class="none" v-if="items.length && store.recordsFailed && !store.moreRecords" class="row retry center" @click="store.loadRecords(true)">
 		<hako-icon name="retry" :size="16" :color="theme.accent" />记录同步失败，点此重试
 	</button>
 	<view v-for="(entry,i) in feed" :key="entry.story.id">
 		<view v-if="!i || feed[i-1].date !== entry.date" class="date row">{{ entry.label }}<text>{{ entry.caption }}</text></view>
-		<view class="panel story" hover-class="pressed" @click="open(entry.story)">
+		<view class="panel story" hover-class="none" @click="open(entry.story)">
 			<view class="row by">
 				<image lazy-load class="face" :src="entry.first.author.avatar || (entry.first.mine ? store.avatar : space.partnerAvatar)" mode="aspectFill" />
 				<text class="author ellipsis">{{ entry.first.author.name }}</text><text class="muted">{{ entry.time }}</text>
 				<hako-icon v-if="entry.story.favorite" class="saved" name="bookmarkOn" :size="16" :color="theme.accent" />
-				<button class="center more" aria-label="管理记录" @click.stop="open(entry.story,'&manage=1')"><hako-icon name="more" /></button>
+				<button hover-class="none" class="center more" aria-label="管理记录" @click.stop="open(entry.story,'&manage=1')"><hako-icon name="more" /></button>
 			</view>
 			<view v-if="entry.story.anniversaryDate" class="row occasion"><hako-icon name="calendar" :size="16" color="#c94876"/>在一起的纪念日</view>
 			<view v-if="entry.first.body" class="body">{{ entry.folded ? entry.excerpt : entry.first.body }}</view>
-			<button v-if="entry.excerpt" class="touch accent expand" @click.stop="expanded[entry.story.id] = entry.folded">{{ entry.folded ? '展开全文' : '收起' }}</button>
+			<button hover-class="none" v-if="entry.excerpt" class="touch accent expand" @click.stop="expanded[entry.story.id] = entry.folded">{{ entry.folded ? '展开全文' : '收起' }}</button>
 			<view v-if="entry.first.photos.length" class="mosaic" :class="{ pair:entry.first.photos.length===2, many:entry.first.photos.length>2 }">
-				<button v-for="(photo,n) in entry.first.photos.slice(0,3)" :key="photo.id" class="tile"
+				<button hover-class="none" v-for="(photo,n) in entry.first.photos.slice(0,3)" :key="photo.id" class="tile"
 					:aria-label="(photo.kind === 'video' ? '视频' : '照片') + '，第 ' + (n+1) + ' 项'" @click.stop="open(entry.story,'&preview='+photo.id)">
 					<hako-photo :src="photo.thumb" />
 					<view v-if="n===2 && entry.first.photos.length>3" class="count center">+{{ entry.first.photos.length-3 }}</view>
 					<view v-if="photo.kind==='video'" class="play center"><hako-icon name="play" :size="14" color="#fff" />{{ duration(photo.durationMs) }}</view>
 				</button>
 			</view>
-			<button v-if="entry.story.order" class="row order" @click.stop="kitchen('menu','mealId='+entry.story.order.id)">
+			<button hover-class="none" v-if="entry.story.order" class="row order" @click.stop="kitchen('menu','mealId='+entry.story.order.id)">
 				<hako-icon name="pot" color="#be6515" :size="17" />双人厨房
 				<text class="fill ellipsis">{{ entry.dishes }}</text>
 				<hako-icon name="next" color="#a65b19" :size="15" />
@@ -45,13 +45,13 @@
 			<view class="row meta">
 				<hako-icon v-if="entry.story.location" name="pin" color="#627393" :size="15" />
 				<text class="fill ellipsis">{{ entry.context }}</text>
-				<button class="row" :aria-label="entry.story.liked?'取消喜欢':'喜欢'" @click.stop="like(entry.story)">
+				<button hover-class="none" class="row" :aria-label="entry.story.liked?'取消喜欢':'喜欢'" @click.stop="like(entry.story)">
 					<hako-icon :name="entry.story.liked ? 'heartOn' : 'heart'" :color="entry.story.liked?'#ee5062':'#526486'" />
 					{{ entry.story.likeCount || '' }}
 				</button>
-				<button class="row" aria-label="回应" @click.stop="open(entry.story,'&reply=1')"><hako-icon name="chat" color="#526486" />{{ entry.story.replyCount || '' }}</button>
+				<button hover-class="none" class="row" aria-label="回应" @click.stop="open(entry.story,'&reply=1')"><hako-icon name="chat" color="#526486" />{{ entry.story.replyCount || '' }}</button>
 			</view>
-			<button v-if="entry.other" class="row second" @click.stop="open(entry.story,'&second=1')">
+			<button hover-class="none" v-if="entry.other" class="row second" @click.stop="open(entry.story,'&second=1')">
 				<image lazy-load class="face" :src="entry.other.author.avatar || (entry.other.mine?store.avatar:space.partnerAvatar)" mode="aspectFill" />
 				<text class="author ellipsis">{{ entry.other.author.name }}</text><text class="fill ellipsis">{{ entry.other.body || '补充了一个视角' }}</text>
 				<view v-if="entry.other.photos.length" class="small"><hako-photo :src="entry.other.photos[0].thumb" /></view>
@@ -145,7 +145,6 @@
 	.shortcuts { gap:20px;padding:0 6px; }
 	.shortcuts button,.meta button,.more,.order { min-height:44px;gap:5px;color:#4c6281;font-size:13px; }
 	.draft-count { padding:1px 6px;border-radius:11px;font-size:12px;line-height:18px;font-weight:600;color:var(--accent);background:white; }
-	.story button:active,.tools button:active,.shortcuts button:active { opacity:.75; }
 	.retry { width:100%;min-height:44px;color:var(--accent);gap:6px;font-size:14px; }
 	.by .more { margin-left:auto;margin-right:-8px;min-width:44px; }
 	.saved { margin-left:6px; }

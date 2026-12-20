@@ -49,7 +49,7 @@ export function houseCover(id: string) {
 function authorPortrait(author: string) {
 	let index = 0
 	for (let i = 0; i < author.length; i++) index = (index * 31 + author.charCodeAt(i)) % 18
-	return '/subpackages/kitchen/static/authors/' + index + '.png'
+	return kitchenArt + 'authors/' + index + '.png'
 }
 
 function summary(raw: unknown) {

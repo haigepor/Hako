@@ -1,18 +1,18 @@
 <template>
 	<view class="life author" :style="{ '--accent': theme.accent }">
 		<view class="masthead">
-			<image class="sky" src="/static/life/home-sky.webp" mode="aspectFill" aria-hidden="true" />
+			<image class="sky" src="/static/life/home-sky.jpg" mode="aspectFill" aria-hidden="true" />
 			<hako-header title="博主主页" />
 			<view v-if="user" class="bio">
 				<xhs-profile :user="user" full>
-					<button v-if="user.name" class="row touch similar" hover-class="pressed" @click="similar = true">
+					<button v-if="user.name" class="row touch similar" hover-class="none" @click="similar = true">
 						<hako-icon name="users" :size="17" :color="theme.accent" />找相似博主
 					</button>
 				</xhs-profile>
 			</view>
 		</view>
 		<template v-if="user">
-			<view class="collection"><author-notes :author-id="user.id" /></view>
+			<view class="collection"><author-notes :key="notesVersion" :author-id="user.id" /></view>
 			<hako-sheet v-if="similar" title="相似博主" @close="similar = false">
 				<scroll-view scroll-y class="matches">
 					<hako-xhs-users :query="user.name.slice(0,80)" :exclude="user.id" />
@@ -20,11 +20,11 @@
 			</hako-sheet>
 		</template>
 		<hako-empty v-else-if="error" failed :title="error" action="重新加载" @action="load" />
-		<hako-skeleton v-else label="正在加载博主资料" />
+		<hako-skeleton v-else layout="profile" label="正在加载博主资料" />
 	</view>
-	<hako-request-progress />
 </template>
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import { ref } from 'vue'
 	import { onLoad } from '@dcloudio/uni-app'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
@@ -56,6 +56,12 @@
 			error.value = profileError(err)
 		}
 	}
+
+	const notesVersion = ref(0)
+	usePullRefresh(async () => {
+		await load()
+		if (!error.value) notesVersion.value++
+	})
 </script>
 <style scoped>
 	.author { padding-bottom: var(--safe); --ink: #18181b; }

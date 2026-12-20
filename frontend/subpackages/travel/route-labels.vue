@@ -7,7 +7,7 @@
 			left:tag.x+'px', top:tag.y+'px', width:tag.length+'px', transform:'rotate('+tag.angle+'rad)', backgroundColor:tag.color
 		}" />
 		<view v-for="tag in labels" :key="tag.id" class="anchor" :style="{ left:tag.x+'px',top:tag.y+'px',backgroundColor:tag.color }" @click.stop="emit('select',tag.id)" />
-		<button v-for="tag in labels" :key="tag.id" class="label" :class="{ rich:tag.rich && !broken[tag.photo] }"
+		<button hover-class="none" v-for="tag in labels" :key="tag.id" class="label" :class="{ rich:tag.rich && !broken[tag.photo] }"
 			:aria-label="tag.number+' '+tag.name" @click.stop="emit('select',tag.id)"
 			:style="{ left:tag.rect.x+'px', top:tag.rect.y+'px', width:tag.rect.width+'px', height:tag.rect.height+'px', borderColor:tag.color+'55' }">
 			<image v-if="tag.rich && !broken[tag.photo]" class="thumb" mode="aspectFill" :src="tag.photo" @error="broken[tag.photo]=true" />

@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 	import type { PropType } from 'vue'
-	import type { Day } from '@/api/dates'
+	import type { Day } from './api'
 	import DateArt from './date-art.vue'
 	import { format, weekday } from './format'
 	defineProps({

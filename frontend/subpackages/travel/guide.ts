@@ -1,4 +1,5 @@
-import type { Place, Day, Stop } from '@/api/travel'
+import { artwork } from '@/utils/artwork'
+import type { Place, Day, Stop } from './api'
 
 export function stop(place: Place, minutes = 60): Stop {
 	return { place, minutes, at: '', note: '' }
@@ -7,7 +8,7 @@ export function stay(minutes: number) {
 	return minutes % 60 ? minutes + ' 分钟' : minutes / 60 + ' 小时'
 }
 export function emptyDay(): Day { return { origin: null, loop: false, stops: [] } }
-export function art(photo: string) { return '/subpackages/travel/static/' + photo + '.webp' }
+export function art(photo: string) { return artwork + 'travel/' + photo + '.jpg' }
 // 机位标题往往比景点名多一段拍摄角度；笔记按主体检索。
 export function photoSubject(name: string) {
 	return name.split('·')[0].replace(/(拍照|最佳|经典|宝藏|红墙|颠倒世界)?机位$|蓝调时刻$|金光穿洞$|三件套$|的海$/, '').trim() || name

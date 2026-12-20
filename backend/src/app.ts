@@ -116,7 +116,7 @@ export async function buildApp() {
 					FROM ideas, idea_threads, idea_favorites, idea_progress, idea_completions LIMIT 0;
 				SELECT user_id, route_key, spots, version FROM travel_map_drafts LIMIT 0;
 				SELECT user_id, route_key, station, minutes, at_time, note, version FROM travel_stop_notes LIMIT 0;
-				SELECT ledger_bills.amount_cents, trips.days, trips.owner_id, trips.source_trip_id, couple_dates.start_date, reminders.due_at
+				SELECT ledger_bills.amount_cents, ledger_bills.voice, trips.days, trips.owner_id, trips.source_trip_id, couple_dates.start_date, reminders.due_at
 					FROM ledger_bills, trips, couple_dates, reminders LIMIT 0`)
 			return { status: 'ready' }
 		} catch (err) {

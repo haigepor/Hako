@@ -15,6 +15,7 @@ import { stopNoteRoutes, travelRoutes } from './travel/routes.ts'
 import { notificationRoutes } from './notifications/routes.ts'
 import { toolboxRoutes } from './toolbox.ts'
 import { privateIdeaRoutes } from './ideas/routes.ts'
+import { resumeCloudRoutes } from './cloud-ai.ts'
 
 export async function privateRoutes(app: FastifyInstance, { auth }: { auth: Auth | null }) {
 	app.decorateRequest('viewerId', '')
@@ -29,6 +30,7 @@ export async function privateRoutes(app: FastifyInstance, { auth }: { auth: Auth
 		request.setDecorator('viewerId', session.user.id)
 	})
 	await app.register(profileRoutes)
+	await app.register(resumeCloudRoutes)
 	await app.register(tasteRoutes)
 	await app.register(kitchenRoutes, { prefix: '/api/couples/:id' })
 	await app.register(recipeRoutes, { prefix: '/api/recipes' })

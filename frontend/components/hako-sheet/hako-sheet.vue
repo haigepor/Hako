@@ -8,8 +8,8 @@
 				</view>
 				<view class="caption">
 					<text>{{ title }}</text>
-					<button v-if="confirmText" class="sheet-action" hover-class="pressed" @click="emit('confirm')">{{ confirmText }}</button>
-					<button v-else aria-label="关闭" hover-class="pressed" @click="dismiss">
+					<button v-if="confirmText" class="sheet-action" hover-class="none" @click="emit('confirm')">{{ confirmText }}</button>
+					<button v-else aria-label="关闭" hover-class="none" @click="dismiss">
 						<view class="close-icon"><hako-icon name="x" :size="17" color="#52525b" /></view>
 					</button>
 				</view>

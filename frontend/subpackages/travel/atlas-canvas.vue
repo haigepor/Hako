@@ -18,7 +18,7 @@
 			</view>
 			<view class="compass">N<view /></view>
 			<view v-for="(line,i) in segments" :key="i" class="segment" :style="line" />
-			<button v-for="pin in numbered" :key="pin.id" class="pin" :class="{ active: pin.active, group: pin.members.length > 1 }"
+			<button hover-class="none" v-for="pin in numbered" :key="pin.id" class="pin" :class="{ active: pin.active, group: pin.members.length > 1 }"
 				:style="{ left: pin.x + 'px', top: pin.y + 'px' }"
 				:aria-label="pin.members.length > 1 ? '展开 ' + pin.members.length + ' 个地点' : pin.members[0].spot.place.name"
 				@click.stop="activate(pin.id)">
@@ -35,7 +35,7 @@
 			<view v-for="dot in places.dots" :key="dot.id" class="dot" :class="{ focused: dot.active, planned: !!dot.number }"
 				:style="{ left: dot.x+'px', top: dot.y+'px', backgroundColor: dot.active || dot.number ? theme.accent : dot.color }"
 				@click.stop="selectPlace(dot.id)">{{ dot.number || '' }}</view>
-			<button v-for="tag in places.labels" :key="tag.id" class="place-label" hover-class="pressed"
+			<button v-for="tag in places.labels" :key="tag.id" class="place-label" hover-class="none"
 				:class="{ rich:tag.rich, highlight:tag.highlight, focused:tag.active }" :aria-pressed="tag.active" :aria-label="tag.title"
 				:style="{ left:tag.rect.x+'px', top:tag.rect.y+'px', width:tag.rect.width+'px', height:tag.rect.height+'px' }"
 				@click.stop="selectPlace(tag.id)">
@@ -52,16 +52,16 @@
 			</button>
 		</view>
 		<view class="tools" :class="{ compact: frame.height - inset < 232 }">
-			<button class="wish" hover-class="pressed" :aria-selected="saved" @click.stop="emit('toggleSaved')">
+			<button class="wish" hover-class="none" :aria-selected="saved" @click.stop="emit('toggleSaved')">
 				<hako-icon :name="saved ? 'bookmarkOn' : 'bookmark'" :size="19" :color="saved ? theme.accent : '#344156'" />
 				<text>{{ saved ? '全部' : '想去' }}</text>
 			</button>
-			<button hover-class="pressed" aria-label="复位地图视野" @click.stop="reset">
+			<button hover-class="none" aria-label="复位地图视野" @click.stop="reset">
 				<hako-icon name="overview" :size="22" :color="theme.accent" />
 			</button>
 			<!-- #ifdef H5 -->
-			<button aria-label="放大地图" :disabled="frame.zoom >= maxZoom" @click.stop="zoom(1)"><hako-icon name="add" /></button>
-			<button aria-label="缩小地图" :disabled="frame.zoom <= 5" @click.stop="zoom(-1)"><hako-icon name="minus" /></button>
+			<button hover-class="none" aria-label="放大地图" :disabled="frame.zoom >= maxZoom" @click.stop="zoom(1)"><hako-icon name="add" /></button>
+			<button hover-class="none" aria-label="缩小地图" :disabled="frame.zoom <= 5" @click.stop="zoom(-1)"><hako-icon name="minus" /></button>
 			<!-- #endif -->
 		</view>
 	</view>
@@ -73,8 +73,8 @@
 	import RouteLabels from './route-labels.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
-	import type { Spot } from '@/api/atlas'
-	import type { Point } from '@/api/travel'
+	import type { Spot } from './atlas'
+	import type { Point } from './api'
 	import { centered, corners, districtView, directionArrows, stationLabels, fit, fromRegion, placePins, routePins, maxZoom, screenPoint, type Frame } from './atlas-geometry'
 
 	const props = defineProps({
@@ -346,7 +346,6 @@
 	.place-label::after { border: 0; }
 	.annotations .highlight { color: #db4156; border: 1px solid #ffb4bc; box-shadow: 0 1px 6px #cf2f4657; }
 	.annotations .rich { font-size: 14px; gap: 7px; padding: 0 12px 0 6px; box-shadow: 0 2px 9px #182e4a33,0 0 0 1px #263b500d; }
-	.annotations .pressed { opacity: .86; transform: scale(.97); }
 	.annotations .place-label.focused { overflow:visible; background:var(--accent); font-size:15px; padding:0 15px 0 12px; gap:7px; border:0; color:white; box-shadow:0 0 0 2px white,0 5px 14px #153c6a52; z-index:2; }
 	.focused .pointer { position:absolute; bottom:-6px; width:14px; height:14px; transform:translateX(-50%) rotate(45deg); background:var(--accent); box-shadow:2px 2px white; }
 	.annotations .focused .mark { width:22px; height:22px; }

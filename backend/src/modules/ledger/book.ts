@@ -69,7 +69,7 @@ export async function previous(k: Space, clientId: string) {
 	return row
 }
 
-export async function duplicate(k: Space, data: Pick<Bill,'spentAt'|'amountCents'|'merchant'|'items'>, imageIds: string[]) {
+export async function duplicate(k: Space, data: Pick<Bill,'spentAt'|'amountCents'|'merchant'|'items'> & { note?:string }, imageIds: string[]) {
 	if (imageIds.length) {
 		const [linked] = await k.tx.select({ id: bills.id }).from(ledgerPhotos)
 			.innerJoin(bills,eq(ledgerPhotos.billId,bills.id))
@@ -82,9 +82,11 @@ export async function duplicate(k: Space, data: Pick<Bill,'spentAt'|'amountCents
 		eq(bills.amountCents,data.amountCents),like(bills.spentAt,data.spentAt.slice(0,10) + '%')))
 	const normalize = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/gu,'')
 	const merchant = normalize(data.merchant)
+	const note = normalize(data.note ?? '')
 	const basket = (items: Bill['items']) => items.map(line => normalize(line.name) + ':' + line.amountCents).sort()
 	const lines = basket(data.items)
 	return matches.find(row => row.spentAt === data.spentAt ||
+		note && row.voice && note === normalize(row.note) ||
 		merchant && merchant === normalize(row.merchant) ||
 		lines.length && lines.length === row.items.length && basket(row.items).every((line,i) => line === lines[i]))?.id ?? null
 }

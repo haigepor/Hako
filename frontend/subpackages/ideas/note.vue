@@ -1,8 +1,8 @@
 <template>
 	<view class="life reader" :style="{ '--accent': theme.accent }">
 		<view v-if="item?.author.id" class="row nav" :style="{ paddingTop: top + 'px' }">
-			<button class="center touch" aria-label="返回" hover-class="pressed" @click="back"><hako-icon name="back" :size="21" /></button>
-			<button class="row owner" hover-class="pressed" @click="openXhs('author', item.author.id)">
+			<button class="center touch" aria-label="返回" hover-class="none" @click="back"><hako-icon name="back" :size="21" /></button>
+			<button class="row owner" hover-class="none" @click="openXhs('author', item.author.id)">
 				<image v-if="profile?.avatar && !avatarFailed" class="avatar" :src="mediaUrl(profile.avatar)" mode="aspectFill" @error="avatarFailed = true" />
 				<view v-else class="avatar soft center">{{ initial }}</view>
 				<view class="fill">
@@ -13,7 +13,7 @@
 		</view>
 		<hako-header v-else title="笔记详情" />
 		<template v-if="item">
-			<scroll-view class="page" scroll-y :show-scrollbar="false" :scroll-into-view="anchor" scroll-with-animation>
+			<scroll-view refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull" class="page" scroll-y :show-scrollbar="false" :scroll-into-view="anchor" scroll-with-animation>
 				<note-gallery v-if="photos.length || stream" :photos="photos"
 					:video="!!stream" :duration="duration" @change="slide = $event" @play="openXhs('video', item.id)" />
 				<view class="paper">
@@ -27,56 +27,57 @@
 					</view>
 					<view v-if="stats" class="info">{{ stats }}</view>
 					<view id="discussion" class="section">
-						<xhs-comments :note-id="item.id" :count="item.stats?.comments" />
+						<xhs-comments :key="notesVersion" :note-id="item.id" :count="item.stats?.comments" />
 					</view>
 					<view v-if="item.author.id" class="section">
-						<button class="author" hover-class="pressed" @click="openXhs('author', item.author.id)">
+						<button class="author" hover-class="none" @click="openXhs('author', item.author.id)">
 							<xhs-profile :user="profile" :name="item.author.name" />
 						</button>
-						<author-notes :author-id="item.author.id" :exclude="item.id" />
+						<author-notes :key="notesVersion" :author-id="item.author.id" :exclude="item.id" />
 					</view>
 					<view class="section">
 						<view class="heading">推荐笔记</view>
-						<view v-if="suggesting" class="center touch muted">正在找相关笔记…</view>
-						<button v-else-if="suggestFailed" class="touch accent" @click="recommend">推荐暂不可用，点此重试</button>
+						<hako-skeleton v-if="suggesting && !picks.length" layout="grid" label="正在加载推荐笔记" />
+						<button hover-class="none" v-else-if="suggestFailed" class="touch accent" @click="recommend">推荐暂不可用，点此重试</button>
 						<hako-xhs-grid v-else-if="picks.length" :items="picks" />
 						<view v-else class="touch center muted">暂无相关笔记</view>
 					</view>
 				</view>
 			</scroll-view>
 			<view class="row dock">
-				<button class="tool" aria-label="查看评论" hover-class="pressed" @click="jump">
+				<button class="tool" aria-label="查看评论" hover-class="none" @click="jump">
 					<hako-icon name="chat" :size="21" />{{ item.stats?.comments != null ? amount(item.stats.comments) : '评论' }}
 				</button>
-				<button class="tool" aria-label="复制原文链接" hover-class="pressed" @click="copy">
+				<button class="tool" aria-label="复制原文链接" hover-class="none" @click="copy">
 					<hako-icon name="copy" :size="20" />复制链接
 				</button>
 				<!-- #ifdef MP-WEIXIN -->
-				<button open-type="share" class="tool" hover-class="pressed" aria-label="分享笔记"><hako-icon name="share" :size="21" />分享</button>
+				<button open-type="share" class="tool" hover-class="none" aria-label="分享笔记"><hako-icon name="share" :size="21" />分享</button>
 				<!-- #endif -->
-				<button v-if="stream || photos.length" class="pill fill" :disabled="saving" @click="choose">
+				<button hover-class="none" v-if="stream || photos.length" class="pill fill" :disabled="saving" @click="choose">
 					<hako-icon v-if="!saving" name="download" :size="18" color="white" />
 					{{ progress || (stream ? '保存视频' : '保存图片') }}
 				</button>
 			</view>
 			<hako-sheet v-if="options" title="保存到设备" @close="options = false">
-				<button v-if="stream" class="choice row" hover-class="pressed" @click="start('video')">
+				<button v-if="stream" class="choice row" hover-class="none" @click="start('video')">
 					<hako-icon name="video" :color="theme.accent" />保存视频{{ duration }}
 				</button>
-				<button v-if="photos.length" class="choice row" hover-class="pressed" @click="start('image', slide)">
+				<button v-if="photos.length" class="choice row" hover-class="none" @click="start('image', slide)">
 					<hako-icon name="download" />{{ stream ? '保存封面' : '保存当前图片' }}
 				</button>
-				<button v-if="photos.length > 1" class="choice row" hover-class="pressed" @click="start('image')">
+				<button v-if="photos.length > 1" class="choice row" hover-class="none" @click="start('image')">
 					<hako-icon name="download" />全部保存（{{ photos.length }} 张）
 				</button>
 			</hako-sheet>
 		</template>
 		<hako-empty v-else-if="error" failed :title="error" hint="请稍后重试，或返回上一页查看其他笔记。" action="重新加载" @action="load" />
-		<hako-skeleton v-else label="正在加载笔记" />
+		<hako-skeleton v-else layout="note" label="正在加载笔记" />
 	</view>
-	<hako-request-progress />
 </template>
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork } from '@/utils/artwork'
 	import { computed, ref, nextTick } from 'vue'
 	import { onLoad, onShareAppMessage, onUnload } from '@dcloudio/uni-app'
 	import { useTheme } from '@/composables/useTheme'
@@ -143,7 +144,7 @@
 	})
 	onShareAppMessage(() => ({
 		title: displayText(item.value?.title || '') || 'haok 笔记', path: '/subpackages/ideas/note?id=' + encodeURIComponent(id),
-		imageUrl: photos.value[0]?.src || '/static/life/flowers.webp'
+		imageUrl: photos.value[0]?.src || artwork + 'life/flowers.jpg'
 	}))
 	async function load() {
 		error.value = ''
@@ -199,6 +200,12 @@
 		options.value = false
 		if (item.value) void save(item.value, kind, index)
 	}
+
+	const notesVersion = ref(0)
+	const { refreshing, pull } = usePullRefresh(async () => {
+		await load()
+		if (!error.value) notesVersion.value++
+	})
 </script>
 <style scoped>
 	.reader { --ink: #18181b; --quiet: #71717a; height: 100vh; display: flex; flex-direction: column; background: white; }

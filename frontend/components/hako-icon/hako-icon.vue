@@ -5,6 +5,7 @@
 <script setup lang="ts">
 	import { computed } from 'vue'
 	import swatch from 'heroicons/24/outline/swatch.svg?raw'
+	import microphone from 'heroicons/24/outline/microphone.svg?raw'
 	import filter from 'heroicons/24/outline/adjustments-horizontal.svg?raw'
 	import share from 'heroicons/24/outline/share.svg?raw'
 	import sun from 'heroicons/24/outline/sun.svg?raw'
@@ -85,7 +86,7 @@
 		swatch, check, checkCircle,
 		home, homeOn, tools, toolsOn, history, historyOn, user, userOn, calendar, next,
 		back, arrow, add, minus, heart, heartOn, star, pot, menu, cart, edit, shield, chat,
-		search, more, camera, x, trash, flame, book, users, layers, time, settings, lock,
+		search, more, camera, microphone, x, trash, flame, book, users, layers, time, settings, lock,
 		mail, phone, down
 	}
 	const props = withDefaults(defineProps<{

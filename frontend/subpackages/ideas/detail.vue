@@ -4,12 +4,12 @@
 			<hako-header :title="immersive ? '' : note ? '灵感笔记' : item?.title || '一起做点什么'" :glass="immersive" />
 		</view>
 		<template v-if="item">
-			<scroll-view scroll-y class="page" :show-scrollbar="false" @scroll="scrolled = $event.detail.scrollTop > 116">
+			<scroll-view refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull" scroll-y class="page" :show-scrollbar="false" @scroll="scrolled = $event.detail.scrollTop > 116">
 				<note-gallery v-if="note" :photos="item.images" />
 				<view v-else class="album">
 					<swiper class="gallery" :duration="220" @change="slide = $event.detail.current">
 						<swiper-item v-for="(photo,i) in album" :key="photo.src">
-							<button class="frame" :aria-label="'放大第 ' + (i+1) + ' 张图'" @click="preview(photo.index)">
+							<button hover-class="none" class="frame" :aria-label="'放大第 ' + (i+1) + ' 张图'" @click="preview(photo.index)">
 								<hako-photo v-if="Math.abs(i - slide) <= 1" eager :src="photo.src" mode="aspectFill" />
 							</button>
 						</swiper-item>
@@ -22,14 +22,14 @@
 					<template v-if="note">
 						<view class="between">
 							<text class="source">haok · 已收录笔记</text>
-							<button v-if="item.sourceUrl" class="row link" @click="copySource"><hako-icon name="copy" :color="theme.accent" :size="15" />复制原链接</button>
+							<button hover-class="none" v-if="item.sourceUrl" class="row link" @click="copySource"><hako-icon name="copy" :color="theme.accent" :size="15" />复制原链接</button>
 						</view>
 						<note-text :title="item.title" :body="item.body" :tags="item.tags" />
 					</template>
 					<activity-guide v-else :item="item" :busy="blocked" @open="open" @preview="preview" @toggle="toggle" />
 
 					<view class="experience">
-						<button v-if="item.plan" :disabled="blocked" class="between plan" @click="schedule">
+						<button hover-class="none" v-if="item.plan" :disabled="blocked" class="between plan" @click="schedule">
 							<view class="fill">
 								<view class="row heading"><hako-icon name="calendar" :color="theme.accent" />{{ appointment }}</view>
 								<view v-if="item.plan.place" class="plan-field">{{ item.plan.place }}</view>
@@ -38,11 +38,11 @@
 							<text class="accent">修改</text>
 						</button>
 						<view class="between tools">
-							<button v-if="!item.plan && !item.mine" class="row touch" :disabled="blocked" @click="schedule"><hako-icon name="calendar" :size="17" />{{ item.done ? '再来一次' : '安排一下' }}</button>
-							<button v-if="item.done" class="row touch" :disabled="blocked" @click="sheet = 'history'"><hako-icon name="history" :size="17" />完成 {{ item.done }} 次</button>
-							<button v-if="!item.plan" class="row touch" :disabled="blocked" @click="complete"><hako-icon name="checkCircle" :size="18" :color="theme.accent" />做过了</button>
-							<button v-if="item.plan && !item.mine" class="row touch" :disabled="blocked" @click="save({action:'want',value:true})"><hako-icon name="heart" :size="17" />{{ item.partner ? '我也想做' : '我想做' }}</button>
-							<button v-if="item.plan" class="row touch" @click="reminder"><hako-icon name="bell" :size="17" />去倒数日设提醒</button>
+							<button hover-class="none" v-if="!item.plan && !item.mine" class="row touch" :disabled="blocked" @click="schedule"><hako-icon name="calendar" :size="17" />{{ item.done ? '再来一次' : '安排一下' }}</button>
+							<button hover-class="none" v-if="item.done" class="row touch" :disabled="blocked" @click="sheet = 'history'"><hako-icon name="history" :size="17" />完成 {{ item.done }} 次</button>
+							<button hover-class="none" v-if="!item.plan" class="row touch" :disabled="blocked" @click="complete"><hako-icon name="checkCircle" :size="18" :color="theme.accent" />做过了</button>
+							<button hover-class="none" v-if="item.plan && !item.mine" class="row touch" :disabled="blocked" @click="save({action:'want',value:true})"><hako-icon name="heart" :size="17" />{{ item.partner ? '我也想做' : '我想做' }}</button>
+							<button hover-class="none" v-if="item.plan" class="row touch" @click="reminder"><hako-icon name="bell" :size="17" />去倒数日设提醒</button>
 						</view>
 					</view>
 
@@ -50,7 +50,7 @@
 					<view v-if="note && item.related.length" class="more">
 						<view class="heading">相关灵感</view>
 						<view class="grid">
-							<button v-for="post in item.related" :key="post.id" class="related" hover-class="pressed" @click="open(post.id)">
+							<button v-for="post in item.related" :key="post.id" class="related" hover-class="none" @click="open(post.id)">
 								<view class="media thumbnail"><hako-photo :src="post.cover.src" /></view>
 								<view class="ellipsis label">{{ displayText(post.title) }}</view>
 								<view class="credit">{{ post.kind === 'note' ? 'haok · 原笔记' : 'Hako 原创' }}</view>
@@ -76,75 +76,75 @@
 						<view v-else>已告诉另一半你想做</view>
 						<view v-if="item.plan || both" class="credit ellipsis">{{ appointment }}</view>
 					</view>
-					<button v-if="item.mine" class="touch muted" :disabled="blocked" @click="save({action:'want',value:false})">撤回心愿</button>
+					<button hover-class="none" v-if="item.mine" class="touch muted" :disabled="blocked" @click="save({action:'want',value:false})">撤回心愿</button>
 				</view>
 				<view class="row action-bar">
-					<button class="row touch utility" :aria-label="item.favorite ? '取消收藏' : '收藏'" :disabled="blocked" @click="toggleFavorite">
+					<button hover-class="none" class="row touch utility" :aria-label="item.favorite ? '取消收藏' : '收藏'" :disabled="blocked" @click="toggleFavorite">
 						<hako-icon :name="item.favorite ? 'bookmarkOn' : 'bookmark'" :color="item.favorite ? theme.accent : '#23242a'" />
 						{{ item.favorite ? '已收藏' : '收藏' }}
 					</button>
 					<view class="divider" />
-					<button class="row touch utility" @click="sheet = 'share'"><hako-icon name="share" />分享</button>
-					<button v-if="item.plan" class="pill fill" :disabled="blocked" @click="complete"><hako-icon name="check" color="#fff" />做过了</button>
-					<button v-else-if="item.mine" class="pill fill" :disabled="blocked" @click="schedule"><hako-icon name="calendar" color="#fff" />安排一下</button>
-					<button v-else class="pill fill" :disabled="blocked" @click="save({action:'want',value:true})">
+					<button hover-class="none" class="row touch utility" @click="sheet = 'share'"><hako-icon name="share" />分享</button>
+					<button hover-class="none" v-if="item.plan" class="pill fill" :disabled="blocked" @click="complete"><hako-icon name="check" color="#fff" />做过了</button>
+					<button hover-class="none" v-else-if="item.mine" class="pill fill" :disabled="blocked" @click="schedule"><hako-icon name="calendar" color="#fff" />安排一下</button>
+					<button hover-class="none" v-else class="pill fill" :disabled="blocked" @click="save({action:'want',value:true})">
 						<hako-icon name="heart" color="#fff" />{{ item.partner ? '我也想做' : '我想做' }}
 					</button>
 				</view>
 			</view>
 
 			<hako-sheet v-if="sheet === 'access' && space.failed && auth.signedIn" title="双人空间加载失败" @close="close">
-				<button class="pill" @click="retrySpace">重新加载</button>
+				<button hover-class="none" class="pill" @click="retrySpace">重新加载</button>
 			</hako-sheet>
 			<hako-sheet v-else-if="sheet === 'access'" :title="!auth.signedIn ? '登录 Hako' : '开启双人空间'" @close="close">
 				<view class="message">{{ !auth.signedIn ? '登录后可以收藏灵感，配对后还能一起安排。' : '邀请另一半，一起准备、安排和记录这次体验。' }}</view>
-				<button class="pill" @click="access">{{ !auth.signedIn ? '去登录' : '邀请另一半' }}</button>
+				<button hover-class="none" class="pill" @click="access">{{ !auth.signedIn ? '去登录' : '邀请另一半' }}</button>
 			</hako-sheet>
 			<hako-sheet v-if="sheet === 'share'" title="分享灵感" @close="close">
-				<button class="row option" :disabled="blocked || item.mine" @click="save({action:'want',value:true})">
+				<button hover-class="none" class="row option" :disabled="blocked || item.mine" @click="save({action:'want',value:true})">
 					<hako-icon name="heart" :color="theme.accent" />
 					<view class="fill">{{ item.mine ? '已在双人空间表达想做' : '告诉另一半我想做' }}<view class="muted">在双人空间展示你的心愿</view></view>
 				</button>
-				<button v-if="note && item.sourceUrl" class="row option" @click="copySource"><hako-icon name="copy" />复制原文链接</button>
+				<button hover-class="none" v-if="note && item.sourceUrl" class="row option" @click="copySource"><hako-icon name="copy" />复制原文链接</button>
 				<template v-else>
 					<!-- #ifdef MP-WEIXIN -->
-					<button class="row option" open-type="share" @click="close"><image class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" /><view class="fill">发给微信好友<view class="muted">仅分享灵感，不含两人安排和日常</view></view></button>
+					<button hover-class="none" class="row option" open-type="share" @click="close"><image class="wx-mark" src="/static/wechat.png" mode="aspectFit" aria-hidden="true" /><view class="fill">发给微信好友<view class="muted">仅分享灵感，不含两人安排和日常</view></view></button>
 					<!-- #endif -->
 					<!-- #ifdef H5 -->
-					<button class="row option" @click="copyTitle"><hako-icon name="copy" />复制活动介绍</button>
+					<button hover-class="none" class="row option" @click="copyTitle"><hako-icon name="copy" />复制活动介绍</button>
 					<!-- #endif -->
 				</template>
 			</hako-sheet>
 			<plan-sheet v-if="sheet === 'plan'" :plan="item.plan" :version="item.version" :busy="blocked" @close="close" @save="savePlan" />
 			<hako-sheet v-if="sheet === 'complete'" title="一起做过了？" @close="close">
 				<view class="message">完成后会收起这次的心愿、安排和准备清单。可以稍后再写日常。</view>
-				<view class="decisions"><button class="pill cancel" @click="close">还没</button><button class="pill" :disabled="blocked" @click="save({action:'complete'})">确认完成</button></view>
+				<view class="decisions"><button hover-class="none" class="pill cancel" @click="close">还没</button><button hover-class="none" class="pill" :disabled="blocked" @click="save({action:'complete'})">确认完成</button></view>
 			</hako-sheet>
 			<hako-sheet v-if="sheet === 'history'" title="我们的体验" @close="close">
 				<scroll-view scroll-y class="history">
 					<view v-for="entry in item.history" :key="entry.id" class="moment">
 						<view class="row heading"><hako-icon name="checkCircle" :color="theme.accent" />{{ beijingDate(entry.at) }}</view>
 						<view v-if="entry.recordId" class="row links">
-							<button class="link" @click="read(entry.recordId)">查看日常</button>
-							<button class="muted touch" :disabled="blocked" @click="unlink(entry.id)">解除关联</button>
+							<button hover-class="none" class="link" @click="read(entry.recordId)">查看日常</button>
+							<button hover-class="none" class="muted touch" :disabled="blocked" @click="unlink(entry.id)">解除关联</button>
 						</view>
 						<view v-else class="row links">
-							<button class="link" :disabled="blocked" @click="create(entry.id)">写日常并关联</button>
-							<button class="link" :disabled="blocked" @click="choose(entry.id)">关联已有日常</button>
+							<button hover-class="none" class="link" :disabled="blocked" @click="create(entry.id)">写日常并关联</button>
+							<button hover-class="none" class="link" :disabled="blocked" @click="choose(entry.id)">关联已有日常</button>
 						</view>
 					</view>
 				</scroll-view>
-				<button class="pill" :disabled="blocked" @click="schedule">{{ item.plan ? '查看下次安排' : '再来一次' }}</button>
+				<button hover-class="none" class="pill" :disabled="blocked" @click="schedule">{{ item.plan ? '查看下次安排' : '再来一次' }}</button>
 			</hako-sheet>
 			<story-picker v-if="sheet === 'stories'" :space-id="spaceId" :busy="blocked" @close="sheet = 'history'" @select="link" @create="create(selected)" />
 		</template>
 		<hako-empty v-else-if="error" failed :title="error" action="重新加载" @action="load" />
-		<hako-skeleton v-else label="正在加载灵感" />
+		<hako-skeleton v-else layout="note" label="正在加载灵感" />
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import { displayText } from '@/utils/xhs'
 	import { computed, ref } from 'vue'
 	import { useAuthStore } from '@/stores/auth'
@@ -273,6 +273,10 @@
 			}
 		})
 	}
+
+	const { refreshing, pull } = usePullRefresh(async () => {
+		if (!busy.value && !pending.value) await load()
+	})
 </script>
 
 <style scoped>

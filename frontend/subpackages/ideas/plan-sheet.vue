@@ -6,26 +6,26 @@
 				<picker class="fill" mode="date" :value="draft.date || today" @change="draft.date = String($event.detail.value)">
 					<view class="between touch">日期<text class="accent">{{ draft.date || '选择日期' }}</text></view>
 				</picker>
-				<button v-if="draft.date" class="center touch" aria-label="清除日期" @click="draft.date = ''"><hako-icon name="x" :size="16" /></button>
+				<button hover-class="none" v-if="draft.date" class="center touch" aria-label="清除日期" @click="draft.date = ''"><hako-icon name="x" :size="16" /></button>
 			</view>
 			<view class="row line">
 				<picker class="fill" mode="time" :value="draft.time || '15:00'" @change="draft.time = String($event.detail.value)">
 					<view class="between touch">时间<text class="accent">{{ draft.time || '选择时间' }}</text></view>
 				</picker>
-				<button v-if="draft.time" class="center touch" aria-label="清除时间" @click="draft.time = ''"><hako-icon name="x" :size="16" /></button>
+				<button hover-class="none" v-if="draft.time" class="center touch" aria-label="清除时间" @click="draft.time = ''"><hako-icon name="x" :size="16" /></button>
 			</view>
 			<view class="row line">地点
 				<input v-model="draft.place" class="fill place" placeholder="输入地点" maxlength="80" />
 				<!-- #ifdef MP-WEIXIN -->
-				<button class="touch center" aria-label="地图选点" @click="pick"><hako-icon name="pin" :color="theme.accent" /></button>
+				<button hover-class="none" class="touch center" aria-label="地图选点" @click="pick"><hako-icon name="pin" :color="theme.accent" /></button>
 				<!-- #endif -->
 			</view>
 		</view>
 		<textarea v-model="draft.note" maxlength="300" class="field memo" placeholder="写点备注，比如谁带野餐垫、在哪里碰面" />
 		<view v-if="version !== editing" class="error">对方刚更新了活动，输入已保留。当前安排：{{ current }}。核对后再保存。</view>
 		<view class="decisions">
-			<button v-if="plan" class="pill cancel" :disabled="busy" @click="cancel">取消安排</button>
-			<button class="pill" :disabled="busy || !hasFields" @click="emit('save',fields)">{{ busy ? '保存中…' : '保存安排' }}</button>
+			<button hover-class="none" v-if="plan" class="pill cancel" :disabled="busy" @click="cancel">取消安排</button>
+			<button hover-class="none" class="pill" :disabled="busy || !hasFields" @click="emit('save',fields)">{{ busy ? '保存中…' : '保存安排' }}</button>
 		</view>
 	</hako-sheet>
 </template>

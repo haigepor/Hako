@@ -9,39 +9,39 @@
 					<hako-icon name="search" color="#71717a" :size="19" />
 					<input v-model="term" class="fill" placeholder="搜菜名、食材或粘贴菜谱链接" placeholder-style="color:#71717a"
 						maxlength="512" confirm-type="search" @focus="focused = true" @click.stop="focused = true" @confirm="submit()" />
-					<button v-if="term" class="touch center clear" aria-label="清空搜索" @click="reset"><hako-icon name="x" color="#71717a" :size="17" /></button>
-					<button class="center submit" hover-class="pressed" @click="submit()"><text>搜索</text></button>
+					<button hover-class="none" v-if="term" class="touch center clear" aria-label="清空搜索" @click="reset"><hako-icon name="x" color="#71717a" :size="17" /></button>
+					<button class="center submit" hover-class="none" @click="submit()"><text>搜索</text></button>
 				</view>
 				<view v-if="focused && !term && recent.length" class="history">
 					<view class="between heading">
 						最近搜索
-						<button class="row clear-recent" hover-class="pressed" @click.stop="clearHistory"><hako-icon name="trash" color="#71717a" :size="16" />清空历史</button>
+						<button class="row clear-recent" hover-class="none" @click.stop="clearHistory"><hako-icon name="trash" color="#71717a" :size="16" />清空历史</button>
 					</view>
 					<view class="chips">
-						<button v-for="word in recent" :key="word" class="chip" hover-class="pressed" @click="repeat(word)"><text class="ellipsis">{{ word }}</text></button>
+						<button v-for="word in recent" :key="word" class="chip" hover-class="none" @click="repeat(word)"><text class="ellipsis">{{ word }}</text></button>
 					</view>
 				</view>
 				<recipe-banner v-if="featured && picks" class="spotlight" :active="visible && !focused" :items="picks.items" :index="pickIndex" @open="open" @select="pickIndex = $event" />
 				<view v-if="filter && !searching && shortcuts.length" class="shortcuts">
 					<button v-for="group in shortcuts" :key="group.id" class="shortcut" :class="{ active: group.id === activeGroup }"
-						:aria-checked="group.id === activeGroup" hover-class="pressed" @click="browse(group)">
+						:aria-checked="group.id === activeGroup" hover-class="none" @click="browse(group)">
 						<image :src="group.art" mode="aspectFit" />
 						<view class="shortcut-name">{{ group.shortName }}</view>
 						<view v-if="group.id === activeGroup" class="center selected"><hako-icon name="check" color="white" :size="12" /></view>
 					</button>
-					<button class="shortcut directory" hover-class="pressed" @click="directory">
-						<image src="./static/discover-all.webp" mode="aspectFit" />
+					<button class="shortcut directory" hover-class="none" @click="directory">
+						<image :src="artwork + 'kitchen/discover-all.png'" mode="aspectFit" />
 						<view class="shortcut-name">全部分类</view>
 					</button>
 				</view>
 				<view v-if="home && items.length" class="between shelf">
 					<text class="section-title">今天吃什么</text>
-					<button v-if="visibleItems.length > 1" class="row link refresh" hover-class="pressed" :disabled="busy" @click="changeBatch"><hako-icon name="retry" :size="16" color="#71717a" />换一批</button>
+					<button v-if="visibleItems.length > 1" class="row link refresh" hover-class="none" :disabled="busy" @click="changeBatch"><hako-icon name="retry" :size="16" color="#71717a" />换一批</button>
 				</view>
 				<view v-else-if="!home" class="between results-title">
 					<view class="row fill results-summary">
 						<text class="section-title ellipsis">{{ resultTitle }}</text>
-						<button v-for="item in relatedTopics" :key="item.id" class="row topic" hover-class="pressed" @click="browse(item)">
+						<button v-for="item in relatedTopics" :key="item.id" class="row topic" hover-class="none" @click="browse(item)">
 							<view class="row topic-content" :class="{ illustrated: item.art }">
 								<image v-if="item.art" class="topic-art" :src="item.art" mode="aspectFit" />
 								<text>{{ item.name }}</text>
@@ -49,16 +49,16 @@
 							</view>
 						</button>
 					</view>
-					<button class="center link return-home" hover-class="pressed" @click="reset">回到精选</button>
+					<button class="center link return-home" hover-class="none" @click="reset">回到精选</button>
 				</view>
 				<view v-if="!filter" class="chips local">
-					<button class="chip" hover-class="pressed" @click="browse({id:'house',name:'双人家常菜'})">双人家常菜</button>
-					<button v-for="group in localGroups" :key="group.id" class="chip" hover-class="pressed" @click="browse(group)">{{ group.name }}</button>
+					<button class="chip" hover-class="none" @click="browse({id:'house',name:'双人家常菜'})">双人家常菜</button>
+					<button v-for="group in localGroups" :key="group.id" class="chip" hover-class="none" @click="browse(group)">{{ group.name }}</button>
 				</view>
 			</template>
 			<view v-if="!id && filter && statusText" class="between status">
 				<text class="fill">{{ statusText }}</text>
-				<button class="center link" :disabled="busy" @click="load()"><hako-icon name="retry" :size="14" :color="theme.accent" />{{ source === 'cached' ? '刷新' : '重试' }}</button>
+				<button hover-class="none" class="center link" :disabled="busy" @click="load()"><hako-icon name="retry" :size="14" :color="theme.accent" />{{ source === 'cached' ? '刷新' : '重试' }}</button>
 			</view>
 			<view v-if="!id && filter && (auth.busy || (busy && !items.length))" aria-busy="true" aria-label="正在读取菜谱">
 				<template v-if="home">
@@ -72,26 +72,26 @@
 					<view v-for="i in 4" :key="i"><view class="ghost thumbnail" /><view class="ghost ghost-label" /></view>
 				</view>
 			</view>
-			<hako-skeleton v-else-if="auth.busy || (busy && !items.length)" label="正在读取菜谱" />
-			<hako-empty v-else-if="!auth.signedIn" title="登录后浏览菜谱" compact art="/subpackages/kitchen/static/dine.webp" action="去登录" @action="account('login')" />
+			<hako-skeleton v-else-if="auth.busy || (busy && !items.length)" layout="note" label="正在读取菜谱" />
+			<hako-empty v-else-if="!auth.signedIn" title="登录后浏览菜谱" compact :art="artwork + 'kitchen/dine.png'" action="去登录" @action="account('login')" />
 			<view v-else-if="!id && !filter && problem" class="between unavailable">
 				<view class="fill"><view class="heading">更多分类暂时不可用</view><view class="muted">{{ hint }}</view></view>
-				<button class="center link" hover-class="pressed" @click="load()"><hako-icon name="retry" :size="16" :color="theme.accent" />重试</button>
+				<button class="center link" hover-class="none" @click="load()"><hako-icon name="retry" :size="16" :color="theme.accent" />重试</button>
 			</view>
 			<view v-else-if="problem && !items.length" class="panel error-panel">
-				<hako-empty :title="problem" :hint="hint" art="/subpackages/kitchen/static/not-found.webp" compact action="重新加载" @action="load()" />
-				<button v-if="alternative" class="pill" @click="similar">查看备用做法</button>
-				<button v-if="sourceLink(id)" class="link" @click="copySource">复制原菜谱链接</button>
-				<button v-else-if="id" class="link" @click="kitchen('recipes')">浏览精选菜谱</button>
-				<button v-else-if="!home && filter" class="link" @click="reset">回到精选</button>
-				<button v-else class="link" @click="kitchen('manage','new=1')">自己写一道菜</button>
+				<hako-empty :title="problem" :hint="hint" :art="artwork + 'kitchen/not-found.png'" compact action="重新加载" @action="load()" />
+				<button hover-class="none" v-if="alternative" class="pill" @click="similar">查看备用做法</button>
+				<button hover-class="none" v-if="sourceLink(id)" class="link" @click="copySource">复制原菜谱链接</button>
+				<button hover-class="none" v-else-if="id" class="link" @click="kitchen('recipes')">浏览精选菜谱</button>
+				<button hover-class="none" v-else-if="!home && filter" class="link" @click="reset">回到精选</button>
+				<button hover-class="none" v-else class="link" @click="kitchen('manage','new=1')">自己写一道菜</button>
 			</view>
 			<template v-else-if="detail">
 				<view class="cover">
 					<image v-if="detail.cover && !broken[detail.cover]" class="hero" :src="detail.cover" mode="aspectFill"
 						aria-label="放大菜品照片" @click="preview = true" @error="broken[detail.cover] = true" />
-					<image v-else class="hero fallback" src="./static/dine.webp" mode="aspectFit" />
-					<button v-if="detail.cover && broken[detail.cover]" class="retry-photo" @click="broken[detail.cover] = false">重试加载封面</button>
+					<image v-else class="hero fallback" :src="artwork + 'kitchen/dine.png'" mode="aspectFit" />
+					<button hover-class="none" v-if="detail.cover && broken[detail.cover]" class="retry-photo" @click="broken[detail.cover] = false">重试加载封面</button>
 					<hako-header :title="scrolled ? detail.name : ''" :glass="!scrolled" pinned :raised="scrolled" />
 				</view>
 				<recipe-body class="overview" :name="detail.name" :minutes="detail.minutes" :items="materials"
@@ -105,8 +105,8 @@
 							<text v-if="detail.grade" class="score">{{ detail.grade }} 分</text>
 						</view>
 						<view v-if="detail.summary" class="intro">{{ detail.summary }}</view>
-						<button v-if="detail.overview" class="row link source" hover-class="pressed" @click="overview = true">查看图解长图 ›</button>
-						<button v-if="detail.sourceUrl" class="row link source" @click="copySource">
+						<button v-if="detail.overview" class="row link source" hover-class="none" @click="overview = true">查看图解长图 ›</button>
+						<button hover-class="none" v-if="detail.sourceUrl" class="row link source" @click="copySource">
 							<hako-icon name="copy" :size="16" :color="theme.accent" />复制原菜谱链接
 						</button>
 					</template>
@@ -118,20 +118,20 @@
 				</view>
 				<hako-gallery v-if="preview" :photos="[detail.cover]" :start="0" @close="preview = false" />
 				<view class="footer">
-					<button v-if="fromDish" class="pill" hover-class="pressed" @click="backToDish">返回我们的菜谱</button>
-					<button v-else-if="existing" class="pill" hover-class="pressed" @click="kitchen('dish','id=' + existing.id)">查看已加入的菜品<hako-icon name="next" color="#fff" :size="17" /></button>
-					<button v-else class="pill" hover-class="pressed" @click="review = true"><hako-icon name="add" color="#fff" :size="19" />加入我们的菜谱</button>
+					<button v-if="fromDish" class="pill" hover-class="none" @click="backToDish">返回我们的菜谱</button>
+					<button v-else-if="existing" class="pill" hover-class="none" @click="kitchen('dish','id=' + existing.id)">查看已加入的菜品<hako-icon name="next" color="#fff" :size="17" /></button>
+					<button v-else class="pill" hover-class="none" @click="review = true"><hako-icon name="add" color="#fff" :size="19" />加入我们的菜谱</button>
 				</view>
 			</template>
 			<template v-else-if="filter">
 				<view v-if="visibleItems.length" class="flow-grid">
 					<view v-for="(column,columnIndex) in columns" :key="columnIndex" class="flow-column">
-						<button v-for="(item, row) in column" :key="item.id" class="flow-card" hover-class="pressed" @click="open(item.id)">
+						<button v-for="(item, row) in column" :key="item.id" class="flow-card" hover-class="none" @click="open(item.id)">
 							<view class="flow-cover" :style="{ paddingTop: item.ratio + '%' }">
 								<template v-if="row < imageRows">
 									<image v-if="item.cover && !broken[item.cover]" class="dish-photo" :lazy-load="row > 0" :src="item.cover"
 										mode="aspectFill" @error="broken[item.cover] = true" />
-									<image v-else class="dish-photo fallback" src="./static/dine.webp" mode="aspectFit" />
+									<image v-else class="dish-photo fallback" :src="artwork + 'kitchen/dine.png'" mode="aspectFit" />
 								</template>
 								<view v-if="item.cover && broken[item.cover]" class="retry-photo" @click.stop="broken[item.cover] = false">重试图片</view>
 								<view v-if="item.minutes" class="row cook-time"><hako-icon name="time" color="#fff" :size="13" />{{ item.minutes }} 分钟</view>
@@ -146,15 +146,15 @@
 						</button>
 					</view>
 				</view>
-				<hako-empty v-else-if="!matches.length && !featured" compact title="没找到相关菜谱" art="/subpackages/kitchen/static/not-found.webp"
+				<hako-empty v-else-if="!matches.length && !featured" compact title="没找到相关菜谱" :art="artwork + 'kitchen/not-found.png'"
 					hint="换个菜名、食材或粘贴完整菜谱链接。" action="回到精选" @action="reset" />
-				<button v-if="next" class="link more" :disabled="busy" @click="load(next)">{{ busy ? '加载中…' : problem ? '加载失败，点此重试' : '查看更多' }}</button>
+				<button hover-class="none" v-if="next" class="link more" :disabled="busy" @click="load(next)">{{ busy ? '加载中…' : problem ? '加载失败，点此重试' : '查看更多' }}</button>
 			</template>
 			<template v-else>
 				<view v-for="(group,i) in groups" :key="i" class="related">
 					<view class="heading">{{ group.name }}</view>
 					<view class="category-grid">
-						<button v-for="item in group.items" :key="item.id" class="category-cell center" hover-class="pressed" @click="browse(item)">
+						<button v-for="item in group.items" :key="item.id" class="category-cell center" hover-class="none" @click="browse(item)">
 							<view v-if="group.name === '按食材'" class="center food-badge" :style="{background:item.background}">
 								<image lazy-load :src="item.image" mode="aspectFit" />
 							</view>
@@ -167,7 +167,7 @@
 		<hako-sheet v-if="review && detail && seed" title="核对菜品" @close="review=false">
 			<view class="message">将带入 {{ seed.ingredients.length }} 项食材{{ importSteps.length ? '和 ' + importSteps.length + ' 个步骤' : '' }}。保存后，两个人都能查看原菜谱的图文做法。</view>
 			<input v-model="name" class="field" placeholder="菜品名称（最多 25 字）" maxlength="25" />
-			<view v-if="duplicate" class="between error">已有同名菜品，请换个名字<button class="link" @click="kitchen('dish','id=' + duplicate.id)">查看已有</button></view>
+			<view v-if="duplicate" class="between error">已有同名菜品，请换个名字<button hover-class="none" class="link" @click="kitchen('dish','id=' + duplicate.id)">查看已有</button></view>
 			<view v-if="seed.pending.length" class="review-amounts">
 				<view class="between"><text class="heading">补充用量</text><text class="muted">留空则不带入</text></view>
 				<scroll-view scroll-y class="corrections">
@@ -181,15 +181,16 @@
 			</view>
 			<view v-if="seed.skipped.length" class="message">超出菜品限制，请在编辑时补充：{{ seed.skipped.join('、') }}</view>
 			<view class="decisions">
-				<button class="pill cancel" @click="review=false">取消</button>
-				<button class="pill" :disabled="!name.trim() || !!duplicate || seed.invalid" @click="create">继续编辑</button>
+				<button hover-class="none" class="pill cancel" @click="review=false">取消</button>
+				<button hover-class="none" class="pill" :disabled="!name.trim() || !!duplicate || seed.invalid" @click="create">继续编辑</button>
 			</view>
 		</hako-sheet>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork, kitchenArt } from '@/utils/artwork'
 	import { computed, ref, shallowRef, watch } from 'vue'
 	import { onLoad, onUnload, onShow, onHide, onReachBottom, onPageScroll } from '@dcloudio/uni-app'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
@@ -290,7 +291,7 @@
 	const next = ref<number | null>(null)
 	const nextMode = ref<Results['nextMode']>()
 	function topicArt(id: string) {
-		return ['quick','slow','egg'].includes(id) ? '/subpackages/kitchen/static/discover-' + id + '.webp' : ''
+		return ['quick','slow','egg'].includes(id) ? kitchenArt + 'discover-' + id + '.png' : ''
 	}
 	const relatedTopics = computed(() => searching.value ? matches.value.map(item => ({
 		...item, name: item.id === 'quick' ? '快手菜' : item.name, art: topicArt(item.id)
@@ -439,11 +440,11 @@
 		}
 		void load()
 	}
-	async function load(page = 1) {
+	async function load(page = 1, refreshing = false) {
 		const request = ++revision
 		if (!auth.signedIn) return
 		problem.value = hint.value = ''
-		if (page === 1) {
+		if (page === 1 && !refreshing) {
 			source.value = ''
 			broken.value = {}
 			reached.value = 0
@@ -479,6 +480,7 @@
 					matches.value = result.categories
 					if ('q' in filter.value && !backupOnly.value) remember(filter.value.q)
 				}
+				if (refreshing) items.value = []
 				const seen = new Set(items.value.map(item => item.key))
 				const ids = new Set(items.value.map(item => item.id))
 				const incoming: Results['items'] = []
@@ -544,6 +546,10 @@
 		review.value = false
 		kitchen('manage','new=1&recipe=1')
 	}
+
+	usePullRefresh(async () => {
+		if (!busy.value && !review.value) await load(1, true)
+	})
 </script>
 
 <style scoped>

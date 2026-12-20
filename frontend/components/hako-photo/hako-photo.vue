@@ -1,8 +1,8 @@
 <template>
 	<view class="photo-frame">
-		<view v-if="!src" class="center blank"><image src="/static/life/pan.webp" mode="aspectFit" aria-label="暂无菜品照片" /></view>
+		<view v-if="!src" class="center blank"><image src="/static/life/pan.png" mode="aspectFit" aria-label="暂无菜品照片" /></view>
 		<image v-else-if="url && !failed" :key="url" :src="url" :mode="mode || 'aspectFill'" :lazy-load="!eager && !privateImage(src)" @error="onError" />
-		<button v-if="failed" class="reload" @click.stop="load(src)">重新加载</button>
+		<button hover-class="none" v-if="failed" class="reload" @click.stop="load(src)">重新加载</button>
 	</view>
 </template>
 

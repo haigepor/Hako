@@ -1,25 +1,25 @@
 <template>
 	<view class="panel metadata">
-		<button class="row choice" hover-class="pressed" :disabled="disabled" @click="openTime">
+		<button class="row choice" hover-class="none" :disabled="disabled" @click="openTime">
 			<view class="center mark"><hako-icon name="time" :color="theme.accent" :size="18" /></view>记录时间
 			<text class="fill value">{{ occurredAt ? timeLabel(occurredAt) : '现在' }}</text><hako-icon name="next" :size="15" color="#596372" />
 		</button>
-		<button class="row choice" hover-class="pressed" :disabled="disabled" @click="openLabels('places')">
+		<button class="row choice" hover-class="none" :disabled="disabled" @click="openLabels('places')">
 			<view class="center mark"><hako-icon name="pin" :color="theme.accent" :size="18" /></view>地点
 			<text class="fill value ellipsis">{{ place || '添加地点' }}</text><hako-icon name="next" :size="15" color="#596372" />
 		</button>
-		<button class="row choice" hover-class="pressed" :disabled="disabled" @click="openLabels('tags')">
+		<button class="row choice" hover-class="none" :disabled="disabled" @click="openLabels('tags')">
 			<view class="center mark"><hako-icon name="tag" :color="theme.accent" :size="18" /></view>标签
 			<view v-if="tags.length" class="row fill selected-tags">
 				<text class="chosen ellipsis">{{ tags[0] }}</text><text v-if="tags.length > 1">+{{ tags.length - 1 }}</text>
 			</view>
 			<text v-else class="fill value">添加标签</text><hako-icon name="next" :size="15" color="#596372" />
 		</button>
-		<button class="row choice" hover-class="pressed" :disabled="disabled" @click="openOrders">
+		<button class="row choice" hover-class="none" :disabled="disabled" @click="openOrders">
 			<view class="center mark kitchen"><hako-icon name="pot" color="#ce6416" :size="18" /></view>关联菜单
 			<text class="fill value ellipsis">{{ orderLabel }}</text><hako-icon name="next" :size="15" color="#71717a" />
 		</button>
-		<button v-if="selectedOrder" class="row linked" hover-class="pressed" :disabled="disabled" @click="openOrders">
+		<button v-if="selectedOrder" class="row linked" hover-class="none" :disabled="disabled" @click="openOrders">
 			<view class="meal-photo"><hako-photo :src="cover(selectedOrder)" /></view>
 			<view class="fill">
 				<view class="ellipsis">{{ dishNames(selectedOrder) }}</view>
@@ -27,7 +27,7 @@
 			</view>
 			<text class="accent">更换</text>
 		</button>
-		<button v-if="orderIssue" class="order-issue" :disabled="disabled" @click="openOrders">{{ orderIssue }}</button>
+		<button hover-class="none" v-if="orderIssue" class="order-issue" :disabled="disabled" @click="openOrders">{{ orderIssue }}</button>
 		<hako-sheet v-if="panel === 'time'" title="记录时间" @close="close">
 			<view class="between row clock">
 				<picker class="fill" mode="date" :disabled="!!fixedDay" start="1900-01-01" :end="today" :value="day" @change="setDay($event.detail.value)">
@@ -39,21 +39,21 @@
 			</view>
 			<view class="between">
 				<text class="muted">{{ fixedDay ? '纪念日当天 · 北京时间' : '北京时间' }}</text>
-				<button v-if="!fixedDay || fixedDay === today" class="link" @click="resetTime">{{ day === today ? '恢复当前时间' : '回到今天此刻' }}</button>
+				<button hover-class="none" v-if="!fixedDay || fixedDay === today" class="link" @click="resetTime">{{ day === today ? '恢复当前时间' : '回到今天此刻' }}</button>
 			</view>
-			<button class="pill apply" @click="confirmTime">确定</button>
+			<button hover-class="none" class="pill apply" @click="confirmTime">确定</button>
 		</hako-sheet>
 		<hako-sheet v-if="panel === 'places'" title="添加地点" @close="close">
 			<view class="row field query">
 				<hako-icon name="search" color="#596372" />
 				<input class="fill" maxlength="80" placeholder="搜索或手动输入地点" v-model="text" confirm-type="done" @confirm="confirmPlace" />
-				<button v-if="text" class="center touch" aria-label="清空地点" @click="text = ''"><hako-icon name="x" :size="17" /></button>
+				<button hover-class="none" v-if="text" class="center touch" aria-label="清空地点" @click="text = ''"><hako-icon name="x" :size="17" /></button>
 			</view>
 			<!-- #ifdef MP-WEIXIN -->
-			<button class="link row locate" @click="choosePlace"><hako-icon name="map" :color="theme.accent" :size="18" />地图选点</button>
+			<button hover-class="none" class="link row locate" @click="choosePlace"><hako-icon name="map" :color="theme.accent" :size="18" />地图选点</button>
 			<!-- #endif -->
 			<scroll-view scroll-y class="place-list">
-				<button v-for="name in places" :key="name" class="row choice" :aria-checked="name === text.trim()" @click="text = name">
+				<button hover-class="none" v-for="name in places" :key="name" class="row choice" :aria-checked="name === text.trim()" @click="text = name">
 					<hako-icon :name="name ? 'pin' : 'eyeOff'" />
 					<text class="fill wrap">{{ name || '不显示地点' }}</text>
 					<hako-icon v-if="name === text.trim()" name="checkCircle" :color="theme.accent" :size="22" />
@@ -62,18 +62,18 @@
 				<view v-if="labelLoading" class="notice">正在读取常用地点…</view>
 				<view v-else-if="labelError" class="notice">常用地点加载失败，可以手动填写。</view>
 			</scroll-view>
-			<button class="pill apply" @click="confirmPlace">确定</button>
+			<button hover-class="none" class="pill apply" @click="confirmPlace">确定</button>
 		</hako-sheet>
 		<hako-sheet v-if="panel === 'tags'" title="选择标签 · 可多选" @close="close">
 			<view class="row field query">
 				<hako-icon name="add" color="#596372" />
 				<input class="fill" maxlength="16" placeholder="新建标签" v-model="text" confirm-type="done" @confirm="addTag" />
-				<button class="link touch" v-if="text.trim()" @click="addTag">添加</button>
+				<button hover-class="none" class="link touch" v-if="text.trim()" @click="addTag">添加</button>
 				<text v-else class="muted">{{ pendingTags.length }}/10</text>
 			</view>
 			<scroll-view scroll-y class="tag-list">
 				<view class="chips">
-					<button v-for="name in tagOptions" :key="name" class="chip" :class="{ chosen: pendingTags.includes(name) }"
+					<button hover-class="none" v-for="name in tagOptions" :key="name" class="chip" :class="{ chosen: pendingTags.includes(name) }"
 						:aria-checked="pendingTags.includes(name)" @click="toggleTag(name)">
 						<text class="wrap">{{ name }}</text>
 						<hako-icon v-if="pendingTags.includes(name)" name="check" :color="theme.accent" :size="15" />
@@ -82,12 +82,12 @@
 				<view v-if="labelLoading" class="notice">正在读取常用标签…</view>
 				<view v-else-if="labelError" class="notice">常用标签加载失败，可以手动添加。</view>
 			</scroll-view>
-			<button class="pill apply" @click="confirmTags">确定</button>
+			<button hover-class="none" class="pill apply" @click="confirmTags">确定</button>
 		</hako-sheet>
 		<hako-sheet v-if="panel === 'orders'" title="关联菜单" @close="close">
 			<view v-if="orderIssue" class="warning">{{ orderIssue }}</view>
 			<scroll-view scroll-y class="order-list" @scrolltolower="loadOlder">
-				<button v-for="order in orders" :key="order.id" class="row choice meal" hover-class="pressed" :aria-checked="pendingOrder === order.id" @click="pendingOrder = order.id">
+				<button v-for="order in orders" :key="order.id" class="row choice meal" hover-class="none" :aria-checked="pendingOrder === order.id" @click="pendingOrder = order.id">
 					<view class="meal-photo"><hako-photo :src="cover(order)" /></view>
 					<view class="fill">
 						<view v-if="pendingOrder === order.id" class="wrap">{{ portions(order) }}</view>
@@ -99,19 +99,20 @@
 				</button>
 				<hako-skeleton v-if="loading && !orders.length" :rows="2" label="正在读取菜单" />
 				<view v-else-if="loading" class="notice">正在读取菜单…</view>
-				<button v-else-if="orderError || more" class="center link older" @click="loadOrders()">{{ orderError ? '菜单加载失败，重试' : '更早的菜单' }}</button>
-				<hako-empty v-else-if="!orders.length" compact art="/subpackages/kitchen/static/dine.webp"
+				<button hover-class="none" v-else-if="orderError || more" class="center link older" @click="loadOrders()">{{ orderError ? '菜单加载失败，重试' : '更早的菜单' }}</button>
+				<hako-empty v-else-if="!orders.length" compact :art="artwork + 'kitchen/dine.png'"
 					title="还没有可关联的菜单" hint="今天或之前选过菜的菜单会显示在这里，也可以直接写记录。" />
 			</scroll-view>
 			<view class="decisions">
-				<button class="pill cancel" @click="selectOrder(null)">不关联</button>
-				<button class="pill" :disabled="!pendingMenu" @click="pendingMenu && selectOrder(pendingMenu)">确认关联</button>
+				<button hover-class="none" class="pill cancel" @click="selectOrder(null)">不关联</button>
+				<button hover-class="none" class="pill" :disabled="!pendingMenu" @click="pendingMenu && selectOrder(pendingMenu)">确认关联</button>
 			</view>
 		</hako-sheet>
 	</view>
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { computed, onUnmounted, ref, watch, type PropType } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'

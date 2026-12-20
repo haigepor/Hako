@@ -5,10 +5,10 @@
 				<view class="headline">相关笔记</view>
 				<view class="hint ellipsis">{{ subtitle }}</view>
 			</view>
-			<button class="row touch small accent" @click="back"><view class="center up"><hako-icon name="down" :size="16" :color="theme.accent" /></view>返回地图</button>
+			<button hover-class="none" class="row touch small accent" @click="back"><view class="center up"><hako-icon name="down" :size="16" :color="theme.accent" /></view>返回地图</button>
 		</view>
 		<view v-if="busy" class="row"><view class="grow skeleton" /><view class="grow skeleton" /></view>
-		<button v-else-if="error" class="center hint retry" @click="load">笔记加载失败，点此重试</button>
+		<button hover-class="none" v-else-if="error" class="center hint retry" @click="load">笔记加载失败，点此重试</button>
 		<view v-else-if="!items.length" class="center hint retry">还没有匹配到这里的笔记</view>
 		<note-grid v-else :items="items" />
 	</view>
@@ -18,8 +18,8 @@
 	import { computed, ref, watch, type PropType } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
-	import type { Place } from '@/api/travel'
-	import { discover, destinations, nearbyCity, type Note } from '@/api/discover'
+	import type { Place } from './api'
+	import { discover, destinations, nearbyCity, type Note } from './discover'
 	import { photoSubject } from './guide'
 	import NoteGrid from './note-grid.vue'
 

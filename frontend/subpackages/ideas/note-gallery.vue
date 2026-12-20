@@ -2,7 +2,7 @@
 	<view class="album">
 		<swiper class="gallery" :style="{ height }" :duration="220" @change="changed($event.detail.current)">
 			<swiper-item v-for="(photo,i) in photos" :key="i">
-				<button class="frame" :aria-label="video && !i ? '播放视频' : '放大第 ' + (i+1) + ' 张图'"
+				<button hover-class="none" class="frame" :aria-label="video && !i ? '播放视频' : '放大第 ' + (i+1) + ' 张图'"
 					@click="video && !i ? emit('play') : preview(photo.src)">
 					<template v-if="Math.abs(i - current) <= 1">
 						<image v-if="i === current && ratio > 1" class="ambient" aria-hidden="true" :src="photo.src" mode="aspectFill" />
@@ -12,7 +12,7 @@
 			</swiper-item>
 		</swiper>
 		<view v-if="photos.length > 1" class="counter">{{ current + 1 }} / {{ photos.length }}</view>
-		<button v-if="video && !current" class="row movie" hover-class="pressed" @click="emit('play')">
+		<button v-if="video && !current" class="row movie" hover-class="none" @click="emit('play')">
 			<hako-icon name="play" color="white" :size="17" />播放视频{{ duration }}
 		</button>
 		<view v-if="photos.length > 1" class="dots center">
@@ -50,7 +50,7 @@
 </script>
 <style scoped>
 	.album { position: relative; width: 100%; }
-	.gallery { overflow: hidden; width: 100%; background: #f5f7fb; transition: height 180ms ease; }
+	.gallery { overflow: hidden; width: 100%; background: #f5f7fb; }
 	.gallery .frame { display: block; position: relative; overflow: hidden; height: 100%; width: 100%; }
 	.ambient { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; filter: blur(20px) brightness(.78); pointer-events: none; }
 	.counter,.album .movie { position: absolute; border-radius: 24px; background: #101116a8; color: white; backdrop-filter: blur(14px); }
@@ -58,6 +58,6 @@
 	.album .movie { bottom: 16px; left: 16px; height: 44px; padding: 0 14px; gap: 6px; font-size: 14px; font-weight: 600; border: 1px solid #fff3; }
 	.dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); gap: 4px; background: #15151a50; padding: 5px 8px; border-radius: 12px; pointer-events: none; }
 	.movie + .dots { left: auto; right: 12px; transform: none; }
-	.dot { height: 5px; width: 5px; background: #fff8; border-radius: 12px; transition: width 180ms; }
+	.dot { height: 5px; width: 5px; background: #fff8; border-radius: 12px; }
 	.dot.active { background: white; width: 14px; }
 </style>

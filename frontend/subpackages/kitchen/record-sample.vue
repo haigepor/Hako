@@ -9,15 +9,15 @@
 				</scroll-view>
 				<view v-if="linked.length" class="muted">记录时的菜单</view>
 			</view>
-			<button class="center link" @click="home(2)">查看所有记录</button>
-			<view class="footer save"><button class="pill" @click="dateLink ? back() : kitchen('choose')">{{ dateLink ? '回到纪念日' : '回到厨房' }}</button></view>
+			<button hover-class="none" class="center link" @click="home(2)">查看所有记录</button>
+			<view class="footer save"><button hover-class="none" class="pill" @click="dateLink ? back() : kitchen('choose')">{{ dateLink ? '回到纪念日' : '回到厨房' }}</button></view>
 		</view>
 		<template v-else>
 		<view class="inset">
-			<button class="panel center photo" @click="choosing = true">
+			<button hover-class="none" class="panel center photo" @click="choosing = true">
 				<image v-if="photo" :src="photo" mode="aspectFill" />
 				<template v-else>
-					<image class="camera" src="/static/life/diary.webp" mode="aspectFit" />
+					<image class="camera" src="/static/life/diary.png" mode="aspectFit" />
 					<view class="row"><hako-icon name="add" :color="theme.accent" :size="18" />{{ dateLink ? '添加今天的照片' : '添加晚餐照片' }}</view>
 				</template>
 			</button>
@@ -35,13 +35,13 @@
 				</view>
 			</view>
 		</view>
-		<view class="footer save"><button class="pill" hover-class="pressed" @click="save"  :disabled="(!title.trim() && !photo && !linked.length)">保存到我们的日常</button></view>
+		<view class="footer save"><button class="pill" hover-class="none" @click="save"  :disabled="(!title.trim() && !photo && !linked.length)">保存到我们的日常</button></view>
 		</template>
 		<hako-gallery v-if="preview" :photos="[preview]" :start="0" @close="preview = ''" />
 		<hako-sheet v-if="choosing" title="选择照片" @close="choosing = false">
-			<button class="option center" @click="pick('camera')">拍照</button>
-			<button class="option center" @click="pick('album')">从相册选择</button>
-			<button class="option center" @click="photo = ''; choosing = false">不使用照片</button>
+			<button hover-class="none" class="option center" @click="pick('camera')">拍照</button>
+			<button hover-class="none" class="option center" @click="pick('album')">从相册选择</button>
+			<button hover-class="none" class="option center" @click="photo = ''; choosing = false">不使用照片</button>
 		</hako-sheet>
 </template>
 
@@ -68,7 +68,7 @@
 	const saved = ref<(typeof store.memories)[number]>()
 	function pick(source: 'album' | 'camera') {
 		choosing.value = false
-		if (space.demo) { photo.value = kitchenArt + 'meal.webp'; return }
+		if (space.demo) { photo.value = kitchenArt + 'meal.jpg'; return }
 		uni.chooseImage({ count: 1, sourceType: [source], sizeType: ['compressed'], success: res => { photo.value = res.tempFilePaths[0] } })
 	}
 	const preview = ref('')
@@ -81,7 +81,7 @@
 		store.memories.unshift({
 			dishes: linked.value.map(dish => dish.id),
 			title: title.value.trim() || '两个人的晚餐',
-			photo: photo.value || cover || '/static/life/morning.webp',
+			photo: photo.value || cover || '/static/life/morning.jpg',
 			time: '今天 ' + new Date().toTimeString().slice(0, 5)
 		})
 		saved.value = store.memories[0]

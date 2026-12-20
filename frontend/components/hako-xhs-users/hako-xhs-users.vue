@@ -1,6 +1,7 @@
 <template>
 	<view>
-		<button v-for="user in users" :key="user.id" class="row person" hover-class="pressed" @click="openXhs('author', user.id)">
+		<hako-skeleton v-if="busy && !users.length" layout="profile" label="正在查找博主" />
+		<button v-for="user in users" :key="user.id" class="row person" hover-class="none" @click="openXhs('author', user.id)">
 			<image lazy-load v-if="user.avatar" class="avatar" :src="mediaUrl(user.avatar)" mode="aspectFill" />
 			<view v-else class="avatar soft center">{{ user.name.slice(0,1) }}</view>
 			<view class="fill">
@@ -14,13 +15,14 @@
 			</view>
 			<hako-icon name="next" :size="15" color="#71717a" />
 		</button>
-		<button v-if="more || failed || busy" class="center touch accent" :disabled="busy" @click="load">
+		<button hover-class="none" v-if="more || failed || busy" class="center touch accent" :disabled="busy" @click="load">
 			{{ busy ? '正在找博主…' : failed ? '暂时找不到博主，点此重试' : '加载更多博主' }}
 		</button>
 		<view v-else-if="!users.length" class="center touch muted">没有找到相关博主</view>
 	</view>
 </template>
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { ref, watch } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { mediaUrl, usersSearch, type UserCard } from '@/api/xhs'

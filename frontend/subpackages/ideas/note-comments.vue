@@ -8,18 +8,18 @@
 		<view v-for="(group,i) in groups" :key="i" class="thread">
 			<view class="comment-line">
 				<view class="face" aria-hidden="true">
-					<image class="portraits" lazy-load src="/subpackages/ideas/static/portraits.svg" :style="portrait(i)" />
+					<image class="portraits" lazy-load :src="artwork + 'ideas/portraits.png'" :style="portrait(i)" />
 				</view>
 				<text class="message" selectable>{{ displayText(group.text) || '此条没有文字内容' }}</text>
 			</view>
 			<view v-if="group.replies.length" class="nested">
 				<view v-for="(reply,j) in group.replies.slice(0,group.shown)" :key="j" class="comment-line reply">
 					<view class="face" aria-hidden="true">
-						<image class="portraits" lazy-load src="/subpackages/ideas/static/portraits.svg" :style="portrait(i,j)" />
+						<image class="portraits" lazy-load :src="artwork + 'ideas/portraits.png'" :style="portrait(i,j)" />
 					</view>
 					<text class="message" selectable>{{ displayText(reply) || '此条没有文字内容' }}</text>
 				</view>
-				<button v-if="group.replies.length > preview" class="toggle" hover-class="pressed"
+				<button v-if="group.replies.length > preview" class="toggle" hover-class="none"
 					:aria-expanded="group.shown > preview" @click="toggle(group)">
 					{{ group.shown < group.replies.length ? '展开更多回复（' + (group.replies.length - group.shown) + '）' : '收起回复' }}
 					<view class="chevron" :class="{ up:group.shown >= group.replies.length }">
@@ -28,8 +28,9 @@
 				</button>
 			</view>
 		</view>
-		<view v-if="loading" class="hint status">正在加载评论…</view>
-		<button v-else-if="failed || next !== null" class="toggle more" hover-class="pressed" @click="load">
+		<hako-skeleton v-if="loading && !groups.length" layout="comment" label="正在加载评论" />
+		<view v-else-if="loading" class="hint status">正在加载评论…</view>
+		<button v-else-if="failed || next !== null" class="toggle more" hover-class="none" @click="load">
 			{{ failed ? '评论加载失败，点此重试' : '查看更多评论' }}
 			<hako-icon v-if="!failed" name="down" :size="15" color="#845c17" />
 		</button>
@@ -38,6 +39,8 @@
 </template>
 
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
+	import { artwork } from '@/utils/artwork'
 	import { displayText } from '@/utils/xhs'
 	import { ref, onMounted } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'

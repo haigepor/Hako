@@ -1,47 +1,127 @@
 <template>
-	<view class="life legal" :style="{ '--accent': theme.accent }">
-		<hako-header :title="title" />
-		<view class="copy">
-			<view class="headline">{{ title }}</view>
-			<view class="muted">Hako · 预览版</view>
-			<view v-for="item in items" :key="item[0]" class="section">
-				<view class="heading">{{ item[0] }}</view>
-				<view>{{ item[1] }}</view>
+	<view class="life legal" :style="{ '--accent': theme.accent, '--sky': theme.sky, '--wash': theme.accent + '0d' }">
+		<hako-header :title="scrolled ? doc.title : ''" :raised="scrolled" />
+		<scroll-view class="reader" scroll-y :show-scrollbar="false" :scroll-into-view="anchor"
+			@scroll="scrolled = $event.detail.scrollTop > 80">
+			<view id="start" class="paper">
+				<view class="cover between">
+					<view>
+						<view class="headline">{{ doc.title }}</view>
+						<view class="edition">Hako · 审阅版</view>
+					</view>
+					<image v-if="isPrivacy" class="illustration" :src="artwork + 'account/privacy.png'" mode="aspectFit" aria-hidden="true" />
+					<image v-else class="illustration" :src="artwork + 'account/login.png'" mode="aspectFit" aria-hidden="true" />
+				</view>
+				<view class="panel shortcuts">
+					<template v-for="(chapter, index) in doc.chapters" :key="chapter.title">
+						<button v-if="chapter.shortcut" class="shortcut row" hover-class="none" @click="jump(index)">
+							<view class="tile center"><hako-icon :name="chapter.shortcut.icon" :color="theme.accent" :size="19" /></view>
+							<text class="fill">{{ chapter.shortcut.label }}</text>
+							<hako-icon name="next" :size="16" color="#858995" />
+						</button>
+					</template>
+				</view>
+				<view class="panel article">
+					<view v-for="(chapter, index) in doc.chapters" :id="'part-' + index" :key="chapter.title" class="chapter">
+						<view class="section-title">{{ chapter.title }}</view>
+						<text v-if="chapter.highlight" class="highlight" user-select>{{ chapter.highlight }}</text>
+						<text v-for="paragraph in chapter.paragraphs" :key="paragraph" class="paragraph" user-select>{{ paragraph }}</text>
+					</view>
+					<button class="feedback row" hover-class="none" @click="personal('feedback')">
+						<hako-icon name="chat" :color="theme.accent" />
+						<text class="fill">意见反馈</text>
+						<text class="muted">登录后提交</text>
+						<hako-icon name="next" :size="16" color="#858995" />
+					</button>
+				</view>
+				<button class="to-top center" hover-class="none" @click="jump()">
+					<view class="up"><hako-icon name="down" :size="16" color="#52525b" /></view>回到顶部
+				</button>
 			</view>
+		</scroll-view>
+		<view class="toolbar row">
+			<button class="contents center" hover-class="none" @click="showContents = true">
+				<hako-icon name="bars" :size="20" />目录
+			</button>
+			<button class="pill fill switch-doc" hover-class="none" @click="account('legal', isPrivacy ? '' : 'type=privacy', true)">
+				查看{{ isPrivacy ? terms.title : privacy.title }}<hako-icon name="arrow" :size="17" color="#fff" />
+			</button>
 		</view>
-		<view class="footer save"><button class="pill" @click="back">返回</button></view>
+		<hako-sheet v-if="showContents" :title="doc.title + '目录'" @close="showContents = false">
+			<button v-for="(chapter, index) in doc.chapters" :key="chapter.title" class="chapter-link row"
+				hover-class="none" @click="jump(index)">
+				<text class="fill">{{ chapter.title }}</text><hako-icon name="next" color="#858995" :size="16" />
+			</button>
+		</hako-sheet>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
-	import { computed, ref } from 'vue'
+	import { artwork } from '@/utils/artwork'
+	import { computed, nextTick, ref } from 'vue'
 	import { onLoad } from '@dcloudio/uni-app'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
+	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
+	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import { useTheme } from '@/composables/useTheme'
-	import { back } from '@/utils/navigation'
+	import { account, personal } from '@/utils/navigation'
+	import { privacy, terms } from './legal-copy'
 
 	const { theme } = useTheme()
-	const privacy = ref(false)
-	onLoad(q => { privacy.value = q?.type === 'privacy' })
-	const title = computed(() => privacy.value ? '隐私政策' : '用户协议')
-	const items = computed(() => privacy.value ? [
-		['账号资料', '邮箱用于身份验证和找回密码。'],
-		['意见反馈', '提交后，Hako 会保存反馈内容、提交时间和账号标识，用于排查问题，不会分享给另一半。'],
-		['双人空间', '关联后，双方可以查看共享的菜单与记录。'],
-		['旅行安排', '游客的地图选站和地点备注只保存在本机，登录后不会自动上传。个人行程保存在账号下，配对后仍仅自己可见。主动分享会创建独立的双人副本。双人行程及带入的备注和预约，双方都能查看、编辑和删除。'],
-		['你的选择', '你可以在空间设置里管理口味可见性。']
-	] : [
-		['使用账号', '请使用自己的账号并妥善保管登录信息。'],
-		['邀请与关联', '确认对方身份后再接受双人空间邀请。'],
-		['共同记录', '请在分享照片前征得相关人员同意。']
-	])
+	const isPrivacy = ref(false)
+	const doc = computed(() => isPrivacy.value ? privacy : terms)
+	const anchor = ref('')
+	const scrolled = ref(false)
+	const showContents = ref(false)
+	onLoad(query => { isPrivacy.value = query?.type === 'privacy' })
+
+	async function jump(index?: number) {
+		showContents.value = false
+		// 先清空锚点，手动滚走后仍可再次跳到同一节。
+		anchor.value = ''
+		await nextTick()
+		anchor.value = index === undefined ? 'start' : 'part-' + index
+	}
 </script>
 
 <style scoped>
-	.legal { background: var(--page-glow); }
-	.copy { padding: 36px 22px 130px; }
-	.headline { font-size: 28px; font-weight: bold; margin-bottom: 14px; }
-	.section { margin-top: 42px; line-height: 24px; }
-	.section .heading { margin-bottom: 20px; }
+	.legal {
+		display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+		background: linear-gradient(175deg, var(--sky), var(--color-background) 320px);
+		color: var(--color-foreground);
+	}
+	.reader { flex: 1; min-height: 0; height: 0; }
+	.paper { padding: 0 16px; }
+	.cover { padding: 0 4px 12px 8px; }
+	.headline { font-size: 29px; font-weight: 700; line-height: 1.3; }
+	.edition { margin-top: 6px; font-size: 14px; color: #525967; }
+	.illustration { width: min(34vw, 138px); height: 104px; }
+	.shortcuts { padding: 3px 16px; }
+	.shortcuts .shortcut { width: 100%; min-height: 58px; gap: 11px; font-size: 15px; font-weight: 500; line-height: 22px; }
+	.shortcut + .shortcut, .chapter + .chapter, .chapter-link + .chapter-link { border-top: 1px solid var(--line); }
+	.tile { flex: none; width: 33px; height: 33px; border-radius: 11px; background: var(--wash); }
+	.article { margin-top: 14px; padding: 0 19px 14px; }
+	.chapter { padding: 21px 0; }
+	.section-title { font-size: 18px; line-height: 26px; font-weight: 650; }
+	.paragraph, .highlight { display: block; margin-top: 12px; font-size: 15px; line-height: 1.8; color: #41414b; }
+	.highlight {
+		background: var(--wash); border-radius: 14px; padding: 12px 14px;
+		color: var(--ink); font-weight: 550;
+	}
+	.article .feedback { width: 100%; gap: 9px; min-height: 52px; border-top: 1px solid var(--line); font-weight: 600; }
+	.legal .to-top { margin: 4px auto; gap: 6px; min-height: 52px; color: #52525b; font-size: 14px; }
+	.up { transform: rotate(180deg); }
+	.toolbar {
+		background: white; box-shadow: 0 -3px 18px #1d263309; gap: 12px;
+		padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+	}
+	.toolbar .contents { gap: 6px; border-radius: 24px; width: 31%; height: 46px; background: #f2f3f5; font-weight: 600; }
+	.toolbar .switch-doc { height: 46px; font-size: 15px; }
+	.legal .chapter-link { width: 100%; min-height: 51px; font-size: 16px; }
+	@media (max-width: 350px) {
+		.paper { padding: 0 12px; }
+		.shortcuts { padding: 2px 12px; }
+		.shortcuts .shortcut { gap: 8px; }
+		.article { padding: 0 15px 12px; }
+	}
 </style>

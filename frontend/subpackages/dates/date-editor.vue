@@ -12,7 +12,7 @@
 					</label>
 					<view class="between line">类型
 						<view class="row segmented">
-							<button v-for="type in kinds" :key="type" :aria-selected="draft.kind === type" :class="{ on: draft.kind === type }" @click="selectKind(type)">{{ names[type] }}</button>
+							<button hover-class="none" v-for="type in kinds" :key="type" :aria-selected="draft.kind === type" :class="{ on: draft.kind === type }" @click="selectKind(type)">{{ names[type] }}</button>
 						</view>
 					</view>
 					<picker mode="date" start="1900-01-01" end="2199-12-31" :value="draft.startDate" @change="draft.startDate = $event.detail.value">
@@ -20,48 +20,48 @@
 							<view class="quiet fill">{{ format(draft.startDate) }}</view><hako-icon name="next" :size="15" color="#8591a7" />
 						</view>
 					</picker>
-					<button class="between line" @click="sheet = 'repeat'">重复<text class="quiet fill">{{ repeats[draft.cadence] }}</text><hako-icon name="next" :size="15" color="#8591a7" /></button>
+					<button hover-class="none" class="between line" @click="sheet = 'repeat'">重复<text class="quiet fill">{{ repeats[draft.cadence] }}</text><hako-icon name="next" :size="15" color="#8591a7" /></button>
 				</template>
 				<view v-else class="between line">日期<text class="quiet">{{ format(draft.startDate) }}</text></view>
 			</view>
 			<view class="panel">
-				<button class="between line" @click="sheet = 'cover'">封面
+				<button hover-class="none" class="between line" @click="sheet = 'cover'">封面
 					<view class="row quiet"><view class="small"><date-art :name="draft.cover" :photo="photo" /></view>{{ photo ? '照片' : art[draft.cover] }}<hako-icon name="next" :size="15" color="#8591a7" /></view>
 				</button>
 				<view class="row line">
-					<button class="between touch fill place" @click="choosePlace">地点
+					<button hover-class="none" class="between touch fill place" @click="choosePlace">地点
 						<text class="quiet fill">{{ draft.location?.name || '地图选点' }}</text>
 						<hako-icon :name="draft.location ? 'next' : 'pin'" :size="draft.location ? 15 : 17" color="#8591a7" />
 					</button>
-					<button v-if="draft.location" aria-label="移除地点" class="touch center clear" @click="draft.location = null"><hako-icon name="x" :size="16" color="#67768b" /></button>
+					<button hover-class="none" v-if="draft.location" aria-label="移除地点" class="touch center clear" @click="draft.location = null"><hako-icon name="x" :size="16" color="#67768b" /></button>
 				</view>
-				<button v-if="preview.days >= 0 && row?.enabled !== false" class="between line" @click="sheet = 'reminder'">
+				<button hover-class="none" v-if="preview.days >= 0 && row?.enabled !== false" class="between line" @click="sheet = 'reminder'">
 					提醒我<text class="quiet fill">{{ describe(reminder) }}{{ reminder.advance !== null ? ' · ' + reminder.time : '' }}</text><hako-icon name="next" :size="15" color="#8591a7" />
 				</button>
 				<view class="between line">置顶<date-toggle label="置顶" :checked="draft.pinned" @toggle="draft.pinned = !draft.pinned" /></view>
 			</view>
 			<view class="hint">{{ resets ? '类型、日期或重复规则修改后，双方需要重新订阅提醒。' : '日期与地点两人共享，提醒只发给自己。' }}</view>
 			<view v-if="row && !automatic" class="panel">
-				<button class="row line" @click="emit('archive')"><hako-icon name="history" />归档</button>
-				<button class="row line red" @click="emit('remove')"><hako-icon name="trash" color="#ee414e" />删除</button>
+				<button hover-class="none" class="row line" @click="emit('archive')"><hako-icon name="history" />归档</button>
+				<button hover-class="none" class="row line red" @click="emit('remove')"><hako-icon name="trash" color="#ee414e" />删除</button>
 			</view>
 		</view>
 		<view class="footer save">
-			<button class="pill" :disabled="busy || !draft.title.trim()" @click="save">{{ busy ? '保存中…' : row ? '保存修改' : '保存' + names[draft.kind] }}</button>
+			<button hover-class="none" class="pill" :disabled="busy || !draft.title.trim()" @click="save">{{ busy ? '保存中…' : row ? '保存修改' : '保存' + names[draft.kind] }}</button>
 		</view>
 		<hako-sheet v-if="sheet === 'repeat'" title="重复设置" @close="sheet = ''">
-			<button v-for="key in cadences" :key="key" class="between line" :aria-selected="draft.cadence === key" @click="draft.cadence = key; sheet = ''">
+			<button hover-class="none" v-for="key in cadences" :key="key" class="between line" :aria-selected="draft.cadence === key" @click="draft.cadence = key; sheet = ''">
 				{{ repeats[key] }}<hako-icon v-if="draft.cadence === key" name="checkCircle" :color="theme.accent" />
 			</button>
 			<view class="hint">{{ preview.days < 0 ? '这个日子已过去' : '下次：' + format(preview.eventDate) }}</view>
 		</hako-sheet>
 		<hako-sheet v-if="sheet === 'cover'" title="选择封面" @close="sheet = ''">
 			<view class="grid-art">
-				<button v-for="key in covers" :key="key" :aria-label="art[key]" :aria-selected="!photo && draft.cover === key" :class="{ picked: !photo && draft.cover === key }" hover-class="pressed" @click="cover(key)">
+				<button v-for="key in covers" :key="key" :aria-label="art[key]" :aria-selected="!photo && draft.cover === key" :class="{ picked: !photo && draft.cover === key }" hover-class="none" @click="cover(key)">
 					<view class="picture"><date-art :name="key" /></view>
 					<view v-if="!photo && draft.cover === key" class="mark"><hako-icon name="checkCircle" :color="theme.accent" /></view>
 				</button>
-				<button class="center album" :class="{ picked: !!photo }" hover-class="pressed" @click="upload">
+				<button class="center album" :class="{ picked: !!photo }" hover-class="none" @click="upload">
 					<view v-if="photo" class="small"><date-art :name="draft.cover" :photo="photo" /></view>
 					<hako-icon v-else name="photo" :color="theme.accent" />
 					{{ photo ? '更换照片' : '从相册上传' }}
@@ -74,8 +74,8 @@
 			<view class="picture"><date-art :name="draft.cover" :photo="photo" /></view>
 			<view class="notice">本次修改还未保存。</view>
 			<view class="decisions">
-				<button class="pill cancel" @click="emit('close')">放弃修改</button>
-				<button class="pill" @click="sheet = ''">继续编辑</button>
+				<button hover-class="none" class="pill cancel" @click="emit('close')">放弃修改</button>
+				<button hover-class="none" class="pill" @click="sheet = ''">继续编辑</button>
 			</view>
 		</hako-sheet>
 	</view>
@@ -89,7 +89,7 @@
 	import { useTheme } from '@/composables/useTheme'
 	import { choosePhoto } from '@/utils/navigation'
 	import { imageBatch } from '@/api/images'
-	import { cadences, covers, createDate, kinds, updateDate, type Cover, type Day, type Fields, type Kind, type Reminder } from '@/api/dates'
+	import { cadences, covers, createDate, kinds, updateDate, type Cover, type Day, type Fields, type Kind, type Reminder } from './api'
 	import DateArt from './date-art.vue'
 	import DateBanner from './date-banner.vue'
 	import DateToggle from './date-toggle.vue'

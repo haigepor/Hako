@@ -2,17 +2,19 @@
 	<view class="life ledger" :style="{ '--accent': theme.accent }">
 		<template v-if="book && space.pair?.id === spaceId">
 			<composer v-if="screen === 'edit'" :book="book" :space="spaceId" :names="names" :avatars="avatars" :bill="chosen" :refund="refund" @close="back" @saved="saved" @refresh="reload" />
-			<scan v-else-if="screen === 'scan'" :book="book" :space="spaceId" :names="names" :retry="retry" @manual="edit()" @close="home" @review="detail" @saved="saved" @refresh="reload" />
+			<voice v-else-if="screen === 'voice'" :recording="book.recording" :space="spaceId" :visible="visible" :hidden-amounts="hidden"
+				@close="home" @review="detail" @refresh="reload" />
+			<scan v-else-if="screen === 'scan'" :book="book" :space="spaceId" :names="names" :retry="retry" :hidden-amounts="hidden" @manual="edit()" @close="home" @review="detail" @saved="saved" @refresh="reload" />
 			<template v-else>
-				<hako-header :title="headings[screen]" intercept @back="back" />
-				<view v-if="screen === 'home'" class="body fade-in">
+				<hako-header :title="screen === 'detail' && chosen?.batchId && chosen.status !== 'posted' ? '核对识别结果' : headings[screen]" intercept @back="back" />
+				<view v-if="screen === 'home'" class="body">
 					<view class="hero" :class="{ large: book.netCents >= 10000000 }">
 						<view class="wallet"><view class="coin" /><view class="love">♥</view><view class="leather"><view /></view></view>
 						<view class="row">
 							<picker mode="date" fields="month" :value="month" @change="changeMonth($event.detail.value)">
 								<view class="row touch heading">{{ monthText }}支出<hako-icon name="down" :size="18" /></view>
 							</picker>
-							<button class="touch center" aria-label="切换金额显示" @click="hidden = !hidden"><hako-icon :name="hidden ? 'eyeOff' : 'eye'" /></button>
+							<button hover-class="none" class="touch center" aria-label="切换金额显示" @click="hidden = !hidden"><hako-icon :name="hidden ? 'eyeOff' : 'eye'" /></button>
 						</view>
 						<view class="big" :class="{ compact: book.netCents > 9999999 }">{{ show(book.netCents) }}</view>
 						<view class="row people" :class="{ stacked: book.netCents >= 1000000 && !hidden }">
@@ -21,28 +23,28 @@
 								<view class="person-info fill"><text class="ellipsis">{{ name }}</text><text class="paid">{{ show(totals[i]) }}</text></view>
 							</view>
 						</view>
-						<button v-if="book.budgetCents" class="budget touch" :class="{ exceeded: overBudget }" @click="editBudget">
+						<button hover-class="none" v-if="book.budgetCents" class="budget touch" :class="{ exceeded: overBudget }" @click="editBudget">
 							<view class="track"><view v-if="!hidden" :style="{ width: Math.min(100,book.netCents/book.budgetCents*100) + '%' }" /></view>
 							<view class="budget-data between"><text>月预算 {{ show(book.budgetCents) }}</text><text class="leftover">{{ balanceLabel }}</text></view>
 						</button>
 					</view>
-					<button v-if="book.pending.length" class="between queue" @click="screen = 'pending'"><view class="row"><hako-icon name="receipt" :color="theme.accent" />{{ book.pending.length }} 笔待核对</view><view class="row">继续处理<hako-icon name="next" :size="16" :color="theme.accent" /></view></button>
+					<button hover-class="none" v-if="book.pending.length" class="between queue" @click="screen = 'pending'"><view class="row"><hako-icon name="receipt" :color="theme.accent" />{{ book.pending.length }} 笔待核对</view><view class="row">继续处理<hako-icon name="next" :size="16" :color="theme.accent" /></view></button>
 					<view class="row tools">
 						<text class="fill section">账单明细</text>
-						<button class="touch center" aria-label="搜索" @click="searching = !searching; query = ''"><hako-icon name="search" /></button>
-						<button class="touch center" aria-label="筛选" @click="sheet = '筛选账单'"><hako-icon name="bars" :color="filter || person ? theme.accent : '#18181b'" /></button>
-						<button class="row touch report" @click="screen = 'report'"><view class="chart" aria-hidden="true"><view /><view /><view /></view>月报</button>
+						<button hover-class="none" class="touch center" aria-label="搜索" @click="searching = !searching; query = ''"><hako-icon name="search" /></button>
+						<button hover-class="none" class="touch center" aria-label="筛选" @click="sheet = '筛选账单'"><hako-icon name="bars" :color="filter || person ? theme.accent : '#18181b'" /></button>
+						<button hover-class="none" class="row touch report" @click="screen = 'report'"><view class="chart" aria-hidden="true"><view /><view /><view /></view>月报</button>
 					</view>
 					<view v-if="searching" class="row search">
 						<hako-icon name="search" :size="18" color="#64748b" />
 						<input v-model="query" class="fill" focus placeholder="搜索备注、商家、商品或分类" />
-						<button class="center touch" aria-label="清空并关闭搜索" @click="searching = false;query = ''"><hako-icon name="x" :size="18" color="#64748b" /></button>
+						<button hover-class="none" class="center touch" aria-label="清空并关闭搜索" @click="searching = false;query = ''"><hako-icon name="x" :size="18" color="#64748b" /></button>
 					</view>
-					<button v-if="filter || person" class="chip chosen" @click="filter = ''; person = ''">{{ filter }} {{ person ? who(person) : '' }} ×</button>
+					<button hover-class="none" v-if="filter || person" class="chip chosen" @click="filter = ''; person = ''">{{ filter }} {{ person ? who(person) : '' }} ×</button>
 					<view v-for="group in groups" :key="group.date" class="group">
 						<view class="between day"><view class="row"><text class="heading">{{ dayLabel(group.date) }}</text><text class="muted">{{ when(group.date).trim() }}</text></view><text class="muted">支出 {{ show(group.sum) }}</text></view>
 						<view class="panel">
-							<button v-for="b in group.bills" :key="b.id" class="row bill" :class="{ flash: notice && notice.id === b.id }" @click="detail(b)">
+							<button hover-class="none" v-for="b in group.bills" :key="b.id" class="row bill" :class="{ flash: notice && notice.id === b.id }" @click="detail(b)">
 								<view class="symbol center" :style="{ background: tint(b.category) }">{{ icon(b.category) }}</view>
 								<view class="fill">
 									<view class="row"><text class="heading ellipsis">{{ title(b) }}</text><hako-icon v-if="b.imageIds.length" name="photo" :size="15" color="#71717a" /></view>
@@ -54,22 +56,23 @@
 						</view>
 					</view>
 					<template v-if="!groups.length">
-						<hako-skeleton v-if="loading && book.month !== month" label="正在读取账单" />
-						<hako-empty v-else-if="filtered" compact art="/subpackages/ledger/static/book.webp"
+						<hako-skeleton v-if="loading && book.month !== month" layout="ledger" label="正在读取账单" />
+						<hako-empty v-else-if="filtered" compact :art="artwork + 'ledger/book.png'"
 							title="没有符合条件的账单" action="清除筛选与搜索" @action="resetFilters" />
-						<hako-empty v-else compact art="/subpackages/ledger/static/book.webp" :title="monthText + '还没有账单'"
+						<hako-empty v-else compact :art="artwork + 'ledger/book.png'" :title="monthText + '还没有账单'"
 							:hint="book.pending.length ? '待核对的账单确认入账后，会出现在对应月份。' : '记下第一笔开销，两个人都能看到。'"
 							:action="book.budgetCents ? '' : '设置月预算'" @action="editBudget" />
 					</template>
 					<view class="footer">
 						<view v-if="notice" class="row toast">
 							<hako-icon name="checkCircle" color="#5fdb8c" /><text class="fill">{{ notice.text }}</text>
-							<button v-if="notice.undo" class="touch" @click="undo">撤销</button>
-							<button v-if="notice.edit" class="touch" @click="edit(notice.edit)">修改</button>
+							<button hover-class="none" v-if="notice.undo" class="touch" @click="undo">撤销</button>
+							<button hover-class="none" v-if="notice.edit" class="touch" @click="edit(notice.edit)">修改</button>
 						</view>
-						<view class="row actions">
-							<button class="pill soft" @click="edit()"><hako-icon name="add" :color="theme.accent" />手动记账</button>
-							<button class="pill primary" @click="startScan()"><hako-icon name="camera" color="#fff" />图片记账</button>
+						<view class="row actions" :class="{ methods:book.voice }">
+							<button hover-class="none" class="pill soft" @click="edit()"><hako-icon name="add" :color="theme.accent" />{{ book.voice ? '手动' : '手动记账' }}</button>
+							<button hover-class="none" v-if="book.voice" class="pill speech" @click="screen = 'voice'"><hako-icon name="microphone" :size="19" color="#087661" />语音</button>
+							<button hover-class="none" class="pill primary" @click="startScan()"><hako-icon name="camera" color="#fff" />{{ book.voice ? '图片记账' : 'AI 图片记账' }}</button>
 						</view>
 					</view>
 				</view>
@@ -81,7 +84,7 @@
 							<view class="track"><view v-if="!hidden" :style="{ width: Math.min(100,book.netCents/book.budgetCents*100) + '%' }" /></view>
 							<view class="budget-data between"><text>月预算 {{ show(book.budgetCents) }}</text><text class="leftover">{{ balanceLabel }}</text></view>
 						</view>
-						<button class="row touch edit-budget" @click="editBudget"><hako-icon name="wallet" :size="18" color="#166754" />{{ book.budgetCents ? '调整预算' : '设置月预算' }}<hako-icon name="next" :size="16" color="#166754" /></button>
+						<button hover-class="none" class="row touch edit-budget" @click="editBudget"><hako-icon name="wallet" :size="18" color="#166754" />{{ book.budgetCents ? '调整预算' : '设置月预算' }}<hako-icon name="next" :size="16" color="#166754" /></button>
 					</view>
 					<view v-if="book.breakdown.length" class="panel summary">
 						<view class="heading">分类支出</view>
@@ -90,35 +93,36 @@
 							<view class="track"><view v-if="!hidden && book.netCents" :style="{ width: s.amountCents/book.netCents*100 + '%' }" /></view>
 						</view>
 					</view>
-					<hako-empty v-else compact art="/subpackages/ledger/static/book.webp"
+					<hako-empty v-else compact :art="artwork + 'ledger/book.png'"
 						title="还没有分类支出" hint="记账后，可以在这里查看各类开销和占比。" action="返回账本" @action="home" />
 				</view>
 				<view v-else-if="screen === 'pending'" class="body">
-					<hako-empty v-if="!book.pending.length" art="/subpackages/ledger/static/book.webp"
+					<hako-empty v-if="!book.pending.length" :art="artwork + 'ledger/book.png'"
 						title="没有待核对的账单" action="返回账本" @action="home" />
 					<template v-else>
 						<view class="notice">仅自己可见，核对前不计入支出</view>
 						<view class="panel">
-							<button v-for="b in book.pending" :key="b.id" class="bill row" @click="detail(b)">
-								<view class="thumb"><hako-photo :src="image(b.imageIds[0])" /></view>
-								<view class="fill"><view class="heading ellipsis">{{ b.merchant || when(b.spentAt) }}</view><view class="sub">{{ b.reason || '金额待核对' }}</view></view>
+							<button hover-class="none" v-for="b in book.pending" :key="b.id" class="bill row" @click="detail(b)">
+								<view v-if="b.voice" class="thumb center speech"><hako-icon name="microphone" color="#087661" /></view>
+								<view v-else class="thumb"><hako-photo :src="image(b.imageIds[0])" /></view>
+								<view class="fill"><view class="heading ellipsis">{{ b.note || b.merchant || when(b.spentAt) }}</view><view class="sub">{{ b.reason || '金额待核对' }}</view></view>
 								<text class="accent">{{ b.status === 'failed' ? '重试' : b.duplicateId ? '对比' : '核对' }} ›</text>
 							</button>
 						</view>
 						<view class="footer actions">
-							<button class="pill soft" :disabled="!book.recognition" @click="startScan(book.pending.slice(0,9))">重试前 {{ Math.min(9,book.pending.length) }} 笔</button>
-							<button class="pill" @click="detail(book.pending[0])">逐笔处理</button>
+							<button hover-class="none" v-if="retryPhotos.length" class="pill soft" :disabled="!book.recognition" @click="startScan(retryPhotos)">重试图片 · {{ retryPhotos.length }} 张</button>
+							<button hover-class="none" class="pill" @click="detail(book.pending[0])">逐笔处理</button>
 						</view>
 					</template>
 				</view>
 				<view v-else-if="chosen" class="body">
 					<view v-if="chosen.status !== 'posted'" class="panel summary check">
 						<view class="row"><view class="badge center"><hako-icon name="receipt" color="#9a6118" :size="22" /></view>
-							<view class="fill"><view class="heading">{{ chosen.reason || '请核对账单' }}</view>
+							<view class="fill"><view class="heading">{{ chosen.duplicateId ? '疑似重复，已拦截' : chosen.reason || '请核对账单' }}</view>
 								<view class="sub">尚未入账，不计入当月支出</view></view>
 						</view>
-						<button v-if="duplicate" class="between comparison" @click="detail(duplicate)"><view class="fill"><view class="ellipsis">已有账单 · {{ title(duplicate) }}</view><view class="sub ellipsis">{{ when(duplicate.spentAt) }} · {{ who(duplicate.payerId) }}支付</view></view><text class="accent">{{ show(duplicate.amountCents) }} ›</text></button>
-						<button v-if="book.recognition" class="link" @click="startScan([chosen])">重新识别</button>
+						<button hover-class="none" v-if="duplicate" class="between comparison" @click="detail(duplicate)"><view class="fill"><view class="ellipsis">已有账单 · {{ title(duplicate) }}</view><view class="sub ellipsis">{{ when(duplicate.spentAt) }} · {{ who(duplicate.payerId) }}支付</view></view><text class="accent">{{ show(duplicate.amountCents) }} ›</text></button>
+						<button hover-class="none" v-if="book.recognition && !chosen.voice && chosen.imageIds.length" class="link" @click="startScan([chosen])">重新识别</button>
 					</view>
 					<view class="panel summary">
 						<view class="center logo" :style="{ background: tint(chosen.category) }">{{ icon(chosen.category) }}</view>
@@ -131,17 +135,21 @@
 						<view class="row line"><text class="fill">付款人</text><image class="avatar" :src="avatars[chosen.payerId === book.userId ? 0 : 1]" mode="aspectFill" /><text class="payer ellipsis">{{ who(chosen.payerId) }}</text></view>
 						<view class="between line">消费时间<text>{{ chosen.spentAt.replace('T',' ') }}</text></view>
 						<view v-if="chosen.merchant" class="between line">商家<text>{{ chosen.merchant }}</text></view>
-						<view class="between line">来源<text>{{ chosen.batchId ? '图片' : '手动' }}记账 · {{ who(chosen.authorId) }}记录</text></view>
-						<button v-if="chosen.status === 'posted' && net(chosen)" class="row link refund-link" @click="edit(chosen,true)"><hako-icon name="retry" :size="18" :color="theme.accent" /><text class="fill">{{ chosen.refunds.length ? '继续记录退款' : '记录退款' }}</text><hako-icon name="next" :size="16" :color="theme.accent" /></button>
+						<view class="between line">来源<text>{{ chosen.voice ? '语音' : chosen.batchId ? 'AI 图片' : '手动' }}记账 · {{ who(chosen.authorId) }}记录</text></view>
+						<button hover-class="none" v-if="chosen.status === 'posted' && net(chosen)" class="row link refund-link" @click="edit(chosen,true)"><hako-icon name="retry" :size="18" :color="theme.accent" /><text class="fill">{{ chosen.refunds.length ? '继续记录退款' : '记录退款' }}</text><hako-icon name="next" :size="16" :color="theme.accent" /></button>
 					</view>
 					<view v-if="chosen.refunds.length" class="panel summary">
 						<view class="heading">退款记录</view>
-						<button v-for="r in chosen.refunds" :key="r.id" class="row bill" @click="cancelRefund(r)"><view class="fill">{{ r.note || '退款' }}<view class="muted">{{ when(r.spentAt) }}</view></view><text class="refund">{{ show(r.amountCents) }}</text><hako-icon name="more" /></button>
+						<button hover-class="none" v-for="r in chosen.refunds" :key="r.id" class="row bill" @click="cancelRefund(r)"><view class="fill">{{ r.note || '退款' }}<view class="muted">{{ when(r.spentAt) }}</view></view><text class="refund">{{ show(r.amountCents) }}</text><hako-icon name="more" /></button>
 					</view>
 					<view v-if="chosen.items.length" class="panel summary">
-						<view class="heading">商品明细</view>
-						<view v-for="(line,i) in chosen.items" :key="i" class="row line"><text class="fill">{{ line.name }}</text><text class="muted">{{ line.category }}</text>{{ show(line.amountCents) }}</view>
-						<view v-if="gross > chosen.amountCents" class="between line">整单优惠<text>−{{ show(gross-chosen.amountCents) }}</text></view>
+						<view class="between heading">商品明细 · {{ chosen.items.length }} 项<button hover-class="none" class="link" @click="edit(chosen)">调整分类</button></view>
+						<view v-for="(line,i) in chosen.items" :key="i" class="row line product">
+							<text class="fill">{{ line.name }}</text><text class="kind">{{ icon(line.category) }} {{ line.category }}</text>{{ show(line.amountCents) }}
+						</view>
+						<view class="between line subtotal">明细小计<text>{{ show(gross) }}</text></view>
+						<view v-if="chosen.amountCents && gross !== chosen.amountCents" class="between line">{{ gross > chosen.amountCents ? '优惠或差额' : '未列明费用' }}<text>{{ gross > chosen.amountCents ? '−' : '+' }}{{ show(Math.abs(gross-chosen.amountCents)) }}</text></view>
+						<view class="between line heading">实付<text>{{ chosen.amountCents ? show(chosen.amountCents) : '待核对' }}</text></view>
 					</view>
 					<view v-if="chosen.imageIds.length" class="panel summary">
 						<view class="heading">图片凭证</view>
@@ -149,8 +157,8 @@
 					</view>
 					<messages v-if="chosen.status === 'posted'" :key="chosen.id" :space="spaceId" :bill-id="chosen.id" :user-id="book.userId" :partner="names[1]" />
 					<view class="footer actions">
-						<button class="pill danger" @click="remove"><hako-icon v-if="chosen.status === 'posted'" name="trash" color="#df3946" :size="18" />{{ chosen.status === 'posted' ? '删除' : '跳过这笔' }}</button>
-						<button class="pill primary" @click="edit(chosen)"><hako-icon name="edit" color="#fff" :size="18" />{{ chosen.status === 'posted' ? '编辑账单' : chosen.duplicateId ? '仍要入账' : chosen.status === 'failed' ? '手动补录' : '核对入账' }}</button>
+						<button hover-class="none" class="pill danger" @click="remove"><hako-icon v-if="chosen.status === 'posted'" name="trash" color="#df3946" :size="18" />{{ chosen.status === 'posted' ? '删除' : '跳过这笔' }}</button>
+						<button hover-class="none" class="pill primary" @click="edit(chosen)"><hako-icon name="edit" color="#fff" :size="18" />{{ chosen.status === 'posted' ? '编辑账单' : chosen.duplicateId ? '仍要入账' : chosen.status === 'failed' ? '手动补录' : '核对入账' }}</button>
 					</view>
 					<hako-gallery v-if="preview !== null" :photos="chosen.imageIds.map(image)" :start="preview" @close="preview = null" />
 				</view>
@@ -163,36 +171,37 @@
 					</view>
 					<view class="budget-hint" :class="{ error: budget && !validBudget }">{{ budgetHint }}</view>
 					<view class="actions">
-						<button v-if="book.budgetCents" class="pill danger" :disabled="savingBudget" @click="budget = '0';saveBudget()">取消预算</button>
-						<button class="pill primary" :disabled="!validBudget || savingBudget" @click="saveBudget">{{ savingBudget ? '保存中…' : '保存预算' }}</button>
+						<button hover-class="none" v-if="book.budgetCents" class="pill danger" :disabled="savingBudget" @click="budget = '0';saveBudget()">取消预算</button>
+						<button hover-class="none" class="pill primary" :disabled="!validBudget || savingBudget" @click="saveBudget">{{ savingBudget ? '保存中…' : '保存预算' }}</button>
 					</view>
 				</template>
 				<template v-else>
 					<view class="heading">付款人</view>
-					<view class="chips"><button v-for="(n,i) in names" :key="i" class="chip" :class="{ chosen: person === idAt(i) }" @click="person = person === idAt(i) ? '' : idAt(i)">{{ n }}</button></view>
+					<view class="chips"><button hover-class="none" v-for="(n,i) in names" :key="i" class="chip" :class="{ chosen: person === idAt(i) }" @click="person = person === idAt(i) ? '' : idAt(i)">{{ n }}</button></view>
 					<view class="heading">分类</view>
-					<view class="chips"><button v-for="c in book.categories" :key="c.name" class="chip" :class="{ chosen: filter === c.name }" @click="filter = filter === c.name ? '' : c.name">{{ c.icon }} {{ c.name }}</button></view>
-					<button class="pill" @click="sheet = ''">完成</button>
+					<view class="chips"><button hover-class="none" v-for="c in book.categories" :key="c.name" class="chip" :class="{ chosen: filter === c.name }" @click="filter = filter === c.name ? '' : c.name">{{ c.icon }} {{ c.name }}</button></view>
+					<button hover-class="none" class="pill" @click="sheet = ''">完成</button>
 				</template>
 			</hako-sheet>
 		</template>
 		<template v-else>
 			<hako-header title="双人账本" />
-			<hako-empty v-if="!auth.busy && (!space.signedIn || space.pair === null)" art="/subpackages/ledger/static/book.webp"
-				title="和另一半一起记账" hint="记录日常开销，一起安排每月预算。"
+			<hako-empty v-if="!auth.busy && (!space.signedIn || space.pair === null)" :art="artwork + 'ledger/book.png'"
+				title="和另一半一起记账" :hint="space.signedIn ? '开启双人空间后，就能用 AI 图片记账并共享支出。' : '记录日常开销，一起安排每月预算。'"
 				:action="space.signedIn ? '开启双人空间' : '登录后查看账单'" @action="!space.signedIn && incoming ? account('login','resume=1') : personal('space')" />
 			<hako-empty v-else-if="space.failed || !loading" failed :title="space.failed ? '暂时无法连接双人空间' : '账本加载失败'"
 				action="重新加载" @action="space.failed ? space.refresh() : reload()" />
-			<hako-skeleton v-else label="正在读取账单" />
+			<hako-skeleton v-else layout="ledger" label="正在读取账单" />
 		</template>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed,ref,watch,onUnmounted } from 'vue'
-	import { onLoad,onShow } from '@dcloudio/uni-app'
+	import { onLoad,onShow,onHide } from '@dcloudio/uni-app'
 	import Messages from './messages.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
@@ -200,7 +209,8 @@
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
 	import HakoGallery from '@/components/hako-gallery/hako-gallery.vue'
-	import { ledgerMonth,ledger,ledgerError,type Bill,type Month } from '@/api/ledger'
+	import { ApiError } from '@/api/request'
+	import { ledgerMonth,ledger,ledgerError,type Bill,type Month } from './api'
 	import { useTheme } from '@/composables/useTheme'
 	import { useSpace } from '@/stores/space'
 	import { useAuthStore } from '@/stores/auth'
@@ -209,6 +219,7 @@
 	import { now,money,when,net,title,image,fields,confirm } from './helpers'
 	import Composer from './composer.vue'
 	import Scan from './scan.vue'
+	import Voice from './voice.vue'
 
 	const { theme } = useTheme()
 	const space = useSpace()
@@ -222,7 +233,7 @@
 	const loading = ref(true)
 	const month = ref(now().slice(0,7))
 	const monthText = computed(() => (month.value.slice(0,4) === now().slice(0,4) ? '' : month.value.slice(0,4) + '年') + Number(month.value.slice(5)) + '月')
-	const headings = { home:'双人账本',pending:'待处理',report:'月报',detail:'账单详情',edit:'',scan:'' }
+	const headings = { home:'双人账本',pending:'待处理',report:'月报',detail:'账单详情',edit:'',scan:'',voice:'' }
 	const screen = ref<keyof typeof headings>('home')
 	const chosen = ref<Bill>()
 	const duplicate = ref<Bill>()
@@ -230,6 +241,7 @@
 	const refund = ref(false)
 	const preview = ref<number|null>(null)
 	const retry = ref<Bill[]>([])
+	const retryPhotos = computed(() => book.value?.pending.filter(b => !b.voice && b.imageIds.length).slice(0,9) ?? [])
 	const sheet = ref('')
 	const budget = ref('')
 	const validBudget = computed(() => /^\d{1,7}(\.\d{1,2})?$/.test(budget.value))
@@ -279,7 +291,7 @@
 	}
 
 	let revision = 0
-	async function reload() {
+	async function reload(silent = false) {
 		if (!spaceId.value || spaceId.value !== space.pair?.id) { loading.value = false; return }
 		const request = ++revision
 		loading.value = true
@@ -287,7 +299,8 @@
 			const value = await ledgerMonth(spaceId.value,month.value)
 			if (request === revision) book.value = value
 		} catch (err) {
-			if (request === revision) { month.value = book.value?.month || month.value; ledgerError(err) }
+			if (request === revision && silent && err instanceof ApiError && err.status === 404) void space.refresh()
+			if (request === revision && !silent) { month.value = book.value?.month || month.value; ledgerError(err) }
 		} finally { if (request === revision) loading.value = false }
 	}
 	watch(() => space.pair?.id,id => {
@@ -324,7 +337,20 @@
 			ledgerError(e)
 		}
 	})
-	onShow(() => { if (!loading.value && !incoming.value && screen.value === 'home') void reload() })
+	const visible = ref(false)
+	onShow(() => {
+		visible.value = true
+		if (!loading.value && !incoming.value && screen.value === 'home') void reload()
+	})
+	onHide(() => { visible.value = false })
+	// 只同步前台列表，避免后台轮询和覆盖编辑中的草稿。
+	watch(() => visible.value && spaceId.value && ['home','report','pending'].includes(screen.value), (active,_,cleanup) => {
+		if (!active) return
+		const refresh = setInterval(() => {
+			if (book.value && !loading.value && !incoming.value) void reload(true)
+		}, 10000)
+		cleanup(() => clearInterval(refresh))
+	})
 	watch(screen,() => uni.pageScrollTo({ scrollTop: 0,duration: 0 }))
 	function changeMonth(value: string) { month.value = value.slice(0,7); void reload() }
 	function home() { screen.value = 'home'; chosen.value = undefined; void reload() }
@@ -403,7 +429,7 @@
 		const posted = b.status === 'posted'
 		const refunds = b.refunds.map(r => '退款 ' + when(r.spentAt) + ' ' + show(r.amountCents)).join('\n')
 		const summary = [title(b) + ' ' + show(b.amountCents), who(b.payerId) + '支付 · ' + when(b.spentAt), refunds,
-			posted ? '双方将同时移除账单、关联退款及凭证，支出减少 ' + show(net(b)) : '将移除待处理图片，不影响已入账账单。'].filter(Boolean).join('\n')
+			posted ? '双方将同时移除账单、关联退款及凭证，支出减少 ' + show(net(b)) : '将移除待核对记录，不影响已入账账单。'].filter(Boolean).join('\n')
 		if (!await confirm(posted ? '删除这笔账单？' : '跳过这笔？',summary,posted ? '确认删除' : '跳过')) return
 		try {
 			const removed = await api.value.remove(b)
@@ -416,12 +442,15 @@
 		if (!b || !await confirm('撤销这条退款记录？','退款 ' + show(r.amountCents) + '，撤销后支出 ' + show(net(b)+r.amountCents) + '。仅修改账本。','确认撤销')) return
 		try { chosen.value = await api.value.undoRefund(b,r.id); await reload() } catch (e) { ledgerError(e) }
 	}
+
+	usePullRefresh(async () => {
+		if (!loading.value && ['home','pending','report'].includes(screen.value)) await reload()
+	})
 </script>
 <style scoped>
 	.ledger { background: var(--page-glow); color: #111a2b; font-variant-numeric: tabular-nums; }
 	.ledger .panel { border-radius: 24px; }
 	.ledger .chip { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
-	.ledger .tools button:active,.bill:active { background: #edf3fb; }
 	.ledger .tools button { border-radius: 16px; }
 	.body { padding: 8px 16px calc(158px + env(safe-area-inset-bottom)); }
 	.hero { position: relative; padding: 8px 16px 16px; border-radius: 24px; background: radial-gradient(ellipse at 95% 6%,#aeeaf0 0,transparent 48%),linear-gradient(125deg,#e3fff8,#c4f8ef 60%,#dafff6); border: 1px solid white; box-shadow: 0 7px 16px #9ce3ea42; }
@@ -472,6 +501,9 @@
 	.sub { color: #6c7382; font-size: 13px; margin-top: 3px; }
 	.price { font-size: 18px; font-weight: 650; white-space: nowrap; }
 	.ledger .primary { flex: 1.5; }
+	.ledger .methods { gap: 8px; }
+	.ledger .methods .pill { gap: 4px; font-size: 15px; }
+	.ledger .speech { background: #dff8f0; color: #087661; }
 	.ledger .footer { padding: 12px 16px max(20px,env(safe-area-inset-bottom)); background: #f8fbfffa; border-top: 1px solid #e9eef6; }
 	.ledger .field,.chips,.summary { margin-bottom: 14px; }
 	.body .search { background: white; padding-left: 14px; gap: 8px; border-radius: 16px; margin: 8px 0; }
@@ -480,6 +512,9 @@
 	.stat .track { background: #ecf2f7; }
 	.stat-value { min-width: 80px; font-weight: 650; text-align: right; }
 	.percent { color: #6a7584; font-size: 13px; }
+	.product { gap: 8px; font-variant-numeric: tabular-nums; }
+	.kind { background: #f3f6fb; color: #46576a; padding: 4px 8px; font-size: 13px; border-radius: 12px; }
+	.subtotal { border-top: 1px dashed #d3deeb; margin-top: 8px; }
 	.summary .payer { max-width: 54%; }
 	.summary .line { padding: 4px 0; }
 	.summary .between.line text { max-width: 70%; text-align: right; }

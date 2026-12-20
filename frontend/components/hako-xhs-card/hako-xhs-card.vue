@@ -1,8 +1,8 @@
 <template>
-	<button class="post" hover-class="pressed" @click="openXhs('note', item.id)">
+	<button class="post" hover-class="none" @click="openXhs('note', item.id)">
 		<view class="flow-cover">
 			<view class="flow-image">
-				<hako-photo :src="item.cover ? mediaUrl(item.cover) : '/static/life/flowers.webp'" />
+				<hako-photo :src="item.cover ? mediaUrl(item.cover) : artwork + 'life/flowers.jpg'" />
 			</view>
 			<view v-if="item.type === 'video'" class="center video" aria-label="视频笔记">
 				<hako-icon name="play" :size="16" color="white" />
@@ -18,6 +18,7 @@
 	</button>
 </template>
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { mediaUrl, type LiveCard } from '@/api/xhs'

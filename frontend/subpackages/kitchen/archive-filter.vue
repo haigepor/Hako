@@ -4,7 +4,7 @@
 			<template v-if="!album">
 				<view class="heading">时间</view>
 				<view class="chips">
-					<button v-for="item in periods" :key="item" class="chip" :class="{ chosen: period === item }" @click="setTime(item)">
+					<button hover-class="none" v-for="item in periods" :key="item" class="chip" :class="{ chosen: period === item }" @click="setTime(item)">
 						<hako-icon v-if="period === item" name="check" :size="15" :color="theme.accent" />{{ item }}
 					</button>
 				</view>
@@ -20,32 +20,32 @@
 			</template>
 			<view class="heading">{{ album ? '上传人' : '记录人' }}</view>
 			<view class="chips">
-				<button v-for="p in people" :key="p.name" class="chip" :class="{ chosen: draft.person === p.id }" @click="draft.person = p.id">
+				<button hover-class="none" v-for="p in people" :key="p.name" class="chip" :class="{ chosen: draft.person === p.id }" @click="draft.person = p.id">
 					<hako-icon v-if="draft.person === p.id" name="check" :size="15" :color="theme.accent" />{{ p.name }}
 				</button>
 			</view>
 			<view class="heading">{{ album ? '媒体类型' : '类型' }}</view>
 			<view class="chips">
-				<button v-for="m in media" :key="m.label" class="chip" :class="{ chosen: draft.media === m.id }" @click="draft.media = m.id">
+				<button hover-class="none" v-for="m in media" :key="m.label" class="chip" :class="{ chosen: draft.media === m.id }" @click="draft.media = m.id">
 					<hako-icon v-if="draft.media === m.id" name="check" :size="15" :color="theme.accent" />{{ m.label }}
 				</button>
 			</view>
-			<button class="between toggle" role="switch" :aria-checked="!!draft.withOrder" @click="draft.withOrder = draft.withOrder ? undefined : 'true'">
+			<button hover-class="none" class="between toggle" role="switch" :aria-checked="!!draft.withOrder" @click="draft.withOrder = draft.withOrder ? undefined : 'true'">
 				<view class="row"><hako-icon name="pot" />已关联菜单</view>
 				<view class="track" :class="{ active: draft.withOrder }"><view class="knob" /></view>
 			</button>
-			<button class="between toggle" role="switch" :aria-checked="!!draft.favorite" @click="draft.favorite = draft.favorite ? undefined : 'true'">
+			<button hover-class="none" class="between toggle" role="switch" :aria-checked="!!draft.favorite" @click="draft.favorite = draft.favorite ? undefined : 'true'">
 				<view class="row"><hako-icon name="bookmark" />仅看收藏</view>
 				<view class="track" :class="{ active: draft.favorite }"><view class="knob" /></view>
 			</button>
 			<view v-if="draft.tag || draft.dishId" class="chips">
-				<button v-if="draft.tag" class="chip chosen" @click="draft.tag = undefined">{{ draft.tag }} ×</button>
-				<button v-if="draft.dishId" class="chip chosen" @click="draft.dishId = undefined">指定菜品 ×</button>
+				<button hover-class="none" v-if="draft.tag" class="chip chosen" @click="draft.tag = undefined">{{ draft.tag }} ×</button>
+				<button hover-class="none" v-if="draft.dishId" class="chip chosen" @click="draft.dishId = undefined">指定菜品 ×</button>
 			</view>
 		</view>
 		<view class="row actions">
-			<button class="pill soft" @click="reset">重置</button>
-			<button class="pill" :disabled="period === '自定义' && (!draft.from || !draft.to)" @click="emit('apply',draft)">确定</button>
+			<button hover-class="none" class="pill soft" @click="reset">重置</button>
+			<button hover-class="none" class="pill" :disabled="period === '自定义' && (!draft.from || !draft.to)" @click="emit('apply',draft)">确定</button>
 		</view>
 	</hako-sheet>
 </template>
@@ -96,7 +96,7 @@
 	.toggle .row { gap: 9px; }
 	.track { width: 44px; height: 26px; border-radius: 16px; background: #e4e4e7; display: flex; align-items: center; }
 	.track.active { background: var(--accent); }
-	.knob { width: 20px; height: 20px; margin-left: 3px; background: white; border-radius: 50%; box-shadow: 0 1px 3px #18181b29; transition: transform 160ms ease-out; }
+	.knob { width: 20px; height: 20px; margin-left: 3px; background: white; border-radius: 50%; box-shadow: 0 1px 3px #18181b29; }
 	.active .knob { transform: translateX(18px); }
 	.dates { margin-top: 8px; gap: 6px; }
 	.dates picker { flex: 1; min-width: 0; }

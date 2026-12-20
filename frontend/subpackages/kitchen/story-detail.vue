@@ -7,18 +7,18 @@
 					<view class="row identity"><text class="ellipsis name">{{ part.author.name }}</text><text v-if="i" class="badge">{{ part.mine ? '我的视角' : '另一半的视角' }}</text></view>
 					<text class="sub">{{ beijingDate(i ? part.createdAt : story.occurredAt) }}</text>
 				</view>
-				<button v-if="part.mine" class="center touch" hover-class="pressed" :aria-label="i ? '管理我的视角' : '管理记录'" @click="managing=true"><hako-icon name="more" /></button>
+				<button v-if="part.mine" class="center touch" hover-class="none" :aria-label="i ? '管理我的视角' : '管理记录'" @click="managing=true"><hako-icon name="more" /></button>
 			</view>
 			<view v-if="part.body" class="copy">{{ part.body }}</view>
 			<view v-if="part.photos.length" class="gallery" :class="{ single:part.photos.length===1, two:part.photos.length===2 || part.photos.length===4 }">
-				<button v-for="(item,n) in part.photos" :key="item.id" class="tile" :aria-label="'查看第 ' + (n+1) + (item.kind==='video' ? ' 段视频' : ' 张照片')" @click="preview=(i?story.views[0].photos.length:0)+n">
+				<button hover-class="none" v-for="(item,n) in part.photos" :key="item.id" class="tile" :aria-label="'查看第 ' + (n+1) + (item.kind==='video' ? ' 段视频' : ' 张照片')" @click="preview=(i?story.views[0].photos.length:0)+n">
 					<hako-photo :src="part.photos.length===1 && item.kind==='image' ? item.src : item.thumb" />
 					<view v-if="item.kind==='video'" class="clip row"><hako-icon name="play" :size="14" color="#fff"/>{{ Math.ceil(item.durationMs/1000) }}秒</view>
 				</button>
 			</view>
 			<template v-if="!i">
-				<button v-if="story.order" class="order row" hover-class="pressed" :aria-expanded="expanded" @click="expanded = !expanded">
-					<view class="order-art"><hako-photo v-if="cover" :src="cover" /><image v-else src="./static/dine.webp" mode="aspectFit" /></view>
+				<button v-if="story.order" class="order row" hover-class="none" :aria-expanded="expanded" @click="expanded = !expanded">
+					<view class="order-art"><hako-photo v-if="cover" :src="cover" /><image v-else :src="artwork + 'kitchen/dine.png'" mode="aspectFit" /></view>
 					<view class="fill">
 						<view class="name">{{ story.order.mealDate }} · {{ meal }}菜单</view>
 						<view class="sub ellipsis">{{ expanded ? '记录时的菜品和份量' : dishes }}</view>
@@ -30,7 +30,7 @@
 						<view v-if="dish.thumbnailUrl" class="media"><hako-photo :src="dish.thumbnailUrl" /></view>
 						<text class="fill">{{ dish.name }}</text><text class="muted">{{ dish.portions }} 份</text>
 					</view>
-					<button class="link row" hover-class="pressed" @click="kitchen('menu','mealId='+story.order.id)">查看这天的菜单<hako-icon name="next" :size="14" :color="theme.accent" /></button>
+					<button class="link row" hover-class="none" @click="kitchen('menu','mealId='+story.order.id)">查看这天的菜单<hako-icon name="next" :size="14" :color="theme.accent" /></button>
 				</view>
 				<view v-if="story.tags.length" class="labels row">
 					<text v-for="tag in story.tags" :key="tag" class="accent">#{{ tag }}</text>
@@ -40,42 +40,43 @@
 					<text class="fill ellipsis">{{ story.location }}</text>
 				</view>
 				<view class="row stats">
-					<button class="center touch" :disabled="busy" hover-class="pressed" :aria-label="story.liked?'取消喜欢':'喜欢'" @click="toggle('liked')">
+					<button class="center touch" :disabled="busy" hover-class="none" :aria-label="story.liked?'取消喜欢':'喜欢'" @click="toggle('liked')">
 						<hako-icon :name="story.liked?'heartOn':'heart'" :color="story.liked?'#f15068':'#52525b'"/>{{ story.likeCount || '喜欢' }}
 					</button>
-					<button class="center touch" :disabled="busy" hover-class="pressed" :aria-label="story.favorite?'取消收藏':'收藏'" @click="toggle('favorite')">
+					<button class="center touch" :disabled="busy" hover-class="none" :aria-label="story.favorite?'取消收藏':'收藏'" @click="toggle('favorite')">
 						<hako-icon :name="story.favorite?'bookmarkOn':'bookmark'" :color="story.favorite?theme.accent:'#52525b'"/>{{ story.favorite ? '已收藏' : '收藏' }}
 					</button>
-					<button class="center touch" aria-label="写回应" hover-class="pressed" @click="focusReply"><hako-icon name="chat" color="#52525b"/>{{ story.replyCount || '回应' }}</button>
+					<button class="center touch" aria-label="写回应" hover-class="none" @click="focusReply"><hako-icon name="chat" color="#52525b"/>{{ story.replyCount || '回应' }}</button>
 				</view>
 			</template>
 		</view>
-		<button v-if="!mine" class="pill soft add-view" @click="emit('edit')"><hako-icon name="camera" :color="theme.accent"/>补上我的视角</button>
+		<button hover-class="none" v-if="!mine" class="pill soft add-view" @click="emit('edit')"><hako-icon name="camera" :color="theme.accent"/>补上我的视角</button>
 		<view v-if="story.replyCount" class="panel discussion">
 			<view class="heading">回应 · {{ story.replyCount }}</view>
 			<view v-for="r in thread" :key="r.id" class="row comment">
 				<image lazy-load class="face" :src="r.author.avatar || (r.author.id===myId ? store.avatar : pair.partnerAvatar)" mode="aspectFill"/>
 				<view class="fill"><view class="between identity"><text class="name ellipsis">{{ r.author.name }}</text><text class="sub">{{ beijingDate(r.createdAt).slice(5) }}</text></view><view class="copy">{{ r.body }}</view></view>
 			</view>
-			<button v-if="thread.length<story.replyCount" :disabled="paging" class="center touch accent" @click="loadNext">{{ paging ? '正在读取…' : pageFailed ? '读取失败，重试' : '查看更多回应' }}</button>
+			<button hover-class="none" v-if="thread.length<story.replyCount" :disabled="paging" class="center touch accent" @click="loadNext">{{ paging ? '正在读取…' : pageFailed ? '读取失败，重试' : '查看更多回应' }}</button>
 		</view>
 		<view class="footer row respond">
 			<input v-model="reply" class="fill" maxlength="500" placeholder="写下回应…" :focus="focused" confirm-type="send" @confirm="send" @blur="focused=false" />
-			<button class="center touch send" :class="{ ready: reply.trim() && !busy }" :aria-label="retry ? '重发回应' : '发送回应'" :disabled="!reply.trim() || busy" hover-class="pressed" @click="send">
+			<button class="center touch send" :class="{ ready: reply.trim() && !busy }" :aria-label="retry ? '重发回应' : '发送回应'" :disabled="!reply.trim() || busy" hover-class="none" @click="send">
 				<text v-if="retry">重发</text>
 				<hako-icon v-else name="plane" :color="reply.trim() && !busy ? '#fff' : '#71717a'" />
 			</button>
 		</view>
 		<hako-sheet v-if="managing" title="管理记录" @close="managing=false">
-			<button v-if="mine" class="action row" @click="emit('edit')"><hako-icon name="edit" />{{ story.mine?'编辑记录':'编辑我的视角' }}</button>
-			<button v-else class="action row" @click="emit('edit')"><hako-icon name="camera" />补上我的视角</button>
-			<button class="action row" @click="toggle('favorite')"><hako-icon name="bookmark" />{{ story.favorite?'取消收藏':'收藏记录' }}</button>
-			<button v-if="mine" class="action row danger" @click="remove"><hako-icon name="trash" color="#ca3847"/>{{ story.mine?'删除记录':'移除我的视角' }}</button>
+			<button hover-class="none" v-if="mine" class="action row" @click="emit('edit')"><hako-icon name="edit" />{{ story.mine?'编辑记录':'编辑我的视角' }}</button>
+			<button hover-class="none" v-else class="action row" @click="emit('edit')"><hako-icon name="camera" />补上我的视角</button>
+			<button hover-class="none" class="action row" @click="toggle('favorite')"><hako-icon name="bookmark" />{{ story.favorite?'取消收藏':'收藏记录' }}</button>
+			<button hover-class="none" v-if="mine" class="action row danger" @click="remove"><hako-icon name="trash" color="#ca3847"/>{{ story.mine?'删除记录':'移除我的视角' }}</button>
 		</hako-sheet>
 		<story-media v-if="preview>=0" :items="media" :start="preview" :story="story" in-detail @close="preview=-1" @favorite="emit('refresh')" />
 	</view>
 </template>
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { type PropType, computed, nextTick, onMounted, ref, watch } from 'vue'
 	import { beijingDate, markStory, removeStory, respond, responses, submissionId, type Story } from '@/api/records'
 	import { ApiError } from '@/api/request'

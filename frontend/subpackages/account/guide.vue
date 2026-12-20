@@ -3,27 +3,27 @@
 		<hako-header title="Hako" intercept @back="jump('choose')" />
 		<view class="body">
 			<view class="title">两个人的日常</view>
-			<button class="banner" @click="jump('choose')">
-				<image src="./static/guide.webp" mode="aspectFill" />
+			<button hover-class="none" class="banner" @click="jump('choose')">
+				<image :src="artwork + 'account/guide.jpg'" mode="aspectFill" />
 				<view class="overlay">双人厨房<view class="start center">开始选菜　›</view></view>
 			</button>
 			<view v-for="(group,i) in groups" :key="i" class="panel">
-				<button v-for="item in group" :key="item.label" class="entry row" hover-class="pressed" @click="jump(item.route)">
+				<button v-for="item in group" :key="item.label" class="entry row" hover-class="none" @click="jump(item.route)">
 					<hako-icon :name="item.icon" :color="item.color" /><text class="fill">{{ item.label }}</text><hako-icon name="next" :size="16" />
 				</button>
 			</view>
 			<view class="notice">交互预览 · 使用示例账号，不发送邮件或邀请</view>
 			<view class="center examples">
-				<button class="link" @click="example('manage')">管理场景</button>
-				<button class="link" @click="example('menu')">网络重试</button>
-				<button class="link" @click="exit">退出交互预览</button>
+				<button hover-class="none" class="link" @click="example('manage')">管理场景</button>
+				<button hover-class="none" class="link" @click="example('menu')">网络重试</button>
+				<button hover-class="none" class="link" @click="exit">退出交互预览</button>
 			</view>
 		</view>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useSpace } from '@/stores/space'

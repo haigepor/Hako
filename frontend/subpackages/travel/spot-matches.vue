@@ -2,11 +2,11 @@
 	<view class="matches">
 		<view class="between heading" v-if="!compact">
 			<text class="strong">全城地点</text>
-			<button v-if="hits.length && offset !== null && !busy && !error" class="row touch small accent" @click="scan(true)">搜更多地点<hako-icon name="search" :size="14" :color="theme.accent" /></button>
+			<button hover-class="none" v-if="hits.length && offset !== null && !busy && !error" class="row touch small accent" @click="scan(true)">搜更多地点<hako-icon name="search" :size="14" :color="theme.accent" /></button>
 		</view>
 		<view class="places" :class="{ compact }">
 			<view v-if="compact && total" class="hint">已查 {{ scanned }} / {{ total }} 张地图</view>
-			<button v-for="(hit,i) in visible" :key="hit.key" class="row place" :class="{ main: !compact && !i }" hover-class="pressed" @click="openAtlas(hit.map,hit.id)">
+			<button v-for="(hit,i) in visible" :key="hit.key" class="row place" :class="{ main: !compact && !i }" hover-class="none" @click="openAtlas(hit.map,hit.id)">
 				<image v-if="hit.cover && !broken[hit.key]" class="icon" mode="aspectFill" :src="hit.cover" lazy-load @error="broken[hit.key] = true" />
 				<view v-else class="center icon" :style="{ backgroundColor: hit.color + '18' }">
 					<hako-icon :name="hit.icon" :color="hit.color" :size="21" />
@@ -22,13 +22,13 @@
 			</button>
 			<view v-if="busy || waiting" class="center touch hint">
 				{{ total ? '已查 ' + scanned + ' / ' + total + ' 张地图' : '正在查找全城地点…' }}
-				<button v-if="total" class="touch accent" @click="stop">暂停</button>
+				<button hover-class="none" v-if="total" class="touch accent" @click="stop">暂停</button>
 			</view>
-			<button v-else-if="error" class="center touch more accent" @click="resume">地点加载失败，点击重试</button>
-			<button v-else-if="limit < hits.length" class="center touch more accent" @click="limit += 8">查看更多地点（{{ hits.length - limit }}）</button>
-			<button v-else-if="offset !== null && (compact || !hits.length)" class="center touch more accent" @click="scan(true)">{{ hits.length ? '搜索更多地点' : '继续搜索其余地图' }}<text v-if="!compact && total" class="hint">已查 {{ scanned }}/{{ total }}</text></button>
+			<button hover-class="none" v-else-if="error" class="center touch more accent" @click="resume">地点加载失败，点击重试</button>
+			<button hover-class="none" v-else-if="limit < hits.length" class="center touch more accent" @click="limit += 8">查看更多地点（{{ hits.length - limit }}）</button>
+			<button hover-class="none" v-else-if="offset !== null && (compact || !hits.length)" class="center touch more accent" @click="scan(true)">{{ hits.length ? '搜索更多地点' : '继续搜索其余地图' }}<text v-if="!compact && total" class="hint">已查 {{ scanned }}/{{ total }}</text></button>
 			<view v-else-if="!hits.length && !missed" class="center touch hint">没有找到匹配的地点</view>
-			<button v-if="missed && !busy && !error" class="center touch more hint" @click="retry">{{ missed }} 张地图暂时不可用，点此重试</button>
+			<button hover-class="none" v-if="missed && !busy && !error" class="center touch more hint" @click="retry">{{ missed }} 张地图暂时不可用，点此重试</button>
 		</view>
 	</view>
 </template>
@@ -38,7 +38,7 @@
 	import { onHide } from '@dcloudio/uni-app'
 	import { useTheme } from '@/composables/useTheme'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
-	import { searchPlaces, type PlaceMatch } from '@/api/atlas'
+	import { searchPlaces, type PlaceMatch } from './atlas'
 	import { openAtlas } from './map-directory'
 	import { placeKey } from './guide'
 	import { symbol } from './atlas-geometry'
@@ -177,7 +177,6 @@
 	.main .strong { font-size: 17px; line-height: 1.35; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 	.main .hint { margin-top: 6px; }
 	.locate { flex: none; border-radius: 18px; font-size: 13px; font-weight: 600; color: var(--accent); padding: 0 10px; height: 34px; gap: 3px; }
-	.pressed { opacity: .78; }
 	@media(max-width:355px) {
 		.main .icon { width: 48px; height: 54px; }
 		.main .strong { font-size: 16px; }

@@ -5,10 +5,10 @@
 			<hako-icon :name="icon" color="#535967" />
 			<input class="fill" v-model="input" :disabled="locked" :placeholder="placeholder" placeholder-style="color:#535967"
 				:password="icon === 'lock' && !visible" :type="code ? 'number' : 'text'" :maxlength="code ? 6 : 128" />
-			<button v-if="icon === 'lock'" class="center touch" :aria-label="visible ? '隐藏密码' : '显示密码'" @click="visible = !visible">
+			<button hover-class="none" v-if="icon === 'lock'" class="center touch" :aria-label="visible ? '隐藏密码' : '显示密码'" @click="visible = !visible">
 				<hako-icon :name="visible ? 'eye' : 'eyeOff'" color="#535967" />
 			</button>
-			<button v-if="code" :disabled="locked" class="center link send" @click="emit('send')">{{ code }}</button>
+			<button hover-class="none" v-if="code" :disabled="locked" class="center link send" @click="emit('send')">{{ code }}</button>
 		</view>
 	</view>
 </template>

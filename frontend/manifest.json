@@ -53,9 +53,13 @@
     "quickapp" : {},
     /* 小程序特有相关 */
     "mp-weixin" : {
+        "lazyCodeLoading" : "requiredComponents",
+        "optimization" : { "subPackages" : true },
         "requiredPrivateInfos" : [ "chooseLocation" ],
         "permission" : {
-            "scope.userLocation" : { "desc" : "用于在地图上选择纪念日地点和旅行站点" }
+            "scope.userLocation" : {
+                "desc" : "用于在地图上选择纪念日地点和旅行站点"
+            }
         },
         "appid" : "wx353638c04f6581c9",
         "setting" : {

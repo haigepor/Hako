@@ -1,7 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { ApiError } from '@/api/request'
-import { getStopNotes, parseStopNotes, setMapDraft, setStopNote, type StopNote, type Arrangement, type Stop } from '@/api/travel'
+import { getStopNotes, parseStopNotes, setMapDraft, setStopNote, type StopNote, type Arrangement, type Stop } from './api'
 import { failure, toast } from './actions'
 
 // 游客缓存与账号、双人行程分开，登录时不自动上传本机的私人备注。

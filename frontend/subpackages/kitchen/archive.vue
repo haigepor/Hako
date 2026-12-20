@@ -3,9 +3,9 @@
 		<hako-header :title="titles[tab]" />
 		<view class="page-body">
 			<template v-if="!scope">
-				<hako-skeleton v-if="auth.busy || (auth.signedIn && !space.failed && space.pair === undefined)" label="正在读取双人空间" />
+				<hako-skeleton v-if="auth.busy || (auth.signedIn && !space.failed && space.pair === undefined)" layout="grid" label="正在读取双人空间" />
 				<hako-empty v-else-if="space.failed" failed title="无法读取双人空间" action="重试" @action="space.refresh()" />
-				<hako-empty v-else art="/subpackages/kitchen/static/diary.webp" title="一起留下日常"
+				<hako-empty v-else :art="artwork + 'kitchen/diary.png'" title="一起留下日常"
 					:hint="auth.signedIn ? '和另一半配对后，就能一起回看日常。' : '登录后查看你们的记录。'"
 					:action="auth.signedIn ? '去配对' : '登录'" @action="account(auth.signedIn ? 'space' : 'login')" />
 			</template>
@@ -15,36 +15,36 @@
 					<input class="fill" v-model="term" :focus="focus" :selection-start="selectStart" :selection-end="selectEnd"
 						placeholder="搜索内容、地点或菜品" confirm-type="search" maxlength="80" @input="editQuery"
 						@confirm="submit(term)" @blur="focus = false" />
-					<button v-if="term" class="touch center" aria-label="清空关键词" @click="clearQuery"><hako-icon name="x" color="#707885" :size="17" /></button>
-					<button v-else-if="searching" class="touch center" aria-label="筛选记录" @click="sheet = true"><hako-icon name="bars" :size="18" /></button>
+					<button hover-class="none" v-if="term" class="touch center" aria-label="清空关键词" @click="clearQuery"><hako-icon name="x" color="#707885" :size="17" /></button>
+					<button hover-class="none" v-else-if="searching" class="touch center" aria-label="筛选记录" @click="sheet = true"><hako-icon name="bars" :size="18" /></button>
 				</view>
 				<template v-if="searching">
 					<view v-if="term.trim()" class="panel suggestions">
-						<button v-for="word in suggestions" :key="word" class="row" @click="submit(word)">
+						<button hover-class="none" v-for="word in suggestions" :key="word" class="row" @click="submit(word)">
 							<hako-icon name="search" color="#768295" :size="18" />
 							<view class="fill ellipsis"><text v-for="(part,i) in highlight(word,term.trim())" :key="i" :class="{accent:part.hit}">{{ part.text }}</text></view>
 						</button>
-						<button class="row accent" @click="submit(term)"><hako-icon name="search" :color="theme.accent" :size="18" /><text class="fill ellipsis">搜索「{{ term.trim() }}」</text></button>
+						<button hover-class="none" class="row accent" @click="submit(term)"><hako-icon name="search" :color="theme.accent" :size="18" /><text class="fill ellipsis">搜索「{{ term.trim() }}」</text></button>
 						<view v-if="suggestionsUnavailable" class="notice">联想词暂不可用，仍可直接搜索。</view>
 					</view>
 					<template v-else>
 						<view v-if="recent.length" class="panel block">
-							<view class="between heading">最近搜索<button class="touch center" aria-label="清空搜索历史" @click="clearHistory"><hako-icon name="trash" color="#68778b" :size="17" /></button></view>
-							<view class="chips"><button v-for="word in recent" :key="word" class="chip" @click="submit(word)"><text class="ellipsis">{{ word }}</text></button></view>
+							<view class="between heading">最近搜索<button hover-class="none" class="touch center" aria-label="清空搜索历史" @click="clearHistory"><hako-icon name="trash" color="#68778b" :size="17" /></button></view>
+							<view class="chips"><button hover-class="none" v-for="word in recent" :key="word" class="chip" @click="submit(word)"><text class="ellipsis">{{ word }}</text></button></view>
 						</view>
 						<view class="panel block">
 							<view class="heading">按类型查找</view>
 							<view class="row quick">
-								<button v-for="q in shortcuts" :key="q.name" class="fill" @click="shortcut(q.filters)">
+								<button hover-class="none" v-for="q in shortcuts" :key="q.name" class="fill" @click="shortcut(q.filters)">
 									<view class="bubble center" :style="{background:q.color}"><hako-icon :name="q.icon" :size="23" /></view>{{ q.name }}
 								</button>
 							</view>
 						</view>
 						<view v-if="tags.length" class="panel block">
 							<view class="heading">常用标签</view>
-							<view class="chips"><button v-for="tag in tags" :key="tag" class="chip" @click="shortcut({tag})">{{ tag }}</button></view>
+							<view class="chips"><button hover-class="none" v-for="tag in tags" :key="tag" class="chip" @click="shortcut({tag})">{{ tag }}</button></view>
 						</view>
-						<button class="row center touch accent full" @click="archive('calendar')"><hako-icon name="calendar" :color="theme.accent" :size="17" />按日期查找</button>
+						<button hover-class="none" class="row center touch accent full" @click="archive('calendar')"><hako-icon name="calendar" :color="theme.accent" :size="17" />按日期查找</button>
 					</template>
 				</template>
 
@@ -52,16 +52,16 @@
 					<archive-calendar :today="today" :day="day" :counts="counts" @pick="selectDay" />
 					<view class="between day-title">
 						<view class="row"><text class="heading">{{ dayLabel }}</text><text class="secondary">周{{ weekday }}{{ total ? ' · ' + total + ' 条' : '' }}</text></view>
-						<button v-if="stories.length" class="pill small" @click="compose"><hako-icon name="add" :size="15" color="#fff" />{{ day === today ? '记录' : '补记' }}</button>
+						<button hover-class="none" v-if="stories.length" class="pill small" @click="compose"><hako-icon name="add" :size="15" color="#fff" />{{ day === today ? '记录' : '补记' }}</button>
 					</view>
-					<button v-if="historyCount || anniversary" class="between memories panel" @click="archive('memories',day)">
+					<button hover-class="none" v-if="historyCount || anniversary" class="between memories panel" @click="archive('memories',day)">
 						<view class="row"><hako-icon name="history" :color="theme.accent" />{{ historyCount ? '往年的这一天 · ' + historyCount + ' 条' : '这一天是你们的纪念日' }}</view>
 						<hako-icon name="next" :size="16" />
 					</button>
 				</template>
 				<template v-if="tab === 'memories'">
-					<view class="between day-title"><text class="heading">{{ dayLabel }} · 往年回忆</text><button class="touch accent" @click="archive('calendar',day)">打开日历</button></view>
-					<button v-if="anniversary" class="between memories panel" @click="anniversary.recordId ? record(anniversary.recordId) : kitchen('record','day='+day+'&anniversary=1')">
+					<view class="between day-title"><text class="heading">{{ dayLabel }} · 往年回忆</text><button hover-class="none" class="touch accent" @click="archive('calendar',day)">打开日历</button></view>
+					<button hover-class="none" v-if="anniversary" class="between memories panel" @click="anniversary.recordId ? record(anniversary.recordId) : kitchen('record','day='+day+'&anniversary=1')">
 						<view class="row"><hako-icon name="heartOn" color="#f16e8b" />{{ anniversary.years ? '在一起 ' + anniversary.years + ' 周年' : '在一起的第一天' }}</view>
 						<text class="accent">{{ anniversary.recordId ? '查看记录' : '补记当天' }} ›</text>
 					</button>
@@ -71,38 +71,38 @@
 					<picker mode="date" fields="month" :value="month || today.slice(0,7)" :end="today.slice(0,7)" @change="setMonth(String($event.detail.value))">
 						<view class="row heading touch">{{ month ? monthLabel(month) : '全部月份' }} <hako-icon name="down" :size="15" /></view>
 					</picker>
-					<button v-if="month" class="touch accent" @click="setMonth('')">全部月份</button>
-					<button class="row filter-button" @click="sheet = true"><hako-icon name="bars" :size="16" />筛选{{ chips.length ? ' · ' + chips.length : '' }}</button>
+					<button hover-class="none" v-if="month" class="touch accent" @click="setMonth('')">全部月份</button>
+					<button hover-class="none" class="row filter-button" @click="sheet = true"><hako-icon name="bars" :size="16" />筛选{{ chips.length ? ' · ' + chips.length : '' }}</button>
 				</view>
 				<view v-if="tab === 'search' && !searching" class="between toolbar">
 					<text v-if="loaded" class="secondary">找到 {{ total }} 条记录{{ mealCount == null ? '' : ' · ' + mealCount + ' 份菜单' }}</text>
 					<text v-else class="secondary">搜索记录</text>
-					<button class="row filter-button" @click="sheet = true"><hako-icon name="bars" :size="16" />筛选</button>
+					<button hover-class="none" class="row filter-button" @click="sheet = true"><hako-icon name="bars" :size="16" />筛选</button>
 				</view>
 				<view v-if="(tab === 'album' || tab === 'search') && chips.length" class="chips active-filters">
-					<button v-for="chip in chips" :key="chip.id" class="chip chosen" :aria-label="'移除筛选：' + chip.label" @click="drop(chip.id)">
+					<button hover-class="none" v-for="chip in chips" :key="chip.id" class="chip chosen" :aria-label="'移除筛选：' + chip.label" @click="drop(chip.id)">
 						{{ chip.label }}<hako-icon name="x" :size="14" :color="theme.accent" />
 					</button>
 				</view>
 				<view v-if="failure && !loaded && !searching" class="panel problem"><hako-empty compact failed title="加载失败" :hint="failure" action="重试" @action="retry" /></view>
-				<button v-else-if="failure && !appendFailed" class="row center retry" @click="retry">
+				<button hover-class="none" v-else-if="failure && !appendFailed" class="row center retry" @click="retry">
 					<hako-icon name="retry" :color="theme.accent" :size="16" />{{ searching ? '标签加载失败' : '同步失败' }}，点此重试
 				</button>
 				<view v-else-if="!loaded && tab === 'album'" class="mosaic featured" aria-label="正在读取相册" aria-busy="true">
 					<view v-for="n in 6" :key="n" class="asset placeholder" />
 				</view>
-				<hako-skeleton v-else-if="!loaded && !searching" label="正在读取" />
+				<hako-skeleton v-else-if="!loaded && !searching" layout="grid" label="正在读取" />
 
 				<template v-if="!searching">
 					<template v-if="tab === 'album' && photos.length">
 						<view class="between count">
 							<text class="secondary">{{ filters.media === 'image' ? total + ' 张照片' : filters.media === 'video' ? total + ' 段视频' : '照片和视频 · ' + total }}</text>
-							<button class="row link" @click="archive('calendar',month ? beijingDate(photos[0].occurredAt).slice(0,10) : today)"><hako-icon name="calendar" :size="16" :color="theme.accent" />日历</button>
+							<button hover-class="none" class="row link" @click="archive('calendar',month ? beijingDate(photos[0].occurredAt).slice(0,10) : today)"><hako-icon name="calendar" :size="16" :color="theme.accent" />日历</button>
 						</view>
 						<view v-for="group in albums" :key="group.month" class="album-group">
-							<button v-if="!month" class="row heading month-label" @click="setMonth(group.month)">{{ monthLabel(group.month) }}<hako-icon name="next" :size="15" color="#71717a" /></button>
+							<button hover-class="none" v-if="!month" class="row heading month-label" @click="setMonth(group.month)">{{ monthLabel(group.month) }}<hako-icon name="next" :size="15" color="#71717a" /></button>
 							<view class="mosaic" :class="{ single:group.items.length === 1, featured: group.items.length === 3 || group.items.length > 4, pair: group.items.length === 2 || group.items.length === 4 }">
-								<button v-for="p in group.items" :key="p.recordId + p.photo.id" class="asset"
+								<button hover-class="none" v-for="p in group.items" :key="p.recordId + p.photo.id" class="asset"
 									:aria-label="beijingDate(p.occurredAt) + ' ' + p.author.name + (p.photo.kind === 'video' ? '的视频' : '的照片')" @click="openMedia(p)">
 									<hako-photo :src="p.photo.thumb" />
 									<hako-icon v-if="p.favorite" class="flag" name="bookmarkOn" :size="18" color="#fff" />
@@ -115,7 +115,7 @@
 						<view v-for="(s,i) in stories" :key="s.id">
 							<view v-if="section(i)" class="heading month-label">{{ section(i) }}</view>
 							<view class="panel story" :class="{ daily: tab === 'calendar' }">
-								<button class="row summary" @click="record(s.id,s.draft)">
+								<button hover-class="none" class="row summary" @click="record(s.id,s.draft)">
 									<view v-if="s.photo && tab !== 'calendar'" class="cover">
 										<hako-photo :src="s.photo" />
 										<view v-if="s.photos.length > 1 || videoCover(s)" class="duration row">
@@ -138,8 +138,8 @@
 									</view>
 								</button>
 								<view v-if="s.draft" class="row draft-actions">
-									<button class="touch secondary" :disabled="deleting" @click="discard(s)">删除草稿</button>
-									<button class="row touch accent" :disabled="deleting" @click="record(s.id,true)">继续写<hako-icon name="next" :size="14" :color="theme.accent" /></button>
+									<button hover-class="none" class="touch secondary" :disabled="deleting" @click="discard(s)">删除草稿</button>
+									<button hover-class="none" class="row touch accent" :disabled="deleting" @click="record(s.id,true)">继续写<hako-icon name="next" :size="14" :color="theme.accent" /></button>
 								</view>
 							</view>
 						</view>
@@ -147,23 +147,24 @@
 					<view v-else-if="loaded && !failure && !(tab === 'memories' && anniversary)" class="empty-panel" :class="{ panel:tab === 'calendar' }">
 						<image :src="empty.art" mode="aspectFit" aria-hidden="true" />
 						<view class="heading">{{ empty.text }}</view>
-						<button class="pill" @click="resolveEmpty">{{ empty.action }}</button>
-						<button v-if="tab === 'search' || tab === 'album'" class="row center touch accent full" @click="archive('calendar')">
+						<button hover-class="none" class="pill" @click="resolveEmpty">{{ empty.action }}</button>
+						<button hover-class="none" v-if="tab === 'search' || tab === 'album'" class="row center touch accent full" @click="archive('calendar')">
 							<hako-icon name="calendar" :size="17" :color="theme.accent" />打开日历
 						</button>
 					</view>
-					<button v-if="appendFailed" class="row center retry" @click="more"><hako-icon name="retry" :color="theme.accent" :size="16" />读取更早的内容失败，点此重试</button>
-					<button v-else-if="total > listSize && !failure" class="full center touch accent" :disabled="busy" @click="more">{{ busy ? '加载中…' : '加载更多' }}</button>
+					<button hover-class="none" v-if="appendFailed" class="row center retry" @click="more"><hako-icon name="retry" :color="theme.accent" :size="16" />读取更早的内容失败，点此重试</button>
+					<button hover-class="none" v-else-if="total > listSize && !failure" class="full center touch accent" :disabled="busy" @click="more">{{ busy ? '加载中…' : '加载更多' }}</button>
 				</template>
 			</template>
 		</view>
 		<archive-filter v-if="sheet" :album="tab === 'album'" :today="today" :filters="filters" @close="sheet = false" @apply="applyFilters" />
 		<story-media-viewer v-if="preview" :items="preview.items" :start="preview.start" :story="preview.story" @close="closePreview" @favorite="favorite" />
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork, kitchenArt } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed, nextTick, ref, watch } from 'vue'
 	import { onLoad, onReachBottom, onShow, onUnload } from '@dcloudio/uni-app'
@@ -626,8 +627,8 @@
 	}
 
 	const empty = computed(() => {
-		const base = '/subpackages/kitchen/static/archive-'
-		const art = base + (tab.value === 'album' ? 'album' : tab.value === 'search' ? 'search' : 'day') + '.webp'
+		const base = kitchenArt + 'archive-'
+		const art = base + (tab.value === 'album' ? 'album' : tab.value === 'search' ? 'search' : 'day') + '.png'
 		if (chips.value.length) return {art,text:'没有符合筛选条件的内容',action:'清除筛选'}
 		if (tab.value === 'album') return month.value ? {art,text:'这个月还没有照片或视频',action:'查看全部月份'}
 			: {art,text:'还没有共同的照片或视频',action:'记录第一刻'}
@@ -650,6 +651,10 @@
 		}
 		compose()
 	}
+
+	usePullRefresh(async () => {
+		if (!sheet.value && !preview.value && !searching.value) await load()
+	})
 </script>
 
 <style scoped>
@@ -660,7 +665,6 @@
 	.archive .notice { margin: 36px 0; }
 	.archive .problem { margin: 12px 0; }
 	.archive .retry { width: 100%; min-height: 48px; color: var(--accent); font-size: 14px; gap: 6px; }
-	.archive button:active { opacity: .78; }
 	.search-box { padding: 2px 4px 2px 16px; gap: 10px; border-radius: 24px; background: white; margin-bottom: 16px; }
 	.search-box input { height: 44px; color: #141f34; font-size: 16px; }
 	.suggestions { padding: 0 16px; margin-bottom: 12px; }

@@ -5,20 +5,20 @@
 			<view class="sections">
 				<view class="between progress-label">
 					<view class="heading">第 {{ index + 1 }} 步 <text class="muted">/ 共 {{ steps.length }} 步</text></view>
-					<button v-if="items.length || editable" class="row link" hover-class="pressed" @click="basket = true"><hako-icon name="cart" :color="theme.accent" :size="17" />查看食材</button>
+					<button v-if="items.length || editable" class="row link" hover-class="none" @click="basket = true"><hako-icon name="cart" :color="theme.accent" :size="17" />查看食材</button>
 				</view>
 				<view class="progress"><view :style="{ width: ((index + 1) / steps.length * 100) + '%' }" /></view>
 				<view class="panel follow" :key="index">
 					<view class="media" v-if="activeStep.photo" aria-label="放大步骤照片" @click="preview = true">
 						<hako-photo eager :src="activeStep.photo" />
 					</view>
-					<view v-else class="center no-photo"><image src="/subpackages/kitchen/static/steps.webp" mode="aspectFit" /></view>
-					<view class="step-body fade-in">
+					<view v-else class="center no-photo"><image :src="artwork + 'kitchen/steps.png'" mode="aspectFit" /></view>
+					<view class="step-body">
 						<view v-if="duration" class="row timing">
 							<hako-icon name="time" :color="theme.accent" :size="19" />
 							<text class="fill">{{ remaining === 0 ? '时间到' : clock }}</text>
-							<button v-if="remaining < duration" class="center link" @click="resetTimer">重置</button>
-							<button class="pill soft" hover-class="pressed" @click="toggleTimer">{{ timerAction }}</button>
+							<button hover-class="none" v-if="remaining < duration" class="center link" @click="resetTimer">重置</button>
+							<button class="pill soft" hover-class="none" @click="toggleTimer">{{ timerAction }}</button>
 						</view>
 						<view class="title">{{ activeStep.title }}</view>
 						<view v-if="activeStep.text" class="instruction">{{ activeStep.text }}</view>
@@ -29,8 +29,8 @@
 			</view>
 		</scroll-view>
 		<view class="footer actions">
-			<button class="pill soft" hover-class="pressed" @click="previousStep">{{ index ? '上一步' : '全部步骤' }}</button>
-			<button class="pill" hover-class="pressed" @click="next">
+			<button class="pill soft" hover-class="none" @click="previousStep">{{ index ? '上一步' : '全部步骤' }}</button>
+			<button class="pill" hover-class="none" @click="next">
 				{{ index + 1 === steps.length ? '完成跟做' : '下一步' }}<hako-icon :name="index + 1 === steps.length ? 'check' : 'next'" color="#fff" :size="18" />
 			</button>
 		</view>
@@ -48,17 +48,18 @@
 					</view>
 				</scroll-view>
 				<view class="actions sheet-controls">
-					<button v-if="editable" class="pill soft" hover-class="pressed" @click="edit">编辑食材</button>
-					<button class="pill" hover-class="pressed" @click="basket = false">知道了</button>
+					<button v-if="editable" class="pill soft" hover-class="none" @click="edit">编辑食材</button>
+					<button class="pill" hover-class="none" @click="basket = false">知道了</button>
 				</view>
 			</template>
-			<hako-empty v-else compact art="/subpackages/kitchen/static/basket.webp" title="还没有添加食材"
+			<hako-empty v-else compact :art="artwork + 'kitchen/basket.png'" title="还没有添加食材"
 				hint="填好一份的用量，选菜后就能自动生成买菜清单。" action="添加食材" @action="edit" />
 		</hako-sheet>
 	</view>
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { computed, ref, watch } from 'vue'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
@@ -69,7 +70,7 @@
 	import { useTheme } from '@/composables/useTheme'
 	import type { RecipeStep } from '@/stores/dinner'
 	import type { Material } from './recipe-presentation'
-	import { locateStep } from './recipes'
+	import { locateStep } from './demo-recipes'
 
 	const props = defineProps<{
 		name: string; start: number; steps: RecipeStep[]; visible: boolean

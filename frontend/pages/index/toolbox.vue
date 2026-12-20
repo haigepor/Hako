@@ -2,13 +2,13 @@
 	<view class="toolbox" :style="{ '--accent': theme.accent }">
 		<view class="between group">
 			<text>日常生活</text>
-			<button class="row edit" hover-class="pressed" @click="draft = reversed; editing = true">
+			<button class="row edit" hover-class="none" @click="draft = reversed; editing = true">
 				<hako-icon name="edit" :size="17" />编辑
 			</button>
 		</view>
 		<view class="cards">
 			<view v-for="item in cards" :key="item.id" :class="['tool',item.id]">
-				<button class="enter" hover-class="pressed" @click="open(item.id)">
+				<button class="enter" hover-class="none" @click="open(item.id)">
 					<text class="label">{{ item.title }}</text>
 					<view v-if="item.id === 'dates'" class="subtitle row">
 						<text class="ellipsis">{{ next ? next.title : status || '添加重要日子' }}</text>
@@ -16,30 +16,30 @@
 					</view>
 					<view v-else class="subtitle">{{ status || (hidden ? '本月 ••••' : '本月 ¥' + amount) }}</view>
 					<view v-if="item.id === 'ledger'" class="wallet-art"><view class="buckle" /><view class="coin">¥</view></view>
-					<view v-else class="object calendar"><image :src="artwork + 'life/objects.webp'" /></view>
+					<view v-else class="object calendar"><image :src="artwork + 'life/objects.jpg'" /></view>
 				</button>
-				<button v-if="item.id === 'ledger' && !status" class="center eye" hover-class="pressed" :aria-label="hidden ? '显示金额' : '隐藏金额'" @click="toggle">
+				<button v-if="item.id === 'ledger' && !status" class="center eye" hover-class="none" :aria-label="hidden ? '显示金额' : '隐藏金额'" @click="toggle">
 					<hako-icon :name="hidden ? 'eyeOff' : 'eye'" :size="16" color="#475569" />
 				</button>
 			</view>
 		</view>
-		<button class="travel" hover-class="pressed" @click="travel">
-			<view class="photo"><image src="/static/life/sea.webp" mode="aspectFill" /></view>
-			<view class="object suitcase"><image :src="artwork + 'life/objects.webp'" /></view>
+		<button class="travel" hover-class="none" @click="travel">
+			<view class="photo"><image :src="artwork + 'life/sea.jpg'" mode="aspectFill" /></view>
+			<view class="object suitcase"><image :src="artwork + 'life/objects.jpg'" /></view>
 			<view class="travel-copy">
 				<view class="row label">双人旅行<view class="plane"><hako-icon name="plane" :size="17" color="#ce713e" /></view></view>
 				<view class="ellipsis subtitle">{{ trip ? trip.title : '找目的地，规划路线' }}</view>
 				<view class="row explore">{{ trip ? '查看行程' : '去发现' }}<hako-icon name="arrow" :size="15" color="#914723" /></view>
 			</view>
 		</button>
-		<button v-if="failed" class="retry accent" @click="refresh">加载失败，点此重试</button>
+		<button hover-class="none" v-if="failed" class="retry accent" @click="refresh">加载失败，点此重试</button>
 		<hako-sheet v-if="editing" title="编辑百宝箱" confirm-text="完成" @confirm="save" @close="editing = false">
 			<view class="row heading">日常生活<text class="muted">拖动排序</text></view>
 			<view v-for="(item,i) in ordered" :key="item.id" class="row setting"
 				:class="{ moving: moving === i }" :style="{transform: 'translateY(' + (moving === i ? offset : 0) + 'px)'}">
 				<hako-icon :name="item.icon" :color="item.color" :size="26" />
 				<text class="fill">{{ item.title }}</text>
-				<button class="center touch" :aria-label="i ? '上移' : '下移'" @touchstart="start($event,i)" @touchmove.stop.prevent="move"
+				<button hover-class="none" class="center touch" :aria-label="i ? '上移' : '下移'" @touchstart="start($event,i)" @touchmove.stop.prevent="move"
 					@touchend="end" @touchcancel="moving = -1" @click="swap">
 					<hako-icon name="bars" color="#929baa" />
 				</button>

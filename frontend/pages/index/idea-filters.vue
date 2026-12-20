@@ -4,7 +4,7 @@
 			<view v-for="group in groups" :key="group.key" class="condition">
 				<view class="subtitle">{{ group.title }}</view>
 				<view class="options">
-					<button v-for="option in group.options" :key="option.label" class="option center"
+					<button hover-class="none" v-for="option in group.options" :key="option.label" class="option center"
 						:aria-pressed="draft[group.key] === option.value" @click="select(group.key, option.value)">
 						<view class="center label" :class="{ chosen: draft[group.key] === option.value }">
 							<hako-icon v-if="draft[group.key] === option.value" name="check" :size="15" :color="theme.accent" />
@@ -13,29 +13,29 @@
 					</button>
 				</view>
 			</view>
-			<button class="between toggle" @click="expanded = !expanded">
+			<button hover-class="none" class="between toggle" @click="expanded = !expanded">
 				<text class="subtitle">{{ expanded ? '收起条件' : '更多条件' }}</text>
 				<view class="row hint">季节、预约、精力、双人状态<hako-icon name="down" :size="15" :class="{ up: expanded }" /></view>
 			</button>
 		</scroll-view>
 		<view v-if="count === 0" class="hint center">没有符合条件的灵感，试着减少几个条件</view>
 		<view class="row actions">
-			<button class="pill reset" @click="reset">重置</button>
-			<button v-if="unavailable" class="pill fill" @click="recount">加载失败，点此重试</button>
-			<button v-else class="pill fill" :disabled="count === null || count === 0" @click="ideas.apply(draft)">
+			<button hover-class="none" class="pill reset" @click="reset">重置</button>
+			<button hover-class="none" v-if="unavailable" class="pill fill" @click="recount">加载失败，点此重试</button>
+			<button hover-class="none" v-else class="pill fill" :disabled="count === null || count === 0" @click="ideas.apply(draft)">
 				{{ count === null ? '正在查找…' : '查看 ' + count + ' 个结果' }}
 			</button>
 		</view>
 	</hako-sheet>
 	<hako-sheet v-else title="搜索灵感" @close="ideas.panel = ''">
 		<view class="sources row">
-			<button v-for="tab in modes" :key="tab" class="fill touch center" :aria-selected="mode === tab"
+			<button hover-class="none" v-for="tab in modes" :key="tab" class="fill touch center" :aria-selected="mode === tab"
 				@click="switchMode(tab)">
 				<view class="label center" :class="{ chosen: mode === tab }">{{ tab }}</view>
 			</button>
 		</view>
 		<view v-if="mode === '已收录'" class="sources row">
-			<button v-for="source in sources" :key="source.label" class="fill touch center"
+			<button hover-class="none" v-for="source in sources" :key="source.label" class="fill touch center"
 				:aria-pressed="draft.kind === source.value" @click="draft.kind = source.value">
 				<view class="label center" :class="{ chosen: draft.kind === source.value }">
 					<hako-icon v-if="draft.kind === source.value" name="check" :size="15" :color="theme.accent" />
@@ -48,19 +48,19 @@
 				<hako-icon name="search" :size="18" color="#71717a" />
 				<input v-model="searchField" class="fill" :placeholder="placeholder"
 					confirm-type="search" :maxlength="80" @confirm="search(query)" />
-				<button v-if="query" class="center touch" aria-label="清空输入" @click="query = ''"><hako-icon name="x" :size="16" /></button>
+				<button hover-class="none" v-if="query" class="center touch" aria-label="清空输入" @click="query = ''"><hako-icon name="x" :size="16" /></button>
 			</view>
-			<button class="accent center touch" @click="search(query)">搜索</button>
+			<button hover-class="none" class="accent center touch" @click="search(query)">搜索</button>
 		</view>
 		<scroll-view scroll-y class="results" :show-scrollbar="false">
 		<template v-if="submitted && mode === '实时笔记'">
 			<view class="row sorts">
-				<button class="touch" :class="{ accent: sort === 'general' }" @click="run(submitted, 'general')">综合</button>
-				<button class="touch" :class="{ accent: sort === 'latest' }" @click="run(submitted, 'latest')">最新</button>
+				<button hover-class="none" class="touch" :class="{ accent: sort === 'general' }" @click="run(submitted, 'general')">综合</button>
+				<button hover-class="none" class="touch" :class="{ accent: sort === 'latest' }" @click="run(submitted, 'latest')">最新</button>
 				<text class="hint">{{ source === 'archive' && items.length ? '仅显示已收录笔记' : '' }}</text>
 			</view>
-			<view v-if="busy" class="touch muted center">正在搜索…</view>
-			<button v-else-if="failed || !items.length" class="accent center touch" @click="run(submitted)">
+			<hako-skeleton v-if="busy" layout="grid" label="正在搜索笔记" />
+			<button hover-class="none" v-else-if="failed || !items.length" class="accent center touch" @click="run(submitted)">
 				{{ failed ? '搜索失败，点此重试' : source === 'archive' ? '暂无实时内容，点此重试' : '没有找到笔记，重新搜索' }}
 			</button>
 			<hako-xhs-grid v-else :items="items" />
@@ -68,37 +68,37 @@
 		<hako-xhs-users v-else-if="submitted && mode === '找博主'" :query="submitted" />
 		<template v-else>
 		<view v-if="mode !== '已收录' && query.trim()">
-			<button v-for="term in suggestions" :key="term" class="touch row suggestion" @click="search(term)">
+			<button hover-class="none" v-for="term in suggestions" :key="term" class="touch row suggestion" @click="search(term)">
 				<hako-icon name="search" :size="16" color="#71717a" /><text class="ellipsis">{{ displayText(term) }}</text>
 			</button>
-			<button class="accent touch" @click="search(query)">搜索「{{ displayText(query.trim()) }}」</button>
+			<button hover-class="none" class="accent touch" @click="search(query)">搜索「{{ displayText(query.trim()) }}」</button>
 		</view>
 		<view v-else-if="ideas.recent.length">
 			<view class="between">
 				<text class="subtitle">最近搜索</text>
-				<button class="touch hint" @click="ideas.recent = []">清空</button>
+				<button hover-class="none" class="touch hint" @click="ideas.recent = []">清空</button>
 			</view>
 			<view class="chips">
-				<button v-for="term in ideas.recent" :key="term" class="chip" @click="search(term)"><text class="ellipsis">{{ displayText(term) }}</text></button>
+				<button hover-class="none" v-for="term in ideas.recent" :key="term" class="chip" @click="search(term)"><text class="ellipsis">{{ displayText(term) }}</text></button>
 			</view>
 		</view>
 		<view v-else-if="mode === '已收录'" class="suggestions">
 			<view class="subtitle">试试这些</view>
 			<view class="chips">
-				<button v-for="term in ['野餐','电影','陶杯','雨天']" :key="term" class="chip" @click="search(term)">{{ term }}</button>
+				<button hover-class="none" v-for="term in ['野餐','电影','陶杯','雨天']" :key="term" class="chip" @click="search(term)">{{ term }}</button>
 			</view>
 		</view>
 		<view v-if="mode !== '已收录' && !query.trim()" class="trends">
 			<view class="subtitle">猜你想搜</view>
-			<view v-if="trends.busy" class="center touch muted">正在加载…</view>
-			<button v-else-if="!words.length" class="center touch accent" @click="trends.load">暂无热搜，点此重试</button>
-			<button v-for="(word,i) in words" :key="i" class="trend" hover-class="pressed" @click="search(word.searchWord)">
+			<hako-skeleton v-if="trends.busy" layout="comment" label="正在加载热搜" />
+			<button hover-class="none" v-else-if="!words.length" class="center touch accent" @click="trends.load">暂无热搜，点此重试</button>
+			<button v-for="(word,i) in words" :key="i" class="trend" hover-class="none" @click="search(word.searchWord)">
 				<view>{{ displayText(word.title || word.searchWord) }}</view>
 				<view v-if="word.desc && word.desc !== (word.title || word.searchWord)" class="hint">{{ displayText(word.desc) }}</view>
 				<view v-if="word.title && word.title !== word.searchWord && word.desc !== word.searchWord" class="hint">{{ displayText(word.searchWord) }}</view>
 			</button>
 		</view>
-		<button v-if="mode === '已收录'" class="row random center" @click="draw">
+		<button hover-class="none" v-if="mode === '已收录'" class="row random center" @click="draw">
 			<hako-icon name="retry" :size="17" :color="theme.accent" />从当前结果中抽一个
 		</button>
 		</template>
@@ -107,6 +107,7 @@
 </template>
 
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { displayText } from '@/utils/xhs'
 	import { computed, ref, watch } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'

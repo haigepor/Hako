@@ -1,6 +1,6 @@
 import { ApiError } from '@/api/request'
 import { message } from '@/api/validation'
-import type { Place } from '@/api/travel'
+import type { Place } from './api'
 
 export function toast(title: string) { uni.showToast({ title, icon: 'none' }) }
 

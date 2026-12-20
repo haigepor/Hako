@@ -1,3 +1,4 @@
+import { invalidateReads } from '@/api/read-cache'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { current, type Invite, type Space } from '@/api/couples'
@@ -19,12 +20,13 @@ export const useSpace = defineStore('space', () => {
 	const pair = ref<Space | null>()
 	const invitation = ref<Invite>()
 	const failed = ref(false)
-	const partnerAvatar = computed(() => pair.value?.partner.avatarUrl || '/static/life/yu.webp')
+	const partnerAvatar = computed(() => pair.value?.partner.avatarUrl || '/static/life/yu.jpg')
 	let revision = 0
 
 	function update(value: Space | null) {
 		revision++
 		failed.value = false
+		if (pair.value?.id !== value?.id) invalidateReads()
 		pair.value = value
 		if (!demo.value) dinner.switchSpace(value?.id || '')
 		if (value) invitation.value = undefined
@@ -33,12 +35,12 @@ export const useSpace = defineStore('space', () => {
 		dinner.customAnniversary = Boolean(value?.anniversary)
 	}
 
-	async function refresh(silent = false) {
+	async function refresh() {
 		if (!auth.signedIn || demo.value) return
 		const version = ++revision
 		failed.value = false
 		try {
-			const result = await current(silent)
+			const result = await current()
 			if (version === revision) update(result)
 		} catch {
 			if (version === revision) failed.value = true
@@ -60,7 +62,7 @@ export const useSpace = defineStore('space', () => {
 		clear()
 		if (!id || !auth.user) return
 		dinner.me = auth.user.nickname
-		dinner.avatar = auth.user.avatarUrl || '/static/life/man.webp'
+		dinner.avatar = auth.user.avatarUrl || '/static/life/man.jpg'
 		dinner.signature = auth.user.bio || ''
 		dinner.birthday = auth.user.birthday || ''
 		taste().then(result => { if (id === auth.user?.userId) dinner.$patch(result) }).catch(showError)

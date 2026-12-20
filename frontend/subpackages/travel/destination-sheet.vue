@@ -5,16 +5,16 @@
 				<view class="row grow query">
 					<hako-icon name="search" color="#687381" :size="17" />
 					<input v-model="query" class="grow" placeholder="城市、拼音或英文名" maxlength="50" confirm-type="search" />
-					<button v-if="query" aria-label="清空搜索" class="center clear" @click="query = ''"><hako-icon name="x" :size="16" /></button>
+					<button hover-class="none" v-if="query" aria-label="清空搜索" class="center clear" @click="query = ''"><hako-icon name="x" :size="16" /></button>
 				</view>
 			</view>
 			<view v-if="!term" class="heading">热门城市</view>
-			<view v-if="pending" class="hint center status">正在查找目的地…</view>
-			<button v-else-if="failed" class="accent status center" @click="load">目的地加载失败，点击重试</button>
+			<hako-skeleton v-if="pending" layout="profile" label="正在查找目的地" />
+			<button hover-class="none" v-else-if="failed" class="accent status center" @click="load">目的地加载失败，点击重试</button>
 			<view v-else-if="!items.length" class="hint center status">没找到这个目的地，换个关键词试试</view>
 			<scroll-view v-else scroll-y class="results">
 				<view :class="term ? 'matches' : 'popular'">
-					<button v-for="item in items" :key="item.id" class="row touch region" :aria-selected="item.id === current"
+					<button hover-class="none" v-for="item in items" :key="item.id" class="row touch region" :aria-selected="item.id === current"
 						:class="{ blue: item.id === current }" @click="emit('select',item)">
 						<text class="ellipsis">{{ item.name }}</text>
 						<text v-if="term" class="hint grow ellipsis">{{ item.nameEn }}</text>
@@ -27,11 +27,12 @@
 </template>
 
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed, ref, watch } from 'vue'
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
-	import { destinations, type Destination } from '@/api/discover'
+	import { destinations, type Destination } from './discover'
 
 	defineProps<{ current: string }>()
 	const emit = defineEmits<{ close: []; select: [item: Destination] }>()

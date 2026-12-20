@@ -5,12 +5,12 @@
 		</picker>
 		<input v-else class="input-box" :maxlength="limit || 32" v-model="draft" :placeholder="title" />
 		<view v-if="suggestions.length" class="suggestions">
-			<button v-for="item in suggestions" :key="item" class="pill soft" @click="draft = item">{{ format(item) }}</button>
+			<button hover-class="none" v-for="item in suggestions" :key="item" class="pill soft" @click="draft = item">{{ format(item) }}</button>
 		</view>
 		<view v-if="error" class="error">{{ error }}</view>
 		<view class="decisions">
-			<button class="pill cancel" :disabled="busy" @click="emit('close')">取消</button>
-			<button class="pill" :disabled="busy || (!optional && !draft.trim())" @click="emit('confirm',draft.trim())">确定</button>
+			<button hover-class="none" class="pill cancel" :disabled="busy" @click="emit('close')">取消</button>
+			<button hover-class="none" class="pill" :disabled="busy || (!optional && !draft.trim())" @click="emit('confirm',draft.trim())">确定</button>
 		</view>
 	</hako-sheet>
 </template>

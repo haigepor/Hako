@@ -3,10 +3,10 @@
 		<swiper class="slides" :circular="slides.length > 1" :current="index" :autoplay="active && slides.length > 1"
 			:interval="4800" :duration="420" @change="swipe">
 			<swiper-item v-for="item in slides" :key="item.id">
-				<button class="pick" hover-class="pressed" @click="emit('open', item.id)">
+				<button class="pick" hover-class="none" @click="emit('open', item.id)">
 					<image v-if="item.ready && item.src && !failed[item.src]" class="banner" mode="aspectFill" :src="item.src"
 						@error="failed[item.src] = true" />
-					<image v-else-if="item.ready" class="fallback" mode="aspectFit" src="./static/dine.webp" />
+					<image v-else-if="item.ready" class="fallback" mode="aspectFit" :src="artwork + 'kitchen/dine.png'" />
 					<view class="shade" />
 					<view v-if="item.src && failed[item.src]" class="center retry-image" @click.stop="failed[item.src] = false">
 						<hako-icon name="retry" color="#fff" :size="16" />重试图片
@@ -23,14 +23,14 @@
 				</button>
 			</swiper-item>
 		</swiper>
-		<button v-if="slides.length > 1" class="row dots" aria-label="下一道推荐菜" @click="emit('select', (index + 1) % slides.length)">
+		<button hover-class="none" v-if="slides.length > 1" class="row dots" aria-label="下一道推荐菜" @click="emit('select', (index + 1) % slides.length)">
 			<view v-for="(item,i) in slides" :key="item.id" class="dot" :class="{ selected: i === index }" />
 		</button>
 	</view>
 </template>
 
 <script setup lang="ts">
-	import { kitchenArt } from '@/utils/artwork'
+	import { artwork, kitchenArt } from '@/utils/artwork'
 	import { computed, ref } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { houseCover, type RecipeSummary } from './recipes-api'
@@ -39,7 +39,7 @@
 	const emit = defineEmits<{ select: [index: number]; open: [id: string] }>()
 	const failed = ref<Record<string, boolean>>({})
 	const slides = computed(() => props.items.map((item, i) => {
-		const banner = houseCover(item.id) ? kitchenArt + 'daily-' + item.id.slice(5) + '.webp' : ''
+		const banner = houseCover(item.id) ? kitchenArt + 'daily-' + item.id.slice(5) + '.jpg' : ''
 		// 首屏仅取当前和左右相邻图，滑动时保持可见项有图。
 		const distance = Math.abs(i - props.index)
 		const ready = distance <= 1 || distance === props.items.length - 1

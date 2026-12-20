@@ -1,3 +1,4 @@
+import { artwork } from '@/utils/artwork'
 import { computed, ref, watch } from 'vue'
 import { onHide, onLoad, onShareAppMessage, onShow, onUnload } from '@dcloudio/uni-app'
 import { useAuthStore } from '@/stores/auth'
@@ -48,7 +49,7 @@ export function useDetail() {
 	onShareAppMessage(() => {
 		const row = item.value
 		// 显式传入公共封面，避免默认截屏带出两人安排和头像。
-		if (!row || row.kind === 'note') return { title:'Hako', path:'/pages/index/index', imageUrl:'/static/life/flowers.webp' }
+		if (!row || row.kind === 'note') return { title:'Hako', path:'/pages/index/index', imageUrl:artwork + 'life/flowers.jpg' }
 		return { title:row.title, path:ideaPath(row.id), imageUrl:row.cover.src }
 	})
 

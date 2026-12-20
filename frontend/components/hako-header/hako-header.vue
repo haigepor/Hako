@@ -1,7 +1,7 @@
 <template>
 	<view class="header" :class="{ pinned, raised }" :style="{ paddingTop: top + 'px' }">
 		<view class="bar" :class="{ brand }">
-			<button v-if="!root" class="back" :class="{ glass }" aria-label="返回" hover-class="pressed" @click="back">
+			<button v-if="!root" class="back" :class="{ glass }" aria-label="返回" hover-class="none" @click="back">
 				<hako-icon name="back" :size="21" />
 			</button>
 			<text :class="{ wordmark: brand && title === 'Hako' }">{{ title }}</text>

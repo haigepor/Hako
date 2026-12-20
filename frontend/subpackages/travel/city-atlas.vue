@@ -6,23 +6,23 @@
 				@toggle-saved="change(mode === 'saved' && !term ? 'all' : 'saved')" />
 			<view class="floating" :class="{ raised: scrolled }" :style="{ paddingTop: top+'px' }">
 				<view class="row toolbar" :style="{ paddingRight: toolbarRight + 'px' }">
-					<button class="center back" aria-label="返回" @click="emit('back')"><hako-icon name="back" :size="21" /></button>
+					<button hover-class="none" class="center back" aria-label="返回" @click="emit('back')"><hako-icon name="back" :size="21" /></button>
 					<view class="row query grow">
 						<hako-icon name="search" :size="17" color="#687381" />
 						<input v-model="query" class="grow" maxlength="40" placeholder="搜索图内地点" confirm-type="search" @focus="returnToMap" />
-						<button v-if="query" class="touch center clear" aria-label="清空搜索" @click="query = ''"><hako-icon name="x" :size="16"/></button>
+						<button hover-class="none" v-if="query" class="touch center clear" aria-label="清空搜索" @click="query = ''"><hako-icon name="x" :size="16"/></button>
 					</view>
 				</view>
 			</view>
 			<scroll-view v-if="layers.length > 1" scroll-x class="layers" :style="{ top: top + 44 + 'px' }"
 				:show-scrollbar="false" :scroll-into-view="mode==='all' ? 'start' : 'layer-'+mode">
-				<view id="start" class="spacer" /><button v-for="layer in layers" :key="layer.id" :id="'layer-'+layer.id" class="layer" :aria-selected="!term && mode===layer.id"
+				<view id="start" class="spacer" /><button hover-class="none" v-for="layer in layers" :key="layer.id" :id="'layer-'+layer.id" class="layer" :aria-selected="!term && mode===layer.id"
 					:class="{ active: !term && mode===layer.id }" @click="change(layer.id)">{{ layer.name }}</button>
 			</scroll-view>
 		</view>
 		<view class="tray" :class="[panel,{ overview:!current, route:planning && !current }]">
 			<view @touchstart="startY = $event.touches[0].clientY" @touchend="swipe($event.changedTouches[0].clientY)">
-				<button class="center grip" :aria-label="panel === 'closed' ? '显示地点' : '收起地点'" @click="togglePanel"><view /></button>
+				<button hover-class="none" class="center grip" :aria-label="panel === 'closed' ? '显示地点' : '收起地点'" @click="togglePanel"><view /></button>
 				<view class="between title-row" :class="{ focused:!!current }">
 					<view v-if="current" class="row grow focus-copy">
 						<image v-if="detailPhoto" :key="detailPhoto" :src="detailPhoto" class="thumb" mode="aspectFill" @error="photoFailed" />
@@ -34,28 +34,28 @@
 							<view class="hint ellipsis">{{ locationText }}</view>
 						</view>
 					</view>
-					<button v-else class="row touch grow" @click="panel = panel === 'expanded' ? 'preview' : 'expanded'">
+					<button hover-class="none" v-else class="row touch grow" @click="panel = panel === 'expanded' ? 'preview' : 'expanded'">
 						<text class="strong ellipsis">{{ caption }}</text><text class="hint" :class="{ total:planning }">{{ points.length }} {{ line.length || planning ? '站' : '处' }}</text>
 						<view :class="{ flipped:panel !== 'expanded' }" class="center"><hako-icon name="down" :size="14" color="#6d7886" /></view>
 					</button>
-					<button v-if="current" class="center touch close-place" aria-label="关闭地点详情" @click="select(0)">
+					<button hover-class="none" v-if="current" class="center touch close-place" aria-label="关闭地点详情" @click="select(0)">
 						<view class="center"><hako-icon name="x" :size="17" color="#52525b" /></view>
 					</button>
-					<button v-else-if="term" class="row touch accent small basket" @click="citySearch = true"><hako-icon name="search" :color="theme.accent" :size="16" />搜全城</button>
-					<button v-else-if="!planning || panel === 'closed'" class="row touch accent small basket" @click="change(planning ? 'all' : 'plan')">
+					<button hover-class="none" v-else-if="term" class="row touch accent small basket" @click="citySearch = true"><hako-icon name="search" :color="theme.accent" :size="16" />搜全城</button>
+					<button hover-class="none" v-else-if="!planning || panel === 'closed'" class="row touch accent small basket" @click="change(planning ? 'all' : 'plan')">
 						<hako-icon :name="planning ? 'map' : 'case'" :size="17" :color="theme.accent" />
 						{{ planning ? '继续选点' : '我的路线' }}<text v-if="!planning && chosen.length" class="center count">{{ chosen.length }}</text>
 					</button>
 					<view v-else-if="points.length" class="row hint duration"><hako-icon name="time" :size="15" color="#71717a" />停留共 {{ routeStay }}</view>
 				</view>
 			</view>
-			<button v-if="failed" class="hint accent touch" @click="emit('refresh')">收藏同步失败，点此刷新</button>
+			<button hover-class="none" v-if="failed" class="hint accent touch" @click="emit('refresh')">收藏同步失败，点此刷新</button>
 			<template v-if="current">
 				<scroll-view v-if="current.tips.length || status(current)" scroll-y class="detail">
 					<view v-if="status(current)" class="small accent">{{ status(current) }}</view>
 					<view v-for="tip in current.tips" :key="tip" class="tip">{{ tip }}</view>
 				</scroll-view>
-				<button class="row touch arrangement" :disabled="syncingNotes" @click="editNote">
+				<button hover-class="none" class="row touch arrangement" :disabled="syncingNotes" @click="editNote">
 					<hako-icon name="edit" :size="17" color="#52525b" />
 					<text class="grow ellipsis">{{ notesFailed ? '同步失败，重试' : syncingNotes ? '正在同步安排' : arrangement?.note || (arrangement ? '编辑安排' : '添加备注与安排') }}</text>
 					<view v-if="arrangement && !notesFailed && !syncingNotes" class="row visit">
@@ -64,17 +64,17 @@
 					<hako-icon name="next" :size="15" color="#8c909b" />
 				</button>
 				<view class="row actions spot-actions">
-					<button class="center touch shortcut" :aria-label="marked(current,true) ? '取消想去' : '想去'" :aria-pressed="marked(current,true)" :class="{ accent:marked(current,true) }" :disabled="busy || failed" @click="emit('wish',current.place)">
+					<button hover-class="none" class="center touch shortcut" :aria-label="marked(current,true) ? '取消想去' : '想去'" :aria-pressed="marked(current,true)" :class="{ accent:marked(current,true) }" :disabled="busy || failed" @click="emit('wish',current.place)">
 						<hako-icon :name="marked(current,true) ? 'bookmarkOn' : 'bookmark'" :color="marked(current,true) ? theme.accent : '#474f5f'" :size="21" />
 						想去
 					</button>
-					<button class="pill grow calendar" :style="{ backgroundColor:theme.accent+'12', color:theme.accent }" :disabled="syncingNotes" @click="save([current])">
+					<button hover-class="none" class="pill grow calendar" :style="{ backgroundColor:theme.accent+'12', color:theme.accent }" :disabled="syncingNotes" @click="save([current])">
 						加入行程
 					</button>
-					<button v-if="chosen.includes(selected) && !planning" class="pill grow choose" @click="change('plan')">
+					<button hover-class="none" v-if="chosen.includes(selected) && !planning" class="pill grow choose" @click="change('plan')">
 						查看路线<text class="center count">{{ chosen.length }}</text>
 					</button>
-					<button v-else class="pill grow choose" :class="{ removing:planning }" :disabled="syncingNotes" @click="pick(current)">
+					<button hover-class="none" v-else class="pill grow choose" :class="{ removing:planning }" :disabled="syncingNotes" @click="pick(current)">
 						<hako-icon :name="planning ? 'minus' : 'add'" :color="planning ? '#53535b' : '#fff'" :size="17" />
 						{{ planning ? '移出路线' : '加入路线' }}
 					</button>
@@ -82,14 +82,14 @@
 			</template>
 			<template v-else-if="panel !== 'closed'">
 				<scroll-view v-if="dayPlan" scroll-x :show-scrollbar="false" class="dates">
-					<button v-for="(_,i) in atlas.days" :key="i" class="day" :class="{ blue:i===day }" @click="switchDay(i)">第{{ i+1 }}天</button>
+					<button hover-class="none" v-for="(_,i) in atlas.days" :key="i" class="day" :class="{ blue:i===day }" @click="switchDay(i)">第{{ i+1 }}天</button>
 				</scroll-view>
 				<view v-if="mode==='saved' && !term" class="row">
-					<button v-for="(name,i) in ['全部','我想去','另一半','都想去']" :key="name" class="chip" :class="{blue:i===owner}" @click="owner = i; reset()">{{ name }}</button>
+					<button hover-class="none" v-for="(name,i) in ['全部','我想去','另一半','都想去']" :key="name" class="chip" :class="{blue:i===owner}" @click="owner = i; reset()">{{ name }}</button>
 				</view>
 				<scroll-view v-if="points.length" :key="mode+'-'+day+'-'+term+'-'+owner+'-'+panel" class="list" :class="{ strip, ordered:line.length }" :style="planning ? { height:routeHeight } : {}" :scroll-x="strip" :scroll-y="!strip" :show-scrollbar="false" @scrolltolower="limit += 25">
 					<view v-for="(spot,i) in points.slice(0,limit)" :key="spot.id" class="row item">
-						<button class="row grow place" @click="select(spot.id)">
+						<button hover-class="none" class="row grow place" @click="select(spot.id)">
 							<view v-if="line.length" class="number center">{{ i+1 }}</view>
 							<template v-if="planning || !line.length">
 								<image v-if="spot.photo && !broken[spot.id]" class="thumb" :src="spot.photo" mode="aspectFill" lazy-load @error="broken[spot.id] = true" />
@@ -106,8 +106,8 @@
 								<view v-else-if="status(spot) || spot.tips.length" class="hint ellipsis">{{ status(spot) || spot.tips[0] }}</view>
 							</view>
 						</button>
-						<button v-if="planning && i" class="touch center reorder" :disabled="syncingNotes" aria-label="上移一站" @click="move(i)"><hako-icon name="down" :size="17" /></button>
-						<button class="center touch plus" :disabled="syncingNotes" :aria-label="chosen.includes(spot.id) ? '移出路线' : '加入路线'" @click="pick(spot)">
+						<button hover-class="none" v-if="planning && i" class="touch center reorder" :disabled="syncingNotes" aria-label="上移一站" @click="move(i)"><hako-icon name="down" :size="17" /></button>
+						<button hover-class="none" class="center touch plus" :disabled="syncingNotes" :aria-label="chosen.includes(spot.id) ? '移出路线' : '加入路线'" @click="pick(spot)">
 							<view class="center plus-icon" :class="{ added: !planning && chosen.includes(spot.id) }">
 								<hako-icon :name="planning ? 'minus' : chosen.includes(spot.id) ? 'check' : 'add'" :color="!planning && chosen.includes(spot.id) ? '#fff' : theme.accent" :size="18"/>
 							</view>
@@ -117,19 +117,19 @@
 				<view v-else class="center blank">
 					<image :src="art('folded-map')" mode="aspectFit" />
 					<view><view>{{ term ? '没有找到这个地点' : planning ? '先选几个想去的地方' : '这个清单还没有地点' }}</view>
-						<button class="touch accent small" @click="change('all')">浏览地图 ›</button>
+						<button hover-class="none" class="touch accent small" @click="change('all')">浏览地图 ›</button>
 					</view>
 				</view>
 				<view v-if="dayPlan" class="row actions">
-					<button class="pill soft grow" @click="save(points)">只用当天</button>
-					<button class="pill grow full-plan" @click="allDays">使用整条路线</button>
+					<button hover-class="none" class="pill soft grow" @click="save(points)">只用当天</button>
+					<button hover-class="none" class="pill grow full-plan" @click="allDays">使用整条路线</button>
 				</view>
 				<view v-else-if="planning && points.length" class="row actions">
-					<button class="pill grow soft" :style="{ backgroundColor:theme.accent+'14' }" @click="change('all')"><hako-icon name="add" :size="18" :color="theme.accent" />继续选点</button>
-					<button class="pill grow make" :disabled="syncingNotes" @click="save(points)"><hako-icon name="calendar" :size="18" color="#fff" />加入行程</button>
+					<button hover-class="none" class="pill grow soft" :style="{ backgroundColor:theme.accent+'14' }" @click="change('all')"><hako-icon name="add" :size="18" :color="theme.accent" />继续选点</button>
+					<button hover-class="none" class="pill grow make" :disabled="syncingNotes" @click="save(points)"><hako-icon name="calendar" :size="18" color="#fff" />加入行程</button>
 				</view>
 			</template>
-			<button v-if="!current && notesFailed" class="accent touch small" @click="memo.load">安排同步失败，点此重试</button>
+			<button hover-class="none" v-if="!current && notesFailed" class="accent touch small" @click="memo.load">安排同步失败，点此重试</button>
 		</view>
 		<hako-sheet v-if="citySearch" :title="summary.city+' · '+query.trim()" @close="citySearch = false">
 			<spot-matches :city-id="summary.cityId" :query="query.trim()" compact />
@@ -137,7 +137,7 @@
 		<hako-sheet v-if="editing && current" :title="current.place.name" @close="editing=undefined">
 			<stop-fields :note="editing.note" :at="editing.at" :duration="duration" :signed-in="signedIn"
 				@note="editing.note=$event" @at="editing.at=$event" @duration="duration=$event" />
-			<button class="pill save-stop" :disabled="syncingNotes" @click="saveNote">保存安排</button>
+			<button hover-class="none" class="pill save-stop" :disabled="syncingNotes" @click="saveNote">保存安排</button>
 		</hako-sheet>
 	</view>
 	<spot-notes :city-id="summary.cityId" :city="summary.city" :map-id="summary.id"
@@ -148,11 +148,11 @@
 	import { computed, getCurrentInstance, ref, watch, type PropType } from 'vue'
 	import { useTheme } from '@/composables/useTheme'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
-	import type { Atlas, MapSummary, Spot } from '@/api/atlas'
+	import type { Atlas, MapSummary, Spot } from './atlas'
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import StopFields from './stop-fields.vue'
 	import { useStopNotes } from './stop-notes'
-	import type { Board, Place, Day, Stop } from '@/api/travel'
+	import type { Board, Place, Day, Stop } from './api'
 	import SpotMatches from './spot-matches.vue'
 	import SpotNotes from './spot-notes.vue'
 	import { symbol } from './atlas-geometry'

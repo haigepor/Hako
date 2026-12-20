@@ -1,3 +1,4 @@
+import { kitchenArt } from '@/utils/artwork'
 export const fixed = [{ name: '全部', icon: 'all' }, { name: '常点', icon: 'frequent' }]
 
 export const foodIcons = [
@@ -10,5 +11,5 @@ const illustrations = foodIcons.map(item => item.id)
 
 export function categoryImage(icon: string) {
 	if (icon === 'all' || icon === 'frequent') return ''
-	return '/subpackages/kitchen/static/category-' + (illustrations.includes(icon) ? icon : 'dumpling') + '.webp'
+	return kitchenArt + 'category-' + (illustrations.includes(icon) ? icon : 'dumpling') + '.png'
 }

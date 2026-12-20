@@ -1,6 +1,6 @@
 <template>
 	<hako-header title="编辑图片" intercept @back="emit('close')" />
-	<hako-empty v-if="unreadable" art="/static/life/diary.webp" title="无法打开这张图片"
+	<hako-empty v-if="unreadable" art="/static/life/diary.png" title="无法打开这张图片"
 		hint="请返回移除这张图片，再拍一张或从相册选择。" action="返回选图" @action="emit('close')" />
 	<view v-else-if="!width" class="notice">正在读取图片…</view>
 	<view v-else class="crop">
@@ -13,12 +13,12 @@
 			<view class="hit" @touchstart="begin" @touchmove.stop.prevent="drag" @touchend="end" @touchcancel="start = null" />
 		</view>
 		<view class="row tools">
-			<button class="chip" :class="{ chosen: !mask }" @click="mask = false">裁剪</button>
-			<button class="chip" :class="{ chosen: mask }" @click="mask = true">打码</button>
-			<button class="chip" @click="bounds = null; masks = []">还原</button>
+			<button hover-class="none" class="chip" :class="{ chosen: !mask }" @click="mask = false">裁剪</button>
+			<button hover-class="none" class="chip" :class="{ chosen: mask }" @click="mask = true">打码</button>
+			<button hover-class="none" class="chip" @click="bounds = null; masks = []">还原</button>
 		</view>
 		<canvas class="export" canvas-id="ledger-image" :style="{ width: outW + 'px',height: outH + 'px' }" />
-		<view class="footer actions"><button class="pill soft" @click="emit('close')">取消</button><button class="pill" :disabled="busy || !width" @click="save">完成</button></view>
+		<view class="footer actions"><button hover-class="none" class="pill soft" @click="emit('close')">取消</button><button hover-class="none" class="pill" :disabled="busy || !width" @click="save">完成</button></view>
 	</view>
 </template>
 <script setup lang="ts">

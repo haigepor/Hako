@@ -15,7 +15,7 @@
 					</view>
 					<view v-for="field in conflict.fields" :key="field.key" class="panel change">
 						<view class="heading">{{ field.label }}</view>
-						<button v-for="option in field.options" :key="option.label" class="row version" :class="{ chosen: field.mine === option.mine }"
+						<button hover-class="none" v-for="option in field.options" :key="option.label" class="row version" :class="{ chosen: field.mine === option.mine }"
 							:aria-checked="field.mine === option.mine" @click="field.mine = option.mine">
 							<view class="fill">
 								<view class="muted">{{ option.label }}</view>{{ option.value }}
@@ -33,7 +33,7 @@
 				</template>
 			</view>
 			<view class="footer">
-				<button class="pill" hover-class="pressed" @click="resolveConflict">{{ conflict.latest ? '合并后继续编辑' : '转为新菜品草稿' }}</button>
+				<button class="pill" hover-class="none" @click="resolveConflict">{{ conflict.latest ? '合并后继续编辑' : '转为新菜品草稿' }}</button>
 			</view>
 		</view>
 		<dish-editor class="dish-editor" v-else-if="draft" :initial="draft" :saving="busy" :save-error="saveError"
@@ -50,62 +50,62 @@
 					</view>
 				</view>
 				<view class="panel padded">今晚我来洗碗！</view>
-				<view class="footer save"><button class="pill" @click="repeat">再吃一次</button></view>
+				<view class="footer save"><button hover-class="none" class="pill" @click="repeat">再吃一次</button></view>
 			</view>
 			<template v-else-if="!store.sample">
 				<view v-for="meal in historyCards" :key="meal.id" class="panel history-card">
-					<button class="between history-title" hover-class="pressed" @click="viewMenu(meal.id)">
+					<button class="between history-title" hover-class="none" @click="viewMenu(meal.id)">
 						<view class="row"><text>{{ meal.day }}</text><text class="muted">{{ meal.status === 'completed' ? '已完成' : meal.weekday }}</text></view>
 						<view class="row muted">{{ meal.slotName }} · {{ meal.count }} 道菜<hako-icon name="next" :size="16" /></view>
 					</button>
 					<view v-for="item in meal.preview" :key="item.id" class="row past-dish">
 						<view class="media" @click="viewMenu(meal.id)"><hako-photo :src="item.photo" /></view>
-						<button class="between fill" hover-class="pressed" @click="viewMenu(meal.id)">
+						<button class="between fill" hover-class="none" @click="viewMenu(meal.id)">
 							<text class="fill ellipsis">{{ item.name }}</text>
 							<text class="muted">{{ item.portions }} 份</text>
 						</button>
 					</view>
-					<button v-if="meal.count > meal.preview.length" class="link history-more" @click="viewMenu(meal.id)">查看全部 {{ meal.count }} 道菜</button>
+					<button hover-class="none" v-if="meal.count > meal.preview.length" class="link history-more" @click="viewMenu(meal.id)">查看全部 {{ meal.count }} 道菜</button>
 					<view v-if="meal.readonly" class="muted readonly">未完成 · 仅供回看</view>
 					<view v-else-if="meal.count" class="actions history-actions">
-						<button v-if="meal.date <= store.today" class="pill soft" hover-class="pressed" @click="recordMeal(meal)">记录这顿饭</button>
-						<button class="pill" :disabled="!!repeating" hover-class="pressed" @click="reorder(meal.id)">{{ repeating === meal.id ? '添加中…' : '再吃一次' }}</button>
+						<button v-if="meal.date <= store.today" class="pill soft" hover-class="none" @click="recordMeal(meal)">记录这顿饭</button>
+						<button class="pill" :disabled="!!repeating" hover-class="none" @click="reorder(meal.id)">{{ repeating === meal.id ? '添加中…' : '再吃一次' }}</button>
 					</view>
 				</view>
-				<hako-skeleton v-if="(!dinners.length && store.scope && !historyError && !historyLoaded) || (space.signedIn && space.pair === undefined && !space.failed)" label="正在读取历史菜单" />
-				<hako-empty v-else-if="!store.scope && space.failed" art="/subpackages/kitchen/static/dine.webp"
+				<hako-skeleton v-if="(!dinners.length && store.scope && !historyError && !historyLoaded) || (space.signedIn && space.pair === undefined && !space.failed)" layout="dish" label="正在读取历史菜单" />
+				<hako-empty v-else-if="!store.scope && space.failed" :art="artwork + 'kitchen/dine.png'"
 					title="双人空间加载失败" action="重新加载" @action="space.refresh" />
-				<hako-empty v-else-if="!store.scope" art="/subpackages/kitchen/static/dine.webp" title="一起选菜，随时回看"
+				<hako-empty v-else-if="!store.scope" :art="artwork + 'kitchen/dine.png'" title="一起选菜，随时回看"
 					hint="开启双人空间后，可以按日期查看过去的菜单。" :action="space.signedIn ? '邀请另一半' : '登录查看'" @action="personal('space')" />
 				<hako-empty class="empty-state" v-else-if="historyError" compact failed title="历史菜单加载失败" action="重新加载" @action="loadHistory(true)" />
 				<view v-else-if="fetching && requestedCount > offset" class="center muted">正在读取更早的菜单…</view>
-				<button v-else-if="moreDinners" class="center link" @click="loadHistory()">更早的菜单</button>
-				<hako-empty class="empty-state" v-else-if="!dinners.length" art="/subpackages/kitchen/static/dine.webp"
+				<button hover-class="none" v-else-if="moreDinners" class="center link" @click="loadHistory()">更早的菜单</button>
+				<hako-empty class="empty-state" v-else-if="!dinners.length" :art="artwork + 'kitchen/dine.png'"
 					title="还没有历史菜单" hint="今天选好菜，明天就能在这里回看。" action="去选菜" @action="kitchen('choose')" />
-				<button v-if="dinners.length && !moreDinners" class="center link" @click="goRecords">查看我们的日常</button>
+				<button hover-class="none" v-if="dinners.length && !moreDinners" class="center link" @click="goRecords">查看我们的日常</button>
 				<hako-sheet v-if="modal === '今天已有菜单' && existingMenu" :title="modal" @close="modal = ''">
 					<view class="existing-note">今天已选 {{ existingMenu.choices.length }} 道菜，这次没有添加或替换菜品。</view>
 					<view class="decisions">
-						<button class="pill cancel" @click="modal = ''">留在这里</button>
-						<button class="pill" @click="openToday(existingMenu)">查看今天的菜单</button>
+						<button hover-class="none" class="pill cancel" @click="modal = ''">留在这里</button>
+						<button hover-class="none" class="pill" @click="openToday(existingMenu)">查看今天的菜单</button>
 					</view>
 				</hako-sheet>
 			</template>
 			<template v-else>
-				<button class="panel padded" @click="historyDetail = true">
+				<button hover-class="none" class="panel padded" @click="historyDetail = true">
 					<view class="between">昨天 · 晚餐<text class="muted">{{ yesterday.length }} 道菜</text></view>
 					<view class="row yesterday">
 						<view v-for="dish in yesterday" :key="dish.id" class="fill"><view class="media" ><hako-photo :src="dish.photo" /></view>{{ dish.name }}</view>
 					</view>
 				</button>
-				<button class="row panel padded" @click="goRecords"><hako-icon name="history" :color="theme.accent" />我们的美食记录</button>
+				<button hover-class="none" class="row panel padded" @click="goRecords"><hako-icon name="history" :color="theme.accent" />我们的美食记录</button>
 			</template>
 		</view>
 		<view v-else-if="scenes" class="inset">
 			<template v-for="group in groups" :key="group.title">
 				<view class="heading">{{ group.title }}</view>
 				<view class="panel">
-					<button v-for="label in group.links" :key="label" class="between entry" @click="scene(label)">{{ label }}<hako-icon name="next" :size="15" /></button>
+					<button hover-class="none" v-for="label in group.links" :key="label" class="between entry" @click="scene(label)">{{ label }}<hako-icon name="next" :size="15" /></button>
 				</view>
 			</template>
 		</view>
@@ -114,28 +114,28 @@
 				<view class="panel row fill">
 					<hako-icon name="search" color="#71717a" :size="18" />
 					<input class="fill" v-model="term" placeholder="搜索菜名或口味" confirm-type="search" />
-					<button v-if="term" class="touch center" aria-label="清空搜索" @click="term = ''"><hako-icon name="x" :size="17" color="#71717a" /></button>
+					<button hover-class="none" v-if="term" class="touch center" aria-label="清空搜索" @click="term = ''"><hako-icon name="x" :size="17" color="#71717a" /></button>
 				</view>
-				<button class="pill soft" hover-class="pressed" @click="kitchen('categories')"><hako-icon name="tag" :size="17" :color="theme.accent" />分类管理</button>
+				<button class="pill soft" hover-class="none" @click="kitchen('categories')"><hako-icon name="tag" :size="17" :color="theme.accent" />分类管理</button>
 			</view>
 			<view class="row filters">
-				<button v-for="(item, i) in filters" :key="item" class="center tab" :aria-selected="i === tab" :class="{ active: i === tab }" @click="tab = i">
+				<button hover-class="none" v-for="(item, i) in filters" :key="item" class="center tab" :aria-selected="i === tab" :class="{ active: i === tab }" @click="tab = i">
 					{{ item }}<text>{{ counts[i] }}</text>
 				</button>
-				<button class="row filter" :class="{ accent: category }" hover-class="pressed" @click="modal = '按分类筛选'">
+				<button class="row filter" :class="{ accent: category }" hover-class="none" @click="modal = '按分类筛选'">
 					<text class="ellipsis">{{ category || '筛选' }}</text><hako-icon name="down" :size="14" :color="category ? theme.accent : '#71717a'" />
 				</button>
 			</view>
 			<view v-if="connection === 'retrying' && !store.failure" class="notice">同步暂停，正在重连…</view>
 			<view v-else-if="!store.scope && !store.sample" class="notice">本机菜单 · 登录并配对后可同步</view>
-			<button v-if="store.pendingDish" class="row panel resume" hover-class="pressed" @click="edit(store.pendingDish)">
+			<button v-if="store.pendingDish" class="row panel resume" hover-class="none" @click="edit(store.pendingDish)">
 				<hako-icon name="edit" :size="18" :color="theme.accent" />
 				<text class="fill ellipsis">草稿 · {{ store.pendingDish.name || '未命名菜品' }}</text>
 				<text class="accent">继续编辑</text><hako-icon name="next" :size="14" :color="theme.accent" />
 			</button>
 			<view v-if="shown.length" class="panel dishes">
 				<view v-for="dish in shown" :key="dish.id" class="row item">
-					<button class="row fill summary" hover-class="pressed" @click="edit(dish)">
+					<button class="row fill summary" hover-class="none" @click="edit(dish)">
 						<view class="media"><dish-cover :photo="dish.photo" :category="dish.category" /></view>
 						<view class="fill">
 							<view class="ellipsis heading">{{ dish.name }}</view>
@@ -147,30 +147,30 @@
 							</view>
 						</view>
 					</button>
-					<button v-if="dish.hidden" class="link touch" :disabled="busy" hover-class="pressed" @click="setHidden(dish,false)">恢复</button>
-					<button v-else class="touch center" :aria-label="'编辑' + dish.name" hover-class="pressed" @click="edit(dish)"><hako-icon name="edit" :color="theme.accent" /></button>
-					<button class="touch center" :aria-label="dish.name + '更多操作'" hover-class="pressed" @click="more(dish)"><hako-icon name="more" color="#71717a" /></button>
+					<button v-if="dish.hidden" class="link touch" :disabled="busy" hover-class="none" @click="setHidden(dish,false)">恢复</button>
+					<button v-else class="touch center" :aria-label="'编辑' + dish.name" hover-class="none" @click="edit(dish)"><hako-icon name="edit" :color="theme.accent" /></button>
+					<button class="touch center" :aria-label="dish.name + '更多操作'" hover-class="none" @click="more(dish)"><hako-icon name="more" color="#71717a" /></button>
 				</view>
 			</view>
-			<hako-skeleton v-if="(store.loading || busy) && !shown.length" label="正在加载菜品" />
+			<hako-skeleton v-if="(store.loading || busy) && !shown.length" layout="dish" label="正在加载菜品" />
 			<hako-empty class="empty-state" v-else-if="store.failure" compact failed title="菜品加载失败" :hint="store.failure" action="重新加载" @action="store.refresh(false)" />
-			<hako-empty class="empty-state" v-else-if="!store.dishes.length" art="/subpackages/kitchen/static/empty.webp"
+			<hako-empty class="empty-state" v-else-if="!store.dishes.length" :art="artwork + 'kitchen/empty.png'"
 				title="还没有菜品" hint="先把你们爱吃的那道菜加进来吧。" />
-			<hako-empty class="empty-state" v-else-if="!shown.length" compact art="/subpackages/kitchen/static/not-found.webp"
+			<hako-empty class="empty-state" v-else-if="!shown.length" compact :art="artwork + 'kitchen/not-found.png'"
 				:title="tab === 2 && !category && !term ? '没有隐藏的菜品' : '没找到符合条件的菜品'"
 				action="查看全部菜品" @action="resetFilters" />
-			<view v-if="hidden" class="between undo fade-in"><text class="fill ellipsis">已隐藏「{{ hidden.name }}」</text><button class="touch center" @click="setHidden(hidden,false)">撤销</button></view>
-			<view class="footer"><button class="pill" :disabled="busy" hover-class="pressed" @click="edit()"><hako-icon name="add" color="#fff" />新增菜品</button></view>
+			<view v-if="hidden" class="between undo"><text class="fill ellipsis">已隐藏「{{ hidden.name }}」</text><button hover-class="none" class="touch center" @click="setHidden(hidden,false)">撤销</button></view>
+			<view class="footer"><button class="pill" :disabled="busy" hover-class="none" @click="edit()"><hako-icon name="add" color="#fff" />新增菜品</button></view>
 		</view>
 		<hako-sheet v-if="modal === '按分类筛选'" title="按分类筛选" @close="modal = ''">
-			<hako-skeleton v-if="store.loading && !store.categories.length" label="正在加载分类" />
+			<hako-skeleton v-if="store.loading && !store.categories.length" layout="dish" label="正在加载分类" />
 			<hako-empty v-else-if="store.failure && !store.categories.length" compact failed title="分类加载失败" action="重新加载" @action="store.refresh(false)" />
-			<hako-empty v-else-if="!store.categories.length" compact art="/subpackages/kitchen/static/steps.webp"
+			<hako-empty v-else-if="!store.categories.length" compact :art="artwork + 'kitchen/steps.png'"
 				title="还没有自定义分类" hint="添加分类后，就能按分类筛选菜品。" action="管理分类" @action="modal = ''; kitchen('categories')" />
-			<button v-if="store.categories.length" class="between filter-line" @click="filter('')">
+			<button hover-class="none" v-if="store.categories.length" class="between filter-line" @click="filter('')">
 				全部分类<hako-icon v-if="!category" name="check" :color="theme.accent" />
 			</button>
-			<button v-for="item in store.categories" :key="item.id || item.name" class="row filter-line" hover-class="pressed" @click="filter(item.name)">
+			<button v-for="item in store.categories" :key="item.id || item.name" class="row filter-line" hover-class="none" @click="filter(item.name)">
 				<image :src="categoryImage(item.icon)" mode="aspectFit" />
 				<text class="fill ellipsis">{{ item.name }}</text><hako-icon v-if="category === item.name" name="check" :color="theme.accent" />
 			</button>
@@ -180,29 +180,30 @@
 				<view class="media"><dish-cover :photo="active.photo" :category="active.category" /></view>
 				<text class="fill ellipsis">{{ active.category }}</text><text v-if="active.minutes">{{ active.minutes }} 分钟</text>
 			</view>
-			<button class="row entry" @click="edit(active)"><hako-icon name="edit" />编辑菜品</button>
-			<button class="row entry" :disabled="busy" @click="setHidden(active,!active.hidden)">
+			<button hover-class="none" class="row entry" @click="edit(active)"><hako-icon name="edit" />编辑菜品</button>
+			<button hover-class="none" class="row entry" :disabled="busy" @click="setHidden(active,!active.hidden)">
 				<hako-icon :name="active.hidden ? 'eye' : 'eyeOff'" />
 				<view>{{ active.hidden ? '恢复显示' : '隐藏菜品' }}<view v-if="!active.hidden" class="muted">从点菜页和未过期菜单中移除</view></view>
 			</button>
-			<button class="row entry red" :disabled="busy" @click="modal = '删除菜品'"><hako-icon name="trash" color="#ef444e" />删除菜品</button>
+			<button hover-class="none" class="row entry red" :disabled="busy" @click="modal = '删除菜品'"><hako-icon name="trash" color="#ef444e" />删除菜品</button>
 		</hako-sheet>
 		<view v-if="modal === '删除菜品' && active" class="confirm center" @touchmove.stop.prevent>
-			<view class="panel pop-in">
+			<view class="panel">
 				<view class="heading">删除「{{ active.name }}」？</view>
 				<view class="muted">删除后无法恢复。<view>历史菜单和美食记录会保留。</view></view>
 				<view class="decisions">
-					<button class="pill cancel" :disabled="busy" @click="modal = ''">取消</button>
-					<button class="pill destructive" :disabled="busy" @click="remove">{{ busy ? '删除中…' : '确认删除' }}</button>
+					<button hover-class="none" class="pill cancel" :disabled="busy" @click="modal = ''">取消</button>
+					<button hover-class="none" class="pill destructive" :disabled="busy" @click="remove">{{ busy ? '删除中…' : '确认删除' }}</button>
 				</view>
 			</view>
 		</view>
 		</template>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
@@ -223,7 +224,7 @@
 	import { completedDinners, patchDish, saveDish, deleteDish, repeatDinner, today, tonight, type Menu } from '@/api/kitchen'
 	import { ApiError } from '@/api/request'
 	import { message, showError } from '@/api/validation'
-	import { recipePhotos, recipeSteps } from './recipes'
+	import { recipePhotos, recipeSteps } from './demo-recipes'
 
 	const store = useDinner()
 	const space = useSpace()
@@ -743,6 +744,10 @@
 		modal.value = ''
 		uni.showToast({ title: '已删除', icon: 'none' })
 	}
+
+	usePullRefresh(async () => {
+		if (store.scope) await (history.value ? loadHistory(true) : refreshCatalog())
+	})
 </script>
 
 <style scoped>

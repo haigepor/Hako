@@ -15,4 +15,4 @@ Suggested attribution:
 Scripts in `scripts/` are MIT licensed (see file headers).
 
 Source: https://github.com/michaelbollin/food-icons/tree/6ac3ac63cc44fb8ed5b9fa5936a381f214092583/icons
-Hako uses a subset of the original SVGs with custom colors.
+Hako uses a subset of the original SVGs with custom colors and serves PNG renditions of those icons.

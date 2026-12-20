@@ -23,14 +23,14 @@
 			</view>
 			<view class="tasks">
 				<button v-for="(label,i) in item.items" :key="i" class="row touch task" role="checkbox"
-					:aria-checked="item.checked.includes(i)" :disabled="busy" hover-class="pressed" @click="emit('toggle',i,!item.checked.includes(i))">
+					:aria-checked="item.checked.includes(i)" :disabled="busy" hover-class="none" @click="emit('toggle',i,!item.checked.includes(i))">
 					<view class="center box" :class="{ checked:item.checked.includes(i) }">
 						<hako-icon v-if="item.checked.includes(i)" name="check" color="white" :size="15" />
 					</view>
 					<text class="fill">{{ label }}</text>
 				</button>
 			</view>
-			<image v-if="picnic" class="basket" mode="aspectFit" src="/subpackages/ideas/static/basket.webp" />
+			<image v-if="picnic" class="basket" mode="aspectFit" :src="artwork + 'ideas/basket.png'" />
 			<view v-else-if="sticker" class="sticker" aria-hidden="true">
 				<image class="sticker-sheet" :src="sticker.src" :style="sticker.position" />
 			</view>
@@ -40,7 +40,7 @@
 				<view class="section" :class="{ ink:item.heading.length <= 5 }">{{ item.heading || '一起试试' }}</view>
 				<view v-for="(step,i) in item.steps" :key="i" class="step">{{ step }}</view>
 			</view>
-			<button v-if="item.images.length > 1" class="polaroid" hover-class="pressed" aria-label="放大步骤照片" @click="emit('preview',1)">
+			<button v-if="item.images.length > 1" class="polaroid" hover-class="none" aria-label="放大步骤照片" @click="emit('preview',1)">
 				<view class="media shot"><hako-photo :src="item.images[1].src" /></view>
 				<view class="rays" aria-hidden="true" />
 			</button>
@@ -48,12 +48,12 @@
 		<view v-if="item.related.length" class="more">
 			<view class="between">
 				<view class="section ink">你们可能还喜欢</view>
-				<button v-if="item.related.length > 2" class="center touch rotate" aria-label="换一组相关灵感" @click="cycle">
+				<button hover-class="none" v-if="item.related.length > 2" class="center touch rotate" aria-label="换一组相关灵感" @click="cycle">
 					<hako-icon name="retry" color="#797264" :size="16" />
 				</button>
 			</view>
 			<view class="row cards">
-				<button v-for="post in related" :key="post.id" class="fill related" hover-class="pressed" @click="emit('open',post.id)">
+				<button v-for="post in related" :key="post.id" class="fill related" hover-class="none" @click="emit('open',post.id)">
 					<view class="media thumb"><hako-photo :src="post.cover.src" /></view>
 					<view class="ellipsis label">{{ displayText(post.title) }}</view>
 					<view class="credit">{{ post.kind === 'note' ? 'haok · 原笔记' : 'Hako 原创' }}</view>
@@ -61,11 +61,11 @@
 			</view>
 		</view>
 		<view class="extra">
-			<button class="row touch tip" :aria-expanded="tips" @click="tips = !tips">
+			<button hover-class="none" class="row touch tip" :aria-expanded="tips" @click="tips = !tips">
 				<hako-icon name="camera" :size="16" />拍照灵感与贴士
 				<view class="center" :class="{ flipped:tips }"><hako-icon name="down" :size="14" /></view>
 			</button>
-			<button v-for="link in links" :key="link" class="row touch tip" @click="go(link)">
+			<button hover-class="none" v-for="link in links" :key="link" class="row touch tip" @click="go(link)">
 				{{ link === '厨房' ? '去双人厨房' : link === '旅行' ? '规划行程' : link === '账本' ? '记一笔' : '查看纪念日' }}<hako-icon name="next" :size="14" />
 			</button>
 		</view>
@@ -73,14 +73,14 @@
 			<view v-if="item.body && item.body !== item.summary" class="intro">{{ item.body }}</view>
 			<view v-if="item.photoTip || item.images.length > 2" class="shoot">
 				<view v-if="item.images.length > 2" class="row pair">
-					<button v-for="(photo,i) in item.images.slice(2,4)" :key="photo.src" class="media example" hover-class="pressed" :aria-label="'放大拍照示例 ' + (i+1)" @click="emit('preview',i+2)">
+					<button v-for="(photo,i) in item.images.slice(2,4)" :key="photo.src" class="media example" hover-class="none" :aria-label="'放大拍照示例 ' + (i+1)" @click="emit('preview',i+2)">
 						<hako-photo :src="photo.src" />
 					</button>
 				</view>
 				<view v-if="item.photoTip" class="caption"><hako-icon name="camera" :size="16" color="#b87900" /><text class="fill">{{ item.photoTip }}</text></view>
 			</view>
 			<view v-if="item.tip" class="intro">{{ item.tip }}</view>
-			<button v-if="item.rainAlternative" class="center touch rain" @click="emit('open',item.rainAlternative)">
+			<button hover-class="none" v-if="item.rainAlternative" class="center touch rain" @click="emit('open',item.rainAlternative)">
 				<view class="umbrella"><view class="handle" /></view>
 				<text class="rain-label">下雨了？{{ rainTitle ? '试试' + rainTitle : '换个室内玩法' }}</text>
 				<hako-icon name="next" :size="15" />
@@ -107,12 +107,12 @@
 	// 每行四枚，按水彩贴纸图集从左到右排列。
 	const sheets = [
 		{
-			src: artwork + 'ideas/journal.webp',
+			src: artwork + 'ideas/journal.png',
 			keys: ['cups','bike','popcorn','map','pizza','bento','radio','camera',
 				'letter','shell','market','rackets','puzzle','flowers','dumplings','mint']
 		},
 		{
-			src: artwork + 'ideas/journal-more.webp',
+			src: artwork + 'ideas/journal-more.png',
 			keys: ['indigo','thread','candle','boats','noodles','toast','lemon','moss',
 				'binoculars','snowmen','tent','wheel','dice','books','sax','balloons']
 		}

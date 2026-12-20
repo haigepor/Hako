@@ -1,6 +1,6 @@
 <template>
-	<view class="foods fade-in">
-		<button v-for="entry in foodIcons" :key="entry.id" class="center" hover-class="pressed" role="radio"
+	<view class="foods">
+		<button v-for="entry in foodIcons" :key="entry.id" class="center" hover-class="none" role="radio"
 			:class="{ chosen: selected === entry.id }" :aria-label="entry.name" :aria-checked="selected === entry.id"
 			@click="emit('pick',entry.id)">
 			<image :src="categoryImage(entry.id)" mode="aspectFit" />
@@ -20,7 +20,7 @@
 
 <style scoped>
 	.foods { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin: 12px 0; }
-	.foods button { position: relative; flex-direction: column; gap: 2px; border-radius: 14px; height: 64px; font-size: 12px; transition: background-color 160ms ease-out; }
+	.foods button { position: relative; flex-direction: column; gap: 2px; border-radius: 14px; height: 64px; font-size: 12px; }
 	.foods .chosen { box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--tint); }
 	.foods image { width: 34px; height: 34px; }
 	.tick { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); }

@@ -2,18 +2,18 @@
 	<hako-sheet :title="custom ? '自定义提醒' : '提醒设置'" @close="emit('close')">
 		<view class="muted subject">仅提醒我 · {{ title }}</view>
 		<view class="options">
-			<button v-for="item in options" :key="item.label" :class="{ chosen: item.days === selected }" :aria-selected="item.days === selected" @click="selected = item.days">
+			<button hover-class="none" v-for="item in options" :key="item.label" :class="{ chosen: item.days === selected }" :aria-selected="item.days === selected" @click="selected = item.days">
 				{{ item.label }}<hako-icon v-if="item.days === selected" name="check" :color="theme.accent" :size="14" />
 			</button>
 		</view>
 		<view v-if="custom" class="between timing">
 			<text>提前天数</text>
 			<view class="row">
-				<button class="touch center soft" aria-label="减少一天" :disabled="!advance" @click="days = String(Number(days) - 1)"><hako-icon name="minus" :color="theme.accent" /></button>
+				<button hover-class="none" class="touch center soft" aria-label="减少一天" :disabled="!advance" @click="days = String(Number(days) - 1)"><hako-icon name="minus" :color="theme.accent" /></button>
 				<label class="amount center">
 					<input v-model="days" type="number" maxlength="3" :adjust-position="true" />天
 				</label>
-				<button class="touch center soft" aria-label="增加一天" :disabled="Number(days) >= 365" @click="days = String(Number(days) + 1)"><hako-icon name="add" :color="theme.accent" /></button>
+				<button hover-class="none" class="touch center soft" aria-label="增加一天" :disabled="Number(days) >= 365" @click="days = String(Number(days) + 1)"><hako-icon name="add" :color="theme.accent" /></button>
 			</view>
 		</view>
 		<template v-if="advance !== null">
@@ -29,7 +29,7 @@
 				</view>
 			</view>
 		</template>
-		<button class="pill done" :disabled="invalid || expired" @click="emit('confirm', { advance, time })">{{ advance === null ? '不提醒' : '确定' }}</button>
+		<button hover-class="none" class="pill done" :disabled="invalid || expired" @click="emit('confirm', { advance, time })">{{ advance === null ? '不提醒' : '确定' }}</button>
 	</hako-sheet>
 </template>
 
@@ -38,7 +38,7 @@
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
-	import type { Reminder } from '@/api/dates'
+	import type { Reminder } from './api'
 	import { describe, format } from './format'
 
 	const props = defineProps({

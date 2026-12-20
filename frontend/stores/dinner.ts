@@ -1,3 +1,4 @@
+import { artwork } from '@/utils/artwork'
 import { defineStore } from 'pinia'
 import * as api from '@/api/kitchen'
 import { timeline, type Story } from '@/api/records'
@@ -50,7 +51,7 @@ function recipe(id: string, name: string, category: string, flavor: string, minu
 	items: [string, number, string][], favorite = false): Dish {
 	return {
 		id, name, category, flavor, minutes, favorite, hidden: false,
-		photo: '/static/life/' + id + '.webp',
+		photo: artwork + 'life/' + id + '.jpg',
 		difficulty: minutes === 60 ? '适中' : '简单',
 		tags: id === 'wings' ? [flavor, '家常', '周末限定'] : [flavor],
 		ingredients: items.map(([name, amount, unit]) => ({ name, amount, unit }))
@@ -107,7 +108,7 @@ export const useDinner = defineStore('dinner', {
 		recipeSeed: undefined as Pick<Dish,'name' | 'ingredients' | 'steps' | 'minutes' | 'sourceRecipeId' | 'difficulty'> | undefined,
 		recent: [] as string[],
 		tab: 0,
-		me: '我', avatar: '/static/life/man.webp', partner: '另一半',
+		me: '我', avatar: '/static/life/man.jpg', partner: '另一半',
 		birthday: '', signature: '', anniversary: '', customAnniversary: false,
 		tastes: [] as string[], avoid: [] as string[], preference: ''
 	}),

@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef, watch, type Ref } from 'vue'
-import { findMap, getAtlas, type Atlas, type MapSummary } from '@/api/atlas'
+import { findMap, getAtlas, type Atlas, type MapSummary } from './atlas'
 
 export const defaultCity = { id: '100812', name: '北京', nameEn: 'Beijing' }
 let selected: MapSummary | undefined

@@ -10,6 +10,8 @@ import { queueMessage } from '../notifications/activity.ts'
 import { access, checkPayer, create, duplicate, find, listMonth, preferences, previous,
 	receipt, remove, revise, version, type Space } from './book.ts'
 import { compareReadings, recognize, recognitionMode } from './recognition.ts'
+import { commandEnabled } from '../command-code.ts'
+import { transcribe, voiceBatch, voiceRequest } from './voice.ts'
 
 const uuid = z.uuid()
 const fields = {
@@ -142,9 +144,12 @@ async function thread(k: Space, req: FastifyRequest) {
 export async function ledgerRoutes(app: FastifyInstance) {
 	app.get('/bills/:bill/messages',route('读取双方留言'),req => scope(req,'share',k => thread(k,req)))
 	app.post('/bills/:bill/messages',route('发送账单留言'),req => scope(req,'update',k => thread(k,req)))
-	app.get('/', { ...route('月账单与待核对图片'), prefixTrailingSlash: 'no-slash' }, req => {
+	app.get('/', { ...route('月账单与待核对记录'), prefixTrailingSlash: 'no-slash' }, req => {
 		const q = parse(z.strictObject({ month }),req.query)
-		return scope(req,'share', k => listMonth(k,q.month, Boolean(recognitionMode(req.headers))))
+		const mode = recognitionMode(req.headers)
+		return scope(req,'share', async k => ({
+			...await listMonth(k,q.month,Boolean(mode)), voice:mode === 'cloud', recording:mode === 'cloud' && commandEnabled
+		}))
 	})
 	app.get('/bills/:bill',route('账单详情'),req => {
 		const { bill } = parse(z.object({ bill: uuid }),req.params)
@@ -176,6 +181,17 @@ export async function ledgerRoutes(app: FastifyInstance) {
 		return create(k,{ ...data,status: 'posted' })
 	}))
 	app.post('/scan',route('识别图片、核对并查重'),scanReceipt)
+	app.post('/transcribe',{ ...route('转写消费录音'), bodyLimit:450000 },async req => {
+		const { audio,preview } = parse(z.strictObject({ audio:z.base64().max(440000),preview:z.boolean().default(false) }),req.body)
+		const user = await scope(req,'share',async k => k.userId)
+		if (recognitionMode(req.headers) !== 'cloud') throw new BusinessError(503,'voice_disabled')
+		return transcribe(user,audio,preview)
+	})
+	app.post('/voice',route('将口述消费拆分成账单'),req => {
+		if (recognitionMode(req.headers) !== 'cloud') throw new BusinessError(503,'recognition_disabled')
+		const { id } = parse(z.object({ id:uuid }),req.params)
+		return voiceBatch(viewerId(req),id,parse(voiceRequest,req.body))
+	})
 	app.post('/save',route('修改或核对入账'),req => scope(req,'update',async k => {
 		const { id,version: v,force,...data } = parse(z.strictObject({
 			...fields,...idVersion.shape,force: z.boolean().default(false)

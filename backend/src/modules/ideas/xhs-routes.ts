@@ -47,6 +47,23 @@ const downloadQuery = z.object({
 const maxBytes = 256 * 1024 * 1024
 const downloadError = () => new BusinessError(502, 'xhs_download_failed')
 
+// 部分视频 CDN 将 MP4 标为通用二进制。播放器可能从任意偏移起播，单独校验同一资源的文件头。
+async function isMp4(url: URL, total: string | null) {
+	if (!/^sns-video(?:-[a-z0-9]+)*\.xhscdn\.com$/.test(url.hostname) || !total) return false
+	const probe = await fetch(url, {
+		headers: { Range: 'bytes=0-15', 'Accept-Encoding': 'identity' },
+		redirect: 'manual', signal: AbortSignal.timeout(5000)
+	})
+	if (probe.status !== 206 || probe.headers.get('content-range') !== 'bytes 0-15/' + total ||
+		probe.headers.get('content-length') !== '16') {
+		await probe.body?.cancel()
+		return false
+	}
+	const head = Buffer.from(await probe.arrayBuffer())
+	return head.length === 16 && head.readUInt32BE(0) >= 16 && head.readUInt32BE(0) <= Number(total) &&
+		/^ftyp(?:iso[m2-9]|mp4[12]|avc1)$/.test(head.toString('latin1', 4, 12))
+}
+
 async function* limitedMedia(body: NonNullable<Response['body']>) {
 	let bytes = 0
 	try {
@@ -206,15 +223,23 @@ export async function xhsRoutes(app: FastifyInstance) {
 		const size = response.headers.get('content-length')
 		const range = response.headers.get('content-range')
 		if (!body || (status !== 200 && status !== 206) || (status === 206 && !range) ||
-			(inline && !/^(?:image\/(?:jpeg|png|webp|gif|avif)|video\/(?:mp4|webm|quicktime))$/.test(mime)) ||
 			!/^(?:(?:image|video)\/[\w.+-]+|application\/octet-stream)$/.test(mime) ||
 			(size !== null && !(Number(size) > 0 && Number(size) <= maxBytes))) {
 			await body?.cancel().catch(() => {})
 			throw downloadError()
 		}
+		let contentType = type
+		if (inline && !/^(?:image\/(?:jpeg|png|webp|gif|avif)|video\/(?:mp4|webm|quicktime))$/.test(mime)) {
+			const total = status === 206 ? range?.split('/')[1] ?? null : size
+			if (mime !== 'application/octet-stream' || !await isMp4(url, total).catch(() => false)) {
+				await body.cancel().catch(() => {})
+				throw downloadError()
+			}
+			contentType = 'video/mp4'
+		}
 		const video = mime.startsWith('video/') || (mime === 'application/octet-stream' &&
 			(url.hostname.startsWith('sns-video') || /\.mp4$/i.test(url.pathname)))
-		reply.code(status).type(type).header('Cache-Control', 'no-store')
+		reply.code(status).type(contentType).header('Cache-Control', 'no-store')
 			.header('X-Content-Type-Options', 'nosniff')
 			.header('Content-Disposition', inline ? 'inline' : video ? 'attachment; filename="hako.mp4"' : 'attachment; filename="hako.jpg"')
 		if (status === 206 || response.headers.get('accept-ranges') === 'bytes') reply.header('Accept-Ranges', 'bytes')

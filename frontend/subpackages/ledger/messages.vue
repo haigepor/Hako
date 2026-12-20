@@ -2,9 +2,10 @@
 	<view class="panel discussion">
 		<view class="between">
 			<text class="heading">账单留言</text>
-			<button class="link center" :disabled="busy || subscribing" @click="refresh"><hako-icon name="retry" :size="15" :color="theme.accent" />刷新</button>
+			<button hover-class="none" class="link center" :disabled="busy || subscribing" @click="refresh"><hako-icon name="retry" :size="15" :color="theme.accent" />刷新</button>
 		</view>
 		<view v-if="error" class="notice">留言加载失败，点刷新重试</view>
+		<hako-skeleton v-else-if="!messages.length && busy && !sending" layout="comment" :rows="2" label="正在读取留言" />
 		<view v-else-if="!messages.length" class="center muted quiet">
 			<text v-if="busy">{{ sending ? '正在发送…' : '正在读取留言…' }}</text>
 			<template v-else>
@@ -18,19 +19,20 @@
 		</view>
 		<view class="row send">
 			<input v-model="draft" class="field fill" maxlength="300" confirm-type="send" :disabled="sending" placeholder="给对方留言" @confirm="send" />
-			<button class="link" :disabled="sending || !draft.trim()" @click="send">{{ sending ? '发送中' : '发送' }}</button>
+			<button hover-class="none" class="link" :disabled="sending || !draft.trim()" @click="send">{{ sending ? '发送中' : '发送' }}</button>
 		</view>
-		<button class="link center subscribe" :disabled="subscribing || (status !== 'idle' && status !== 'failed')" @click="subscribe">
+		<button hover-class="none" class="link center subscribe" :disabled="subscribing || (status !== 'idle' && status !== 'failed')" @click="subscribe">
 			<hako-icon :name="status === 'waiting' ? 'checkCircle' : 'bell'" :size="16" :color="theme.accent" />
 			{{ subscribing ? '正在订阅…' : labels[status] }}
 		</button>
 	</view>
 </template>
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { ref,onMounted } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
-	import { ledger,ledgerError } from '@/api/ledger'
+	import { ledger,ledgerError } from './api'
 	import { submissionId } from '@/api/records'
 	import { messageSubscription,prepareSubscriptions,subscribeActivity,type MessageStatus } from '@/api/notifications'
 

@@ -6,62 +6,63 @@
 				<view class="row fill panel">
 					<hako-icon name="search" color="#898f9a" />
 					<input v-model="term" class="fill" placeholder="搜菜名、食材或口味" confirm-type="search" @input="submitted = false" @confirm="submit(term)" />
-					<button v-if="term" class="touch center" aria-label="清空搜索" @click="term = ''"><hako-icon name="x" /></button>
+					<button hover-class="none" v-if="term" class="touch center" aria-label="清空搜索" @click="term = ''"><hako-icon name="x" /></button>
 				</view>
-				<button class="accent" @click="submit(term)">搜索</button>
+				<button hover-class="none" class="accent" @click="submit(term)">搜索</button>
 			</view>
-			<button class="row discover" hover-class="pressed" @click="discover">
-				<image src="./static/steps.webp" mode="aspectFit" />
+			<button class="row discover" hover-class="none" @click="discover">
+				<image :src="artwork + 'kitchen/steps.png'" mode="aspectFit" />
 				<view class="fill">
 					<view class="title ellipsis">{{ term.trim() ? '去菜谱库查找' : '菜谱灵感' }}</view>
 					<view class="caption">浏览分类，或粘贴菜谱链接</view>
 				</view>
 				<hako-icon name="next" :size="17" color="#86532e" />
 			</button>
-			<hako-skeleton v-if="store.loading && !store.dishes.length" label="正在加载菜品" />
+			<hako-skeleton v-if="store.loading && !store.dishes.length" layout="dish" label="正在加载菜品" />
 			<hako-empty class="empty-state" v-else-if="store.failure" failed title="菜品加载失败" action="重新加载" @action="store.refresh()" />
-			<hako-empty class="empty-state" v-else-if="!store.available.length" art="/subpackages/kitchen/static/empty.webp"
+			<hako-empty class="empty-state" v-else-if="!store.available.length" :art="artwork + 'kitchen/empty.png'"
 				:title="store.dishes.length ? '菜品都已隐藏' : '还没有可搜索的菜品'"
 				:action="store.dishes.length ? '管理菜品' : '新增菜品'" @action="kitchen('manage', store.dishes.length ? '' : 'new=1')" />
 			<template v-else-if="!term.trim()">
 				<template v-if="store.recent.length">
-					<view class="between heading">最近搜索<button class="touch center" aria-label="清空历史" @click="clearing = true"><hako-icon name="trash" color="#71717a" :size="17" /></button></view>
-					<view class="chips"><button v-for="word in store.recent" :key="word" class="chip" @click="submit(word)">{{ word }}</button></view>
+					<view class="between heading">最近搜索<button hover-class="none" class="touch center" aria-label="清空历史" @click="clearing = true"><hako-icon name="trash" color="#71717a" :size="17" /></button></view>
+					<view class="chips"><button hover-class="none" v-for="word in store.recent" :key="word" class="chip" @click="submit(word)">{{ word }}</button></view>
 				</template>
 				<view class="heading">按食材找菜</view>
 				<view class="row panel food">
-					<button v-for="(word, i) in ingredients" :key="word" class="fill" @click="submit(word)">
+					<button hover-class="none" v-for="(word, i) in ingredients" :key="word" class="fill" @click="submit(word)">
 						<image :src="categoryImage(icons[i])" mode="aspectFit" />{{ word }}
 					</button>
 				</view>
-				<view class="between heading">菜单推荐<button v-if="store.available.length > 3" class="muted touch center" @click="offset++">换一换</button></view>
+				<view class="between heading">菜单推荐<button hover-class="none" v-if="store.available.length > 3" class="muted touch center" @click="offset++">换一换</button></view>
 				<view class="panel"><dish-list :dishes="recommended" compact /></view>
 			</template>
 			<template v-else>
 				<view class="heading">{{ submitted ? '搜索结果' : '相关菜品' }}</view>
 				<view v-if="results.length" class="panel"><dish-list :dishes="results" compact /></view>
-				<view v-if="waiting" class="notice">正在搜索…</view>
+				<hako-skeleton v-if="waiting" layout="dish" label="正在搜索菜品" />
 				<hako-empty class="empty-state" v-else-if="failed" compact failed title="搜索未完成" hint="未能获取完整结果。" action="重新搜索" @action="search" />
-				<hako-empty class="empty-state" v-else-if="!results.length" art="/subpackages/kitchen/static/not-found.webp"
+				<hako-empty class="empty-state" v-else-if="!results.length" :art="artwork + 'kitchen/not-found.png'"
 					title="未找到菜品" hint="换个菜名，或试试其他食材。" action="清空搜索" @action="term = ''" />
 			</template>
 		</view>
-		<view class="footer"><button class="pill" @click="kitchen('menu')">{{ store.menuTitle }}{{ store.choices.length ? ' · ' + store.choices.length + ' 道菜' : '' }}</button></view>
+		<view class="footer"><button hover-class="none" class="pill" @click="kitchen('menu')">{{ store.menuTitle }}{{ store.choices.length ? ' · ' + store.choices.length + ' 道菜' : '' }}</button></view>
 		<view v-if="clearing" class="confirm center" @click.self="clearing = false" @touchmove.stop.prevent>
 			<view class="panel">
 				<view class="heading">清空搜索历史？</view>
 				<view class="muted">只清除最近搜索，不影响已选菜单。</view>
 				<view class="decisions">
-					<button class="pill cancel" @click="clearing = false">取消</button>
-					<button class="pill destructive" @click="store.recent = []; clearing = false">确认清空</button>
+					<button hover-class="none" class="pill cancel" @click="clearing = false">取消</button>
+					<button hover-class="none" class="pill destructive" @click="store.recent = []; clearing = false">确认清空</button>
 				</view>
 			</view>
 		</view>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { useSpaceSync } from '@/composables/useSpaceSync'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
@@ -131,6 +132,10 @@
 	}
 
 	const clearing = ref(false)
+
+	usePullRefresh(async () => {
+		if (store.scope) await store.refresh()
+	})
 </script>
 
 <style scoped>

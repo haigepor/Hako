@@ -5,48 +5,48 @@
 			<view class="panel row intro">
 				<view class="media"><dish-cover :photo="dish.photo" :category="dish.category" /></view>
 				<view class="fill heading"><view class="ellipsis">{{ dish.name || '新增菜品' }}</view><view class="muted">按 1 份填写</view></view>
-				<button class="chip" :aria-checked="double" :class="{ chosen: double }" @click="double = !double">{{ double ? '收起预览' : '预览 2 份' }}</button>
+				<button hover-class="none" class="chip" :aria-checked="double" :class="{ chosen: double }" @click="double = !double">{{ double ? '收起预览' : '预览 2 份' }}</button>
 			</view>
 			<view class="panel row search">
 				<hako-icon name="search" color="#71717a" /><input class="fill" placeholder="搜索或输入食材名称" maxlength="24" v-model="term" />
-				<button v-if="term" class="touch center" aria-label="清空搜索" @click="term = ''"><hako-icon name="x" color="#71717a" :size="17" /></button>
+				<button hover-class="none" v-if="term" class="touch center" aria-label="清空搜索" @click="term = ''"><hako-icon name="x" color="#71717a" :size="17" /></button>
 			</view>
 			<view class="panel">
-				<button v-for="item in matches" :key="item.name" class="row result" hover-class="pressed" @click="pick(item)">
+				<button v-for="item in matches" :key="item.name" class="row result" hover-class="none" @click="pick(item)">
 					<image v-if="item.icon" :src="categoryImage(item.icon)" mode="aspectFit" />
 					<text class="fill">{{ item.name }}</text><hako-icon :name="item.added ? 'edit' : 'add'" :color="theme.accent" :size="18" />
 				</button>
 				<view v-if="!matches.length" class="center no-match">
-					<image src="/subpackages/kitchen/static/not-found.webp" mode="aspectFit" />
+					<image :src="artwork + 'kitchen/not-found.png'" mode="aspectFit" />
 					<view>没找到这种食材</view>
 				</view>
-				<button v-if="items.length < 60" class="link center custom" @click="create"><hako-icon name="add" :color="theme.accent" :size="17" />{{ term.trim() && !matches.length ? '添加为新食材' : '自定义食材' }}</button>
+				<button hover-class="none" v-if="items.length < 60" class="link center custom" @click="create"><hako-icon name="add" :color="theme.accent" :size="17" />{{ term.trim() && !matches.length ? '添加为新食材' : '自定义食材' }}</button>
 				<view v-else class="notice">最多可添加 60 项食材</view>
 			</view>
 			<view v-if="!items.length && matches.length" class="notice guidance">点选上方食材，设置一份菜的用量。</view>
 			<view v-if="items.length" class="between heading count">已添加<text class="muted">{{ items.length }} / 60 项</text></view>
 			<view v-if="items.length" class="panel">
 				<view v-for="(item,i) in items" :key="i" class="row ingredient">
-					<button class="between fill" hover-class="pressed" @click="edit(item, i)">
+					<button class="between fill" hover-class="none" @click="edit(item, i)">
 						<image v-if="item.icon" class="food-icon" :src="categoryImage(item.icon)" mode="aspectFit" />
 						<text class="fill ingredient-name">{{ item.name }}</text>
-						<view class="quantity">{{ format(item) }}<view v-if="double" class="accent fade-in">2 份：{{ format(item,2) }}</view></view>
+						<view class="quantity">{{ format(item) }}<view v-if="double" class="accent">2 份：{{ format(item,2) }}</view></view>
 					</button>
-					<button class="touch center" :aria-label="'移除' + item.name" @click="remove(i)"><hako-icon name="minus" color="#d73546" :size="18" /></button>
+					<button hover-class="none" class="touch center" :aria-label="'移除' + item.name" @click="remove(i)"><hako-icon name="minus" color="#d73546" :size="18" /></button>
 				</view>
 			</view>
 			<view class="footer">
 				<view v-if="removed" class="between undo">
 					<text class="fill ellipsis">已移除 {{ removed.item.name }}</text>
-					<button class="link" @click="undo">撤销</button>
+					<button hover-class="none" class="link" @click="undo">撤销</button>
 				</view>
-				<button class="pill" @click="finish">完成</button>
+				<button hover-class="none" class="pill" @click="finish">完成</button>
 			</view>
 		</view>
 		<hako-sheet v-if="current" :title="index < 0 ? '添加食材' : '编辑食材'" @close="current = undefined">
 			<view class="row label">
 				<input class="field fill" v-model="current.name" maxlength="24" placeholder="食材名称，如生姜" />
-				<button class="row picker" :aria-expanded="picking" @click="picking = !picking">
+				<button hover-class="none" class="row picker" :aria-expanded="picking" @click="picking = !picking">
 					<image v-if="current.icon" class="food-icon" :src="categoryImage(current.icon)" mode="aspectFit" />
 					<text class="accent">{{ picking ? '收起' : '选图标' }}</text>
 				</button>
@@ -54,22 +54,23 @@
 			<food-picker v-if="picking" class="options" :selected="current.icon" @pick="current.icon = $event; picking = false" />
 			<view class="muted amount-label">每份用量</view>
 			<view v-if="current.unit !== '适量'" class="center amount">
-				<button class="touch center soft" aria-label="减少用量" :disabled="+amount <= 1" @click="adjust(-1)">−</button>
+				<button hover-class="none" class="touch center soft" aria-label="减少用量" :disabled="+amount <= 1" @click="adjust(-1)">−</button>
 				<input v-model="amount" type="digit" maxlength="16" />
-				<button class="touch center soft" aria-label="增加用量" :disabled="+amount >= 1000000" @click="adjust(1)">＋</button>
+				<button hover-class="none" class="touch center soft" aria-label="增加用量" :disabled="+amount >= 1000000" @click="adjust(1)">＋</button>
 			</view>
 			<view class="units">
-				<button v-for="unit in units" :key="unit" class="chip" :aria-checked="unit === current.unit" :class="{chosen: unit === current.unit}" @click="current.unit = unit">{{ unit === current.unit ? '✓ ' : '' }}{{ unit }}</button>
+				<button hover-class="none" v-for="unit in units" :key="unit" class="chip" :aria-checked="unit === current.unit" :class="{chosen: unit === current.unit}" @click="current.unit = unit">{{ unit === current.unit ? '✓ ' : '' }}{{ unit }}</button>
 			</view>
 			<view class="row custom-unit">单位<input class="field fill" maxlength="8" v-model="current.unit" placeholder="例如：片、根、把" /></view>
 			<view v-if="problem" class="center total error">{{ problem }}</view>
 			<view v-else class="between total">2 份需要<text class="accent heading">{{ format(current,2) }}</text></view>
-			<button class="pill" :disabled="!!problem || !current.name.trim()" @click="confirm">确定</button>
+			<button hover-class="none" class="pill" :disabled="!!problem || !current.name.trim()" @click="confirm">确定</button>
 		</hako-sheet>
 	</view>
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import DishCover from './dish-cover.vue'
 	import { computed, ref, type PropType } from 'vue'
 	import { useTheme } from '@/composables/useTheme'

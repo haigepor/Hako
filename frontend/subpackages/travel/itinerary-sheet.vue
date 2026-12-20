@@ -7,19 +7,19 @@
 				</picker>
 				<view class="hint dates">{{ dates }} · 已有站点的日子会跳过</view>
 				<view class="row">
-					<button v-for="p in paces" :key="p.id" :disabled="busy" class="grow pace"
+					<button hover-class="none" v-for="p in paces" :key="p.id" :disabled="busy" class="grow pace"
 						:class="{ active:p.id === pace.id }" :aria-pressed="p.id === pace.id" @click="pace = p">
 						<view class="strong">{{ p.label }}</view><view class="small">每天最多 {{ p.size }} 站</view>
 					</button>
 				</view>
 				<view class="between">
 					<text class="strong">想去清单 · 已选 {{ picks.length }} 站</text>
-					<button class="accent touch" :disabled="busy" @click="picks = picks.length ? [] : places.slice(0,limit)">
+					<button hover-class="none" class="accent touch" :disabled="busy" @click="picks = picks.length ? [] : places.slice(0,limit)">
 						{{ picks.length ? '清空' : places.length > limit ? '选前 ' + limit + ' 站' : '全选' }}
 					</button>
 				</view>
 				<scroll-view scroll-y class="places" :style="{ height:'min(26vh,' + places.length * 62 + 'px)' }">
-					<button v-for="p in places" :key="placeKey(p)" class="row place" :disabled="busy"
+					<button hover-class="none" v-for="p in places" :key="placeKey(p)" class="row place" :disabled="busy"
 						:aria-pressed="selected.has(placeKey(p))" @click="toggle(p)">
 						<view class="grow">{{ p.name }}<view v-if="p.address" class="hint">{{ p.address }}</view></view>
 						<hako-icon :name="selected.has(placeKey(p)) ? 'checkCircle' : 'add'" :size="20"
@@ -33,7 +33,7 @@
 				</view>
 				<view v-if="ai && picks.length > 1" class="hint">只发送站点编号、距离和时间约束，不发送地名、坐标或备注。AI 不可用时显示本地建议。</view>
 				<!-- #endif -->
-				<button class="pill submit" :disabled="busy || !fits" @click="generate">
+				<button hover-class="none" class="pill submit" :disabled="busy || !fits" @click="generate">
 					{{ busy ? '正在安排…' : fits ? '预览 ' + count + ' 天行程' : '请选择 ' + count + ' 至 ' + limit + ' 站' }}
 				</button>
 			</template>
@@ -51,8 +51,8 @@
 				</scroll-view>
 				<view class="hint">建议时间写入备注，不设为预约。请核对路程和营业时间。保存后两人都能看到安排，原行程提醒需重新设置。</view>
 				<view class="row submit">
-					<button class="pill soft grow" :disabled="busy" @click="preview = undefined">重新选择</button>
-					<button class="pill grow" :disabled="busy" @click="apply">确认保存</button>
+					<button hover-class="none" class="pill soft grow" :disabled="busy" @click="preview = undefined">重新选择</button>
+					<button hover-class="none" class="pill grow" :disabled="busy" @click="apply">确认保存</button>
 				</view>
 			</template>
 		</view>
@@ -65,7 +65,7 @@
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
 	import { ApiError } from '@/api/request'
-	import { travel,type Trip,type Place,type Day } from '@/api/travel'
+	import { travel,type Trip,type Place,type Day } from './api'
 	import { nextDate,placeKey } from './guide'
 	import { confirm,failure,toast } from './actions'
 

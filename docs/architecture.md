@@ -6,7 +6,7 @@ HBuilderX 从 `frontend/` 构建微信小程序。前后端各自管理依赖和
 
 **客户端：uni-app + Vue 3 + TypeScript + Pinia。** 由 `main.ts` 注册 Pinia。页面和组件使用 `<script setup lang="ts">`；页面局部状态留在页面，跨页状态放进 `stores/`。外观设置分包通过 `useAppearanceStore` 保存选择，首页和预览组件通过 `useTheme()` 读取同一份配色。
 
-请求按业务放在 `frontend/api/`，返回值在请求边界校验，类型放在 `frontend/types/`。低频页面在 `pages.json` 注册分包，资源跟随分包。在微信开发者工具核对主包体积。
+仅由单个分包使用的接口随分包放置，跨页面共享的请求按业务放在 `frontend/api/`，返回值在请求边界校验，类型放在 `frontend/types/`。低频页面在 `pages.json` 注册分包，资源跟随分包。在微信开发者工具核对主包体积。
 
 **服务端：Node.js 24 + TypeScript + Fastify 5，单进程、单服务。** `backend/src/server.ts` 监听端口，收到 SIGINT 或 SIGTERM 后关闭服务、定时任务和数据库连接池。`backend/src/app.ts` 装配路由、错误处理和 Pino 日志。使用 `npm --prefix backend run typecheck` 做静态检查。镜像按锁文件安装 Linux 依赖。
 
@@ -33,16 +33,20 @@ HBuilderX 从 `frontend/` 构建微信小程序。前后端各自管理依赖和
 后续页面以设计稿为准，未标注处统一参考 [Hai-heroUI dev](https://github.com/haigepor/Hai-heroUI/tree/dev) 的 HeroUI 3 基础组件和 [语义色](https://heroui.com/en/docs/react/getting-started/colors)。用 uni-app 原生元素和自有 Vue 组件实现，不依赖 React 或第三方 UI 组件库。
 
 - **配色**：`styles/tailwind.css` 定义页面背景、正文、白色表面、次级文字和主操作色。默认湖蓝；用户可选配色由 `styles/themes.ts` 管理。状态要同时用标记或文案表达，不能只靠颜色。
-- **层次**：以 4px 为间距基准，常规内容区用 `p-4`。有独立含义的区块使用 `surface bg-surface rounded-surface`，用浅阴影分层。主操作使用圆角实色按钮、按压反馈和至少 44px 的目标高度。
+- **层次**：以 4px 为间距基准，常规内容区用 `p-4`。有独立含义的区块使用 `surface bg-surface rounded-surface`，用浅阴影分层。主操作使用圆角实色按钮、明确的选中状态和至少 44px 的目标高度。
 - **样式编译**：Tailwind 4 扫描 pages、components、subpackages，使用完整类名。微信端由 weapp-tailwindcss 将 rem 转为 rpx，H5 使用 PostCSS。保留原生控件默认样式，不加载 Web Preflight。全局基础规则放在 `styles/base.css`。
 - **图标**：统一用 [Heroicons](https://github.com/tailwindlabs/heroicons)。常规操作选 24/outline，紧凑状态选 20/solid。示例：`<hako-icon name="swatch" color="#fff" :size="20" />`。新增时在 `components/hako-icon/hako-icon.vue` 静态导入所需的 `.svg?raw` 并登记名称，保留 MIT 声明。与图标相邻的按钮文字负责说明用途。
 
 
-### 请求反馈
+### 首屏占位与下拉刷新
 
-每个注册页面在模板末尾放一次 `<hako-request-progress />`，和内容根节点并列，不随加载、错误或空态分支销毁。通过 [request](../frontend/api/request.ts) 发送的前台请求共用一条主题色进度线。超过 230 毫秒才显示，出现后至少显示 320 毫秒，最后一个请求结束才收起。进度线不拦截操作，提交按钮仍需防止重复点击。
+首次读取按内容使用 hako-skeleton 的双列卡片、图文详情、账本、纪念日或列表布局。切换首页主题时保留结果区最小高度；同一主题在缓存期内复用已加载内容和原创卡片的插入位置。
 
-长轮询和后台定时检查传 `{ silent: true }`，例如[双人同步](../frontend/composables/useSpaceSync.ts)。图片下载、媒体上传和字体加载保留各自的进度或占位状态。
+[读取缓存](../frontend/api/read-cache.ts)合并同一地址的并发读取。匿名公开列表可短暂落盘；账本、空间、收藏等账号数据仅保存在内存。写入成功、会话或空间切换、同步游标变化及下拉刷新会清理缓存，旧请求不能回填。认证、当前配对、邀请、媒体授权和长轮询直接走网络。页面滚动用原生下拉，独立滚动容器绑定 [usePullRefresh](../frontend/composables/usePullRefresh.ts) 的 refreshing 和 pull。
+
+请求不显示全局进度条。页面按需展示骨架屏、空态和错误提示，提交按钮仍需防止重复点击。图片下载、媒体上传和字体加载保留各自的进度或占位状态。
+
+按钮和导航使用 `hover-class="none"`，选中和禁用状态直接切换，不添加点击缩放或页面入场放大效果。
 
 ## 服务器与联调
 

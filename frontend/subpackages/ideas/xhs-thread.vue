@@ -8,14 +8,14 @@
 				</view>
 			</template>
 			<view class="row actions">
-				<button class="row toggle" :disabled="busy" :aria-expanded="expanded" hover-class="pressed" @click="toggle">
+				<button class="row toggle" :disabled="busy" :aria-expanded="expanded" hover-class="none" @click="toggle">
 					<view class="rule" />
 					{{ label }}
 					<view v-if="!busy" class="center" :class="{ up: expanded && !more }">
 						<hako-icon name="down" :size="13" color="#666b77" />
 					</view>
 				</button>
-				<button v-if="expanded && more && items.length" class="row toggle collapse" hover-class="pressed" @click="expanded = false">
+				<button v-if="expanded && more && items.length" class="row toggle collapse" hover-class="none" @click="expanded = false">
 					收起<view class="center up"><hako-icon name="down" :size="13" color="#666b77" /></view>
 				</button>
 			</view>

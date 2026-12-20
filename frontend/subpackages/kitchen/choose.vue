@@ -2,24 +2,24 @@
 	<view class="life kitchen" :style="{ '--accent': theme.accent }">
 		<hako-header title="双人厨房" />
 		<view class="banner">
-			<image src="/subpackages/kitchen/static/dinner-banner.webp" mode="scaleToFill" aria-hidden="true" />
+			<image :src="artwork + 'kitchen/dinner-banner.jpg'" mode="scaleToFill" aria-hidden="true" />
 			<view class="copy">
 				<view>{{ store.today === store.mealDate ? '今晚吃什么？' : '想吃什么？' }}</view>
-				<button v-if="space.signedIn && space.pair === null" class="invite" @click="account('space')">邀请另一半　›</button>
+				<button hover-class="none" v-if="space.signedIn && space.pair === null" class="invite" @click="account('space')">邀请另一半　›</button>
 				<menu-date v-else-if="store.scope" />
 				<view v-else class="ellipsis">和{{ store.partner }}一起选菜</view>
 			</view>
 		</view>
 		<view class="row tools">
 			<text class="fill">我们的菜谱</text>
-			<button class="pill soft" @click="kitchen('manage')">管理</button>
-			<button class="touch center" aria-label="搜索菜品" @click="kitchen('search')"><hako-icon name="search" :size="22" /></button>
-			<button class="pill history" @click="kitchen('manage', 'view=history')"><hako-icon name="history" :size="17" />历史菜单</button>
+			<button hover-class="none" class="pill soft" @click="kitchen('manage')">管理</button>
+			<button hover-class="none" class="touch center" aria-label="搜索菜品" @click="kitchen('search')"><hako-icon name="search" :size="22" /></button>
+			<button hover-class="none" class="pill history" @click="kitchen('manage', 'view=history')"><hako-icon name="history" :size="17" />历史菜单</button>
 		</view>
 		<view class="catalog">
 			<scroll-view class="categories" scroll-y :show-scrollbar="false">
-				<button class="category inspiration" hover-class="pressed" @click="kitchen('recipes')">
-					<image class="book" src="./static/steps.webp" mode="aspectFit" />
+				<button class="category inspiration" hover-class="none" @click="kitchen('recipes')">
+					<image class="book" :src="artwork + 'kitchen/steps.png'" mode="aspectFit" />
 					<text>菜谱灵感</text>
 				</button>
 				<button v-for="item in categories" :key="item.key" class="category" hover-class="none"
@@ -32,24 +32,25 @@
 					<text>{{ item.name }}</text>
 				</button>
 			</scroll-view>
-			<scroll-view :key="category" :class="alternate ? 'list-a' : 'list-b'" class="items" scroll-y :show-scrollbar="false">
+			<scroll-view :key="category" class="items" refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull" scroll-y :show-scrollbar="false">
 				<dish-list class="dish-list" :dishes="shown" />
-				<hako-skeleton v-if="store.loading && !shown.length" label="正在加载菜单" />
+				<hako-skeleton v-if="store.loading && !shown.length" layout="dish" label="正在加载菜单" />
 				<hako-empty class="empty-state" v-else-if="store.failure" compact failed title="菜单加载失败" :hint="store.failure" action="重新加载" @action="store.refresh()" />
-				<hako-empty class="empty-state" v-else-if="!shown.length" compact art="/subpackages/kitchen/static/empty.webp"
+				<hako-empty class="empty-state" v-else-if="!shown.length" compact :art="artwork + 'kitchen/empty.png'"
 					:title="empty.title" :hint="empty.hint" :action="empty.action" @action="empty.run()" />
 			</scroll-view>
 		</view>
 		<view class="bottom">
 			<view v-if="!store.scope && !space.demo" class="notice">本机菜单 · 登录并配对后可同步</view>
 			<view v-else-if="connection === 'retrying'" class="notice">同步暂停，正在重连…</view>
-			<button class="pill" hover-class="pressed" @click="kitchen('menu')">{{ store.menuTitle }}{{ store.choices.length ? ' · ' + store.choices.length + ' 道菜' : '' }}</button>
+			<button class="pill" hover-class="none" @click="kitchen('menu')">{{ store.menuTitle }}{{ store.choices.length ? ' · ' + store.choices.length + ' 道菜' : '' }}</button>
 		</view>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
 	import { useSpaceSync } from '@/composables/useSpaceSync'
@@ -88,8 +89,6 @@
 			action: '查看全部', run: () => { categoryKey.value = '全部' }
 		}
 	})
-	const alternate = ref(false)
-	watch(category, () => { alternate.value = !alternate.value })
 	watch(categories, list => {
 		if (!list.some(item => item.key === categoryKey.value)) categoryKey.value = '全部'
 	})
@@ -97,6 +96,10 @@
 		if (category.value === '常点') return store.sample ? ['wings', 'tomato'].includes(dish.id) : dish.favorite || store.choices.some(i => i.id === dish.id)
 		return category.value === '全部' || dish.category === category.value
 	}))
+
+	const { refreshing, pull } = usePullRefresh(async () => {
+		if (store.scope) await store.refresh()
+	})
 </script>
 
 <style scoped>
@@ -120,10 +123,6 @@
 	.inspiration .book { width: 36px; height: 30px; }
 	.miniature image { width: 27px; height: 27px; }
 	.categories .selected { background: var(--tint); color: var(--accent); font-weight: 700; }
-	.list-a { animation: list-a 180ms ease-out; }
-	.list-b { animation: list-b 180ms ease-out; }
-	@keyframes list-a { from { opacity: .45; } to { opacity: 1; } }
-	@keyframes list-b { from { opacity: .45; } to { opacity: 1; } }
 	.bottom { background: #fff; padding: 12px 16px max(18px,env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 	@media (max-height: 745px) {
 		.kitchen .banner { height: 98px; }

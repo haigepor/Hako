@@ -14,6 +14,8 @@ const schema = z.object({
 	OSS_ENABLED: flag,
 	TENCENT_MAP_KEY: z.string().optional(),
 	HAKO_AI_BRIDGE_KEY: z.string().min(32).optional(),
+	COMMAND_CODE_API_KEY: z.string().trim().min(24).optional(),
+	HAKO_AI_FREE_UNTIL: z.iso.datetime({ offset:true }).default('2027-01-01T00:00:00+08:00'),
 	LEDGER_AI_URL: z.url({ protocol: /^https$/ }).optional(),
 	LEDGER_AI_KEY: z.string().optional(),
 	LEDGER_AI_MODEL: z.string().default('hy4-flash'),

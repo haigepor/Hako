@@ -9,7 +9,7 @@
 				</view>
 				<view v-if="items.length" class="list">
 					<view v-for="item in items" :key="item.id" class="row saved">
-						<button class="row grow read" hover-class="pressed" @click="openNote(item.id,true)">
+						<button class="row grow read" hover-class="none" @click="openNote(item.id,true)">
 							<image v-if="item.preview?.cover && !broken[item.id]" class="cover" mode="aspectFill"
 								:src="item.preview.cover" lazy-load @error="broken[item.id] = true" />
 							<view v-else class="center cover"><hako-icon name="book" :color="theme.accent" :size="24" /></view>
@@ -19,21 +19,23 @@
 								<view class="date">{{ item.savedDate }} 收藏</view>
 							</view>
 						</button>
-						<button class="center touch remove" :aria-label="'取消收藏' + (item.preview?.title || item.id)" :disabled="actions.pending[item.id]" @click="remove(item)">
+						<button hover-class="none" class="center touch remove" :aria-label="'取消收藏' + (item.preview?.title || item.id)" :disabled="actions.pending[item.id]" @click="remove(item)">
 							<hako-icon name="bookmarkOn" :color="theme.accent" :size="22" />
 						</button>
 					</view>
 				</view>
-				<view v-if="busy" class="center touch hint">正在读取收藏…</view>
-				<button v-else-if="failed || next" class="center touch more accent" @click="load">{{ failed ? '收藏加载失败，点此重试' : '查看更多收藏' }}</button>
+				<hako-skeleton v-if="busy && !items.length" layout="dish" label="正在读取收藏" />
+				<view v-else-if="busy" class="center touch hint">正在读取收藏…</view>
+				<button hover-class="none" v-else-if="failed || next" class="center touch more accent" @click="load">{{ failed ? '收藏加载失败，点此重试' : '查看更多收藏' }}</button>
 				<travel-prompt v-else-if="!items.length" image="folded-map" title="还没有收藏旅行笔记" action="去发现看看" @press="browse" />
 			</template>
 		</view>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
+	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import { ref, watch } from 'vue'
 	import { onLoad, onReachBottom, onShow, onPageScroll } from '@dcloudio/uni-app'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
@@ -41,7 +43,7 @@
 	import { useTheme } from '@/composables/useTheme'
 	import { useAuthStore } from '@/stores/auth'
 	import { account } from '@/utils/navigation'
-	import { collections, type Collection } from '@/api/discover'
+	import { collections, type Collection } from './discover'
 	import { confirm } from './actions'
 	import { openNote, useNoteActions } from './note-actions'
 	import { travelNoticeAccepted } from './notice'
@@ -86,7 +88,7 @@
 		broken.value = {}
 		next.value = null
 		busy.value = failed.value = false
-		void load()
+		return load()
 	}
 	onLoad(() => {
 		if (!travelNoticeAccepted.value) {
@@ -113,6 +115,10 @@
 			if (actions.states[item.id]?.collected === false) discard(item.id)
 		}
 	})
+
+	usePullRefresh(async () => {
+		await reset()
+	})
 </script>
 
 <style scoped>
@@ -128,5 +134,4 @@
 	.date { font-size: 12px; margin-top: 2px; color: #71717a; }
 	.remove { flex: none; width: 44px; }
 	.more { width: 100%; margin-top: 10px; font-size: 14px; }
-	.pressed { opacity: .8; }
 </style>

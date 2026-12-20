@@ -5,14 +5,14 @@
 				<view class="heading">份量</view>
 				<view v-if="selected" class="muted ellipsis">{{ store.people[selected.person] }}</view>
 			</view>
-			<button class="pill touch soft" aria-label="减少一份" :disabled="portions === 1" @click="portions--"><hako-icon name="minus" :color="theme.accent" /></button>
+			<button hover-class="none" class="pill touch soft" aria-label="减少一份" :disabled="portions === 1" @click="portions--"><hako-icon name="minus" :color="theme.accent" /></button>
 			<text class="count">{{ portions }}</text>
-			<button class="pill touch" aria-label="增加一份" :disabled="portions >= 99" @click="portions++"><hako-icon name="add" color="white" /></button>
+			<button hover-class="none" class="pill touch" aria-label="增加一份" :disabled="portions >= 99" @click="portions++"><hako-icon name="add" color="white" /></button>
 		</view>
 		<view v-if="otherTaste" class="partner muted">{{ store.partner }}：{{ otherTaste }}</view>
 		<view class="heading">我的口味</view>
 		<view class="chips flavors">
-			<button v-for="tag in flavors" :key="tag" class="chip" :class="{ chosen: tags.includes(tag) }" :aria-checked="tags.includes(tag)"
+			<button hover-class="none" v-for="tag in flavors" :key="tag" class="chip" :class="{ chosen: tags.includes(tag) }" :aria-checked="tags.includes(tag)"
 				@click="tags = toggleFlavor(tags, tag)">{{ tags.includes(tag) ? '✓ ' : '' }}{{ tag }}</button>
 		</view>
 		<input v-model="note" class="field" :maxlength="40" :cursor-spacing="72" placeholder="补充说明，如多留一点汤汁" />
@@ -24,13 +24,13 @@
 			<view>这道菜有更新 · 现在是 {{ selected?.portions }} 份</view>
 			<view>我的口味：{{ selected ? tasteText(selected) || '原味' : '' }}</view>
 			<view class="actions">
-				<button class="pill soft" @click="reset">采用新版</button>
-				<button class="pill soft" @click="acceptChanges">保留调整</button>
+				<button hover-class="none" class="pill soft" @click="reset">采用新版</button>
+				<button hover-class="none" class="pill soft" @click="acceptChanges">保留调整</button>
 			</view>
 		</view>
 		<view class="actions">
-			<button class="pill cancel" :disabled="store.writing || changed" @click="remove">取消想吃</button>
-			<button class="pill" hover-class="pressed" :disabled="store.writing || changed" @click="save">保存调整</button>
+			<button hover-class="none" class="pill cancel" :disabled="store.writing || changed" @click="remove">取消想吃</button>
+			<button class="pill" hover-class="none" :disabled="store.writing || changed" @click="save">保存调整</button>
 		</view>
 	</hako-sheet>
 </template>

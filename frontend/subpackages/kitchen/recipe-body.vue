@@ -14,15 +14,15 @@
 			<view class="between section-title">
 				<text>食材用量</text>
 				<view v-if="count && items.length" class="row counter">
-					<button class="touch center less" aria-label="减少用量" :disabled="count <= 1" hover-class="pressed" @click="change(-1)">
+					<button class="touch center less" aria-label="减少用量" :disabled="count <= 1" hover-class="none" @click="change(-1)">
 						<hako-icon name="minus" :size="18" color="#3f3f46" />
 					</button>
 					<text>{{ label }}</text>
-					<button class="touch center plus" aria-label="增加用量" :disabled="count >= 99" hover-class="pressed" @click="change(1)">
+					<button class="touch center plus" aria-label="增加用量" :disabled="count >= 99" hover-class="none" @click="change(1)">
 						<hako-icon name="add" :size="18" color="#3f3f46" />
 					</button>
 				</view>
-				<button v-else-if="editable" class="link" @click="emit('edit','ingredients')">添加食材</button>
+				<button hover-class="none" v-else-if="editable" class="link" @click="emit('edit','ingredients')">添加食材</button>
 			</view>
 			<view v-if="items.length" class="foods">
 				<view v-for="(item,i) in shown" :key="i" class="food">
@@ -32,7 +32,7 @@
 				</view>
 			</view>
 			<view v-else class="muted">添加每份用量，买菜清单会自动汇总。</view>
-			<button v-if="items.length > 8" class="center link expand" @click="expanded = !expanded">
+			<button hover-class="none" v-if="items.length > 8" class="center link expand" @click="expanded = !expanded">
 				{{ expanded ? '收起食材' : '全部 ' + items.length + ' 种食材' }}<hako-icon name="down" :size="16" :color="theme.accent" :class="{ up: expanded }" />
 			</button>
 			<view v-if="count && count !== base" class="notice">{{ editable ? '仅预览用量，菜单仍为 ' + base + ' 份' : '仅预览用量，加入菜谱时保留原始两人份' }}</view>
@@ -41,12 +41,12 @@
 		<view v-if="steps.length || editable" class="block-portion">
 			<view class="between section-title">
 				<text>{{ linked ? '原菜谱步骤' : '烹饪步骤' }}</text>
-				<button v-if="steps.length" class="row link start" hover-class="pressed" @click="start = 0">
+				<button v-if="steps.length" class="row link start" hover-class="none" @click="start = 0">
 					<hako-icon name="book" :size="21" :color="theme.accent" />开始跟做
 				</button>
-				<button v-else class="link" @click="emit('edit','steps')">添加步骤</button>
+				<button hover-class="none" v-else class="link" @click="emit('edit','steps')">添加步骤</button>
 			</view>
-			<button v-for="(step,i) in steps" :key="i" class="row instruction" hover-class="pressed" @click="start = i">
+			<button v-for="(step,i) in steps" :key="i" class="row instruction" hover-class="none" @click="start = i">
 				<text class="center number">{{ i + 1 }}</text>
 				<view class="fill">
 					<view v-if="step.title" class="step-title">{{ step.title }}</view>
@@ -57,8 +57,8 @@
 			</button>
 			<view v-if="!steps.length" class="muted">{{ linked ? '图文做法也可从上方「查看原菜谱」打开。' : '写下每一步的做法，就可以边看边做了。' }}</view>
 			<view v-if="editable" class="row shortcuts">
-				<button v-if="items.length" class="link" @click="emit('edit','ingredients')">编辑食材</button>
-				<button v-if="steps.length" class="link" @click="emit('edit','steps')">{{ linked ? '添加自己的步骤' : '编辑步骤' }}</button>
+				<button hover-class="none" v-if="items.length" class="link" @click="emit('edit','ingredients')">编辑食材</button>
+				<button hover-class="none" v-if="steps.length" class="link" @click="emit('edit','steps')">{{ linked ? '添加自己的步骤' : '编辑步骤' }}</button>
 			</view>
 		</view>
 		<slot />

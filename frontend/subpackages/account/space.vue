@@ -2,38 +2,38 @@
 	<view class="life couple" :class="page" :style="{ '--accent': theme.accent }">
 		<hako-header :title="titles[page]" intercept @back="previous" />
 		<view v-if="space.failed" class="space-unavailable">
-			<image class="house" src="./static/invite.webp" mode="aspectFit" />
+			<image class="house" :src="artwork + 'account/invite.jpg'" mode="aspectFit" />
 			<view class="headline">双人空间加载失败</view>
 			<view class="subtitle">检查网络连接后再试试。</view>
-			<button class="pill" hover-class="pressed" @click="space.refresh()">重新加载</button>
+			<button class="pill" hover-class="none" @click="space.refresh()">重新加载</button>
 		</view>
-		<hako-skeleton v-else-if="!space.signedIn || space.pair === undefined" label="正在读取空间" />
+		<hako-skeleton v-else-if="!space.signedIn || space.pair === undefined" layout="profile" label="正在读取空间" />
 		<template v-else-if="page === 'invite'">
-			<image class="house" src="./static/invite.webp" mode="aspectFit" />
+			<image class="house" :src="artwork + 'account/invite.jpg'" mode="aspectFit" />
 			<view class="headline">一起用 Hako</view>
 			<view class="subtitle">一起选菜，记录两个人的日常</view>
 			<view class="panel ticket">
 				<view>我的邀请码</view>
-				<button v-if="space.invitation && !expired" aria-label="复制邀请码" class="center code" @click="copy">
+				<button hover-class="none" v-if="space.invitation && !expired" aria-label="复制邀请码" class="center code" @click="copy">
 					{{ space.invitation.code }}<view class="copy"><hako-icon name="copy" color="#535967" /></view>
 				</button>
-				<button v-else class="center generate accent" :disabled="busy" @click="generate">{{ busy ? '正在生成…' : expired ? '已过期，重新生成' : '生成邀请码' }}</button>
+				<button hover-class="none" v-else class="center generate accent" :disabled="busy" @click="generate">{{ busy ? '正在生成…' : expired ? '已过期，重新生成' : '生成邀请码' }}</button>
 				<view class="tip" :class="{ accent: copied }">{{ copied ? '邀请码已复制' : expired ? '邀请码已过期' : space.invitation ? '24 小时内有效' : '生成后 24 小时内有效' }}</view>
 			</view>
 			<view class="notice" :class="{ error: error && !sheet }">{{ sheet ? '' : error || feedback }}</view>
 			<view class="invite-actions">
-				<button class="pill" hover-class="pressed" :disabled="busy" @click="share"><image class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" />发给微信好友</button>
-				<button class="center link" @click="inputCode">输入对方的邀请码</button>
+				<button class="pill" hover-class="none" :disabled="busy" @click="share"><image class="wx-mark" src="/static/wechat.png" mode="aspectFit" aria-hidden="true" />发给微信好友</button>
+				<button hover-class="none" class="center link" @click="inputCode">输入对方的邀请码</button>
 			</view>
 		</template>
 		<template v-else-if="page === 'join' && candidate">
 			<view class="center faces">
-				<image class="avatar" mode="aspectFill" :src="candidate.inviter.avatarUrl || '/static/life/yu.webp'" />
+				<image class="avatar" mode="aspectFill" :src="candidate.inviter.avatarUrl || '/static/life/yu.jpg'" />
 				<image class="avatar second" mode="aspectFill" :src="dinner.avatar" />
 				<image class="heart" src="/static/life/heart.png" />
 			</view>
 			<view class="headline ellipsis">{{ candidate.inviter.nickname }}邀请你加入</view>
-			<view class="subtitle">一起拥有一份晚餐菜单</view>
+			<view class="subtitle">请先确认对方身份和共享范围</view>
 			<view class="panel features">
 				<view v-for="item in features" :key="item.title" class="entry row">
 					<view class="center tile"><hako-icon :name="item.icon" :size="29" /></view>
@@ -42,8 +42,8 @@
 			</view>
 			<view class="notice error">{{ error }}</view>
 			<view class="invite-actions">
-				<button class="pill" :disabled="busy" @click="accept">接受邀请</button>
-				<button class="link center" :disabled="busy" @click="home()">暂不加入</button>
+				<button hover-class="none" class="pill" :disabled="busy" @click="accept">接受邀请</button>
+				<button hover-class="none" class="link center" :disabled="busy" @click="home()">暂不加入</button>
 			</view>
 		</template>
 		<template v-else-if="space.pair">
@@ -55,23 +55,23 @@
 				</view>
 				<view class="center names"><text class="ellipsis">{{ dinner.me }}</text><text class="muted">和</text><text class="ellipsis">{{ dinner.partner }}</text></view>
 				<view v-if="space.pair.anniversary" class="center days">在一起<text class="accent">{{ space.pair.daysTogether }}</text>天</view>
-				<button v-else class="center days accent" @click="open('date')">设置恋爱纪念日</button>
-				<image class="scenery" src="/subpackages/account/static/space.webp" mode="aspectFill" />
+				<button hover-class="none" v-else class="center days accent" @click="open('date')">设置恋爱纪念日</button>
+				<image class="scenery" :src="artwork + 'account/space.jpg'" mode="aspectFill" />
 			</template>
 			<view class="panel details">
-				<button class="row entry" @click="open('date')"><hako-icon name="calendar" :color="theme.accent" /><text class="fill">恋爱纪念日</text><text class="muted">{{ date || '未设置' }}</text><hako-icon name="next" :size="15" /></button>
-				<button class="row entry" @click="open('alias')"><hako-icon name="heart" color="#f06482" /><text class="fill">对方的称呼</text><text class="muted alias ellipsis">{{ dinner.partner }}</text><hako-icon name="next" :size="15" /></button>
-				<button v-if="page === 'paired'" class="row entry" @click="page = 'settings'"><hako-icon name="settings" /><text class="fill">空间设置</text><hako-icon name="next" :size="15" /></button>
+				<button hover-class="none" class="row entry" @click="open('date')"><hako-icon name="calendar" :color="theme.accent" /><text class="fill">恋爱纪念日</text><text class="muted">{{ date || '未设置' }}</text><hako-icon name="next" :size="15" /></button>
+				<button hover-class="none" class="row entry" @click="open('alias')"><hako-icon name="heart" color="#f06482" /><text class="fill">对方的称呼</text><text class="muted alias ellipsis">{{ dinner.partner }}</text><hako-icon name="next" :size="15" /></button>
+				<button hover-class="none" v-if="page === 'paired'" class="row entry" @click="page = 'settings'"><hako-icon name="settings" /><text class="fill">空间设置</text><hako-icon name="next" :size="15" /></button>
 			</view>
 			<template v-if="page === 'settings'">
 				<view class="panel options">
-					<button v-for="item in options" :key="item.key" class="between entry" role="switch" :aria-checked="space.pair.settings[item.key]"
+					<button hover-class="none" v-for="item in options" :key="item.key" class="between entry" role="switch" :aria-checked="space.pair.settings[item.key]"
 						:disabled="busy" @click="change({ [item.key]: !space.pair.settings[item.key] })">
 						{{ item.title }}<view class="toggle" :class="{ on: space.pair.settings[item.key] }"><view /></view>
 					</button>
 				</view>
 				<view class="notice">关闭后不再共享个人口味。写在菜单里的本次口味仍然对双方可见。</view>
-				<button class="panel center remove" @click="open('remove')">解除关联</button>
+				<button hover-class="none" class="panel center remove" @click="open('remove')">解除关联</button>
 			</template>
 			<view v-if="!sheet" class="error notice">{{ error }}</view>
 		</template>
@@ -81,29 +81,30 @@
 		<hako-sheet v-else-if="sheet" :title="sheets[sheet]" @close="close">
 			<template v-if="sheet === 'share'">
 				<view class="row card">
-					<image src="./static/share.webp" mode="aspectFill" />
+					<image :src="artwork + 'account/share.jpg'" mode="aspectFill" />
 					<view class="heading">一起用 Hako<view class="muted">邀请码　{{ space.invitation?.code }}</view></view>
 				</view>
 				<view class="center message">通过微信发送这张邀请卡片</view>
 			</template>
 			<template v-if="sheet === 'input'">
 				<input v-model="code" class="code-input" placeholder="输入 6 位邀请码" type="number" :maxlength="6" :disabled="busy" />
-				<view class="between tools"><button class="link" @click="paste">粘贴邀请码</button><button class="link" :disabled="!code" @click="code = ''">清空</button></view>
+				<view class="between tools"><button hover-class="none" class="link" @click="paste">粘贴邀请码</button><button hover-class="none" class="link" :disabled="!code" @click="code = ''">清空</button></view>
 			</template>
 			<view v-if="sheet === 'invalid'" class="message">请核对 6 位邀请码，或请对方重新邀请。</view>
-			<view v-if="sheet === 'remove'" class="message">解除后将停止共享菜单和日常记录。<view>不会删除双方的个人账号。</view></view>
+			<view v-if="sheet === 'remove'" class="message">解除后，你们都无法再查看或编辑原空间的菜单、相册、账本和其他共同内容。<view>原空间会被归档。即使重新配对，也不会恢复旧空间。双方的个人账号仍可使用。</view></view>
 			<view v-if="error" class="error">{{ error }}</view>
 			<view class="decisions">
-				<button v-if="sheet !== 'invalid'" class="pill cancel" :disabled="busy" @click="close">取消</button>
-				<button v-if="sheet === 'share' && nativeShare && !space.demo" class="pill" open-type="share" @click="close">分享给好友</button>
-				<button v-else class="pill" :class="{ destructive: sheet === 'remove' }" :disabled="busy || (sheet === 'input' && code.length !== 6)" @click="confirm">{{ labels[sheet] }}</button>
+				<button hover-class="none" v-if="sheet !== 'invalid'" class="pill cancel" :disabled="busy" @click="close">取消</button>
+				<button hover-class="none" v-if="sheet === 'share' && nativeShare && !space.demo" class="pill" open-type="share" @click="close">分享给好友</button>
+				<button hover-class="none" v-else class="pill" :class="{ destructive: sheet === 'remove' }" :disabled="busy || (sheet === 'input' && code.length !== 6)" @click="confirm">{{ labels[sheet] }}</button>
 			</view>
 		</hako-sheet>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed, onUnmounted, ref, watch } from 'vue'
 	import { onLoad, onShareAppMessage, onShow, onHide } from '@dcloudio/uni-app'
@@ -133,8 +134,9 @@
 	const suggestions = { date: ['2025-06-01','2025-05-20','2025-07-18'], alias: ['阿屿','大厨','小海'] }
 	const options = [{ title: '对方可见我的口味', key: 'shareTaste' }] as const
 	const features = [
-		{ title: '双人厨房', icon: 'pot', description: '一起选菜，共用买菜清单' },
-		{ title: '我们的日常', icon: 'photo', description: '一起保存照片和文字' }
+		{ title: '双人厨房', icon: 'pot', description: '共享菜单、当餐口味和买菜清单' },
+		{ title: '日常与账本', icon: 'wallet', description: '双方可看已发布的日常、共同相册、已入账的共同账单和保留的凭证' },
+		{ title: '纪念日与旅行', icon: 'calendar', description: '共享共同纪念日和双人行程，个人行程不会自动分享' }
 	] as const
 	const page = ref<keyof typeof titles>('invite')
 	const sheet = ref<keyof typeof sheets | ''>('')
@@ -155,7 +157,7 @@
 			busy.value || checking || now.value < nextCheck) return
 		checking = true
 		nextCheck = now.value + 5000
-		try { await space.refresh(true) }
+		try { await space.refresh() }
 		finally { checking = false }
 	}, 1000)
 	onUnmounted(() => clearInterval(timer))
@@ -169,7 +171,7 @@
 	onShareAppMessage(() => {
 		const token = space.invitation?.code
 		if (!token || expired.value || space.demo || page.value !== 'invite') return { title: 'Hako', path: '/pages/index/index' }
-		return { title: '一起用 Hako', path: '/subpackages/account/space?code=' + token, imageUrl: '/subpackages/account/static/share.webp' }
+		return { title: '一起用 Hako', path: '/subpackages/account/space?code=' + token, imageUrl: artwork + 'account/share.jpg' }
 	})
 	onLoad(q => {
 		if (q?.code && /^\d{6}$/.test(q.code)) incoming = q.code
@@ -316,6 +318,10 @@
 			space.update(space.demo ? { ...space.pair!, anniversary: value, daysTogether } : await api.anniversary(id, value))
 		})
 	}
+
+	usePullRefresh(async () => {
+		if (space.signedIn && !space.demo) await space.refresh()
+	})
 </script>
 
 <style scoped>
@@ -338,12 +344,12 @@
 	.faces .avatar { width: 116px; height: 116px; border-width: 3px; box-shadow: 0 4px 11px #466e9821; }
 	.second { margin-left: -9px; }
 	.faces .heart { position: absolute; width: 35px; height: 29px; }
-	.join .faces { margin: 42px 0 33px; }
-	.join .avatar { width: 136px; height: 136px; }
+	.join .faces { margin: 16px 0; }
+	.join .avatar { width: min(25vw,108px); height: min(25vw,108px); }
 	.join .second { margin-left: -5px; }
-	.join .features { margin: 46px 16px 38px; }
-	.features .entry { height: 93px; }
-	.tile { width: 49px; height: 49px; background: var(--tint); border-radius: 14px; }
+	.join .features { margin: 22px 16px 12px; }
+	.features .entry { height: auto; min-height: 82px; padding: 13px 0; box-sizing: border-box; }
+	.tile { flex: none; width: 44px; height: 44px; background: var(--tint); border-radius: 14px; }
 	.features .muted, .card .muted { margin-top: 6px; }
 	.names { gap: 20px; font-weight: 600; font-size: 17px; padding: 0 20px; }
 	.couple .days { gap: 10px; height: 63px; font-size: 24px; font-weight: 600; }
@@ -357,10 +363,11 @@
 	.details { margin-top: 8px; }
 	.alias { max-width: 42%; }
 	.settings .details { margin-top: 22px; }
+	.settings .notice { margin: 10px 22px 0; line-height: 1.6; }
 	.options { margin-top: 20px; }
 	.options .entry { height: 61px; }
 	.toggle { width: 49px; height: 30px; border-radius: 16px; background: #d6d9e1; padding: 2px; box-sizing: border-box; }
-	.toggle view { width: 26px; height: 26px; border-radius: 50%; background: white; box-shadow: 0 2px 4px #0002; transition: transform .18s; }
+	.toggle view { width: 26px; height: 26px; border-radius: 50%; background: white; box-shadow: 0 2px 4px #0002; }
 	.toggle.on { background: var(--accent); }
 	.on view { transform: translateX(19px); }
 	.settings .remove { height: 53px; border-radius: 28px; color: #ef444e; margin-top: 44px; font-size: 16px; font-weight: 600; }

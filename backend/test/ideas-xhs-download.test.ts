@@ -66,6 +66,32 @@ test('同域预览只内联可展示的媒体，拒绝 SVG 和通用二进制', 
 	}
 })
 
+test('视频 CDN 的通用二进制只在同一资源的 MP4 文件头通过校验后允许分段预览', async t => {
+	const url = link('https://sns-video-v6.xhscdn.com/movie').replace('/download?', '/preview?')
+	const head = Buffer.from('000000206674797069736f3500000200', 'hex')
+	let total = 1000
+	t.mock.method(globalThis, 'fetch', async (_: URL, init: RequestInit) => {
+		const range = new Headers(init.headers).get('range')
+		const probe = range === 'bytes=0-15'
+		if (!probe) assert.equal(range, 'bytes=100-102')
+		return new Response(probe ? head : 'abc', { status: 206, headers: {
+			'Content-Type': 'application/octet-stream', 'Content-Length': probe ? '16' : '3',
+			'Content-Range': probe ? 'bytes 0-15/' + total : 'bytes 100-102/1000'
+		} })
+	})
+	const preview = () => app.inject({ url, headers: { range: 'bytes=100-102' } })
+	const ok = await preview()
+	assert.equal(ok.statusCode, 206)
+	assert.equal(ok.headers['content-type'], 'video/mp4')
+	assert.equal(ok.headers['content-range'], 'bytes 100-102/1000')
+	assert.equal(ok.body, 'abc')
+	total = 500
+	assert.equal((await preview()).statusCode, 502)
+	total = 1000
+	head.fill(0)
+	assert.equal((await preview()).statusCode, 502)
+})
+
 test('不跟随跨站重定向，非媒体、超限和上游错误均为 502', async t => {
 	const responses = [Response.redirect('https://example.org'), new Response('text'),
 		new Response('a', { headers: { 'content-type': 'image/png', 'content-length': '300000000' } }),

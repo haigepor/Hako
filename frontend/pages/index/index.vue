@@ -1,41 +1,41 @@
 <template>
 	<view class="life main" :class="background" :style="{ '--accent': theme.accent }">
 		<view v-if="store.tab === 0" class="morning" :style="{ opacity: skyOpacity }" aria-hidden="true">
-			<image class="clouds" src="/static/life/home-sky.webp" mode="scaleToFill" />
-			<image class="vapor" src="/static/life/cloud.webp" mode="scaleToFill" />
+			<image class="clouds" src="/static/life/home-sky.jpg" mode="scaleToFill" />
+			<image class="vapor" src="/static/life/cloud.png" mode="scaleToFill" />
 			<view v-for="n in 7" :key="n" class="meteor" :class="'star-' + n" />
 		</view>
-		<image v-else class="sky tab-backdrop" src="/static/life/morning.webp" mode="scaleToFill" aria-hidden="true" />
+		<image v-else class="sky tab-backdrop" src="/static/life/morning.jpg" mode="scaleToFill" aria-hidden="true" />
 		<hako-header :title="store.tab === 0 ? 'Hako' : store.tab === 2 ? '我们的日常' : tabs[store.tab].label" :brand="store.tab <= 1" :raised="scrolled" root />
 		<view v-if="store.tab === 2 && space.demo && memories.length" class="between timeline-title">
 			<text>我们的日常</text>
-			<button class="pill soft" hover-class="pressed" @click="startRecord">
+			<button class="pill soft" hover-class="none" @click="startRecord">
 				<hako-icon name="add" :size="17" :color="theme.accent" />记录
 			</button>
 		</view>
-		<scroll-view v-if="store.tab === 0 || store.tab === 2" :key="store.tab" scroll-y class="content"
-			:show-scrollbar="false" :lower-threshold="280" @scroll="onScroll($event.detail.scrollTop)" @scrolltolower="store.tab === 0 && ideas.more()">
+		<scroll-view v-if="store.tab === 0 || store.tab === 2" :key="store.tab" scroll-y class="content" refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull"
+			:show-scrollbar="false" :lower-threshold="280" @scroll="onScroll($event.detail.scrollTop)" @scrolltolower="feed?.more()">
 			<home-head v-if="store.tab === 0" :shown="shown" />
 			<view class="journal">
 				<story-feed v-if="store.tab === 2 && !space.demo" :items="stories" :shown="shown" @create="startRecord" />
 				<view v-if="store.tab === 0" class="row journal-title">
 					<text class="fill">我们的日常</text>
-					<button v-if="memories.length" class="center touch" aria-label="发布记录" hover-class="pressed" @click="startRecord">
+					<button v-if="memories.length" class="center touch" aria-label="发布记录" hover-class="none" @click="startRecord">
 						<view class="center publish"><hako-icon name="add" color="#fff" :size="20" /></view>
 					</button>
-					<button v-if="memories.length" class="row touch all" hover-class="pressed" @click="store.tab = 2">全部<hako-icon name="next" :size="15" color="#505970" /></button>
+					<button v-if="memories.length" class="row touch all" hover-class="none" @click="store.tab = 2">全部<hako-icon name="next" :size="15" color="#505970" /></button>
 				</view>
 				<view v-if="memories.length && (store.tab === 0 || space.demo)" class="moments">
-					<button v-for="(item, i) in memories" :key="item.id || i" class="moment" hover-class="pressed" @click="read(item)">
+					<button v-for="(item, i) in memories" :key="item.id || i" class="moment" hover-class="none" @click="read(item)">
 						<view v-if="item.photo" class="moment-image"><hako-photo eager :src="item.photo" /></view>
 						<view v-else class="center words"><hako-icon name="book" :color="theme.accent" :size="30" /></view>
 						<view class="ellipsis">{{ item.title }}</view>
 						<text>{{ item.time }}</text>
 					</button>
 				</view>
-				<hako-skeleton v-else-if="waiting && !memories.length" label="正在加载日常" :rows="1" />
-				<button v-else-if="!memories.length" class="diary-empty" hover-class="pressed" @click="recordsUnavailable ? retryRecords() : startRecord()">
-					<image class="diary-art" src="/static/life/diary.webp" mode="aspectFit" />
+				<hako-skeleton v-else-if="waiting && !memories.length" layout="journal" label="正在加载日常" :rows="1" />
+				<button v-else-if="!memories.length" class="diary-empty" hover-class="none" @click="recordsUnavailable ? retryRecords() : startRecord()">
+					<image class="diary-art" src="/static/life/diary.png" mode="aspectFit" />
 					<view class="diary-title">{{ recordsUnavailable ? '日常加载失败' : '记下第一篇日常' }}</view>
 					<view class="diary-hint">{{ recordsUnavailable ? '检查网络后再试试。' : '拍张照片，写两句日常。' }}</view>
 					<view v-if="recordsUnavailable" class="pill diary-action">
@@ -46,10 +46,10 @@
 						{{ !space.signedIn ? '登录后记录' : !space.pair ? '邀请另一半' : '写第一篇' }}
 					</view>
 				</button>
-				<button v-if="store.tab === 2 && store.moreRecords" class="center more-records" :disabled="store.recordsLoading" @click="store.loadRecords()">
+				<button hover-class="none" v-if="store.tab === 2 && store.moreRecords" class="center more-records" :disabled="store.recordsLoading" @click="store.loadRecords()">
 					{{ store.recordsLoading ? '加载中…' : store.recordsFailed ? '重新加载' : '更早的日常' }}
 				</button>
-				<button v-if="past" class="past" hover-class="pressed" @click="openPast">
+				<button v-if="past" class="past" hover-class="none" @click="openPast">
 					<view v-if="past.photo" class="sky"><hako-photo :src="past.photo" /></view>
 					<view class="scrim between">
 						<view class="fill">
@@ -59,13 +59,15 @@
 						<view class="center circle"><hako-icon name="next" :size="16" color="white" /></view>
 					</view>
 				</button>
-				<idea-feed v-if="store.tab === 0" />
+				<idea-feed v-if="store.tab === 0" ref="feed" />
 			</view>
 		</scroll-view>
-		<toolbox v-else-if="store.tab === 1" :shown="shown" />
-		<scroll-view v-else :key="store.tab" class="content" scroll-y :show-scrollbar="false" @scroll="scrolled = $event.detail.scrollTop > 0">
+		<scroll-view v-else-if="store.tab === 1" class="content" scroll-y refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull" :show-scrollbar="false">
+			<toolbox :shown="shown" />
+		</scroll-view>
+		<scroll-view v-else :key="store.tab" class="content" refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull" scroll-y :show-scrollbar="false" @scroll="scrolled = $event.detail.scrollTop > 0">
 			<view class="profile">
-					<button class="row identity" hover-class="pressed" @click="space.signedIn ? personal('edit') : account('login')">
+					<button class="row identity" hover-class="none" @click="space.signedIn ? personal('edit') : account('login')">
 						<view v-if="!space.signedIn" class="avatar center guest"><hako-icon name="userOn" color="#a2b6d1" :size="49" /></view>
 						<image v-else class="avatar" :src="store.avatar" mode="aspectFill" />
 						<view class="fill">
@@ -73,8 +75,8 @@
 							<view class="muted row">{{ space.signedIn ? '编辑资料' : '登录后同步两个人的日常' }}<hako-icon name="next" :size="14" color="#71717a" /></view>
 						</view>
 					</button>
-					<button class="house" hover-class="pressed" @click="personal('space')">
-						<image class="sky" src="/static/life/house.webp" />
+					<button class="house" hover-class="none" @click="personal('space')">
+						<image class="sky" :src="artwork + 'life/house.jpg'" />
 						<view class="house-copy">
 							<view class="ellipsis">{{ space.pair ? "我和" + store.partner : spaceLabel }}</view>
 							<view v-if="space.pair?.anniversary" class="row">在一起<text>{{ space.pair.daysTogether }}</text>天<hako-icon name="next" :size="13" /></view>
@@ -82,29 +84,30 @@
 						</view>
 					</button>
 				<view v-for="(section, i) in mine" :key="i" class="panel">
-					<button v-for="item in section" :key="item.label" class="entry row" hover-class="pressed" @click="open(item)">
+					<button v-for="item in section" :key="item.label" class="entry row" hover-class="none" @click="open(item)">
 						<hako-icon :name="item.icon" :color="item.color" :size="21" />
 						<text class="fill">{{ item.label }}</text>
 						<hako-icon name="next" color="#71717a" :size="15" />
 					</button>
 				</view>
-				<button v-if="space.demo && store.tab === 3" class="link center exit-demo" @click="space.preview('off')">退出交互预览</button>
+				<button hover-class="none" v-if="space.demo && store.tab === 3" class="link center exit-demo" @click="space.preview('off')">退出交互预览</button>
 			</view>
 		</scroll-view>
 		<hako-gallery v-if="gallery >= 0" class="viewer" :photos="photos" :start="gallery" @close="gallery = -1" />
 		<idea-filters v-if="store.tab === 0 && ideas.panel" />
 		<view class="dock floating-nav">
 			<button v-for="(tab, i) in tabs" :key="tab.label" class="tab center" :aria-selected="i === store.tab"
-				:class="{ chosen: i === store.tab }" hover-class="pressed" @click="store.tab = i">
+				:class="{ chosen: i === store.tab }" hover-class="none" @click="store.tab = i">
 				<hako-icon :name="i === store.tab ? tab.active : tab.icon" :size="23" :color="i === store.tab ? theme.accent : '#384459'" />
 				<text>{{ tab.label }}</text>
 			</button>
 		</view>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed, ref, watch } from 'vue'
 	import { onShow } from '@dcloudio/uni-app'
@@ -128,6 +131,7 @@
 	import { account, kitchen, personal } from '@/utils/navigation'
 
 	const store = useDinner()
+	const feed = ref<InstanceType<typeof IdeaFeed>>()
 	const space = useSpace()
 	const auth = useAuthStore()
 	useSpaceSync('records')
@@ -174,7 +178,7 @@
 	const background = computed(() => ['home', 'tools', 'timeline', 'mine'][store.tab])
 	const ideas = useIdeas()
 	watch([() => store.tab, () => ideas.scope, shown], ([tab, , active]) => {
-		if (tab === 0 && active) void ideas.refresh()
+		if (tab === 0 && active && !refreshing.value) void ideas.refresh()
 	})
 	const previous = ref<Story>()
 	watch([() => store.scope, () => store.tab, shown], async ([scope, tab], old, cleanup) => {
@@ -189,18 +193,18 @@
 			if (active) previous.value = undefined
 		}
 	})
-	const past = computed(() => space.demo ? { photo: '/static/life/lights.webp', title: '第一次一起看灯会' }
+	const past = computed(() => space.demo ? { photo: artwork + 'life/lights.jpg', title: '第一次一起看灯会' }
 		: store.tab === 0 ? previous.value : undefined)
 	function openPast() {
-		if (space.demo) preview('/static/life/lights.webp')
+		if (space.demo) preview(artwork + 'life/lights.jpg')
 		else if (store.scope) kitchen('archive', 'tab=memories')
 	}
 	const records = computed<Array<{ id?: string; title: string; photo: string; time: string; photos?: string[] }>>(() => !space.demo ? store.memories : [
 		...store.memories,
-		{ photo: '/static/life/dinner.webp', title: '两个人的晚餐', time: '昨天 19:20' },
-		{ photo: '/static/life/sea.webp', title: '一起去看海', time: '周日 17:36' },
-		{ photo: '/static/life/flowers.webp', title: '给你带了花', time: '12月12日 16:25' },
-		{ photo: '/static/life/coffee.webp', title: '第一次做拿铁', time: '12月10日 09:08' }
+		{ photo: artwork + 'life/dinner.jpg', title: '两个人的晚餐', time: '昨天 19:20' },
+		{ photo: artwork + 'life/sea.jpg', title: '一起去看海', time: '周日 17:36' },
+		{ photo: artwork + 'life/flowers.jpg', title: '给你带了花', time: '12月12日 16:25' },
+		{ photo: artwork + 'life/coffee.jpg', title: '第一次做拿铁', time: '12月10日 09:08' }
 	])
 	const memories = computed(() => store.tab === 0 ? records.value.slice(0, 2) : records.value)
 	const stories = computed(() => store.memories.filter((item): item is Story => 'views' in item))
@@ -229,7 +233,7 @@
 	}
 
 	const gallery = ref(-1)
-	const photos = computed(() => space.demo ? [...memories.value.map(item => item.photo), '/static/life/lights.webp'] : [])
+	const photos = computed(() => space.demo ? [...memories.value.map(item => item.photo), artwork + 'life/lights.jpg'] : [])
 	watch(photos, list => {
 		if (!list.length) gallery.value = -1
 	})
@@ -244,6 +248,13 @@
 	function preview(photo: string) {
 		gallery.value = photos.value.indexOf(photo)
 	}
+
+	const { refreshing, pull } = usePullRefresh(async () => {
+		if (space.signedIn && !space.demo) await space.refresh()
+		shown.value++
+		await Promise.all([store.tab === 0 ? feed.value?.reload() : undefined,
+			(store.tab === 0 || store.tab === 2) && store.scope ? store.loadRecords(true) : undefined])
+	})
 </script>
 
 <style scoped>
@@ -327,7 +338,7 @@
 		28% { transform: rotate(-14deg) translateX(-540%) scaleX(.85); opacity: 1; }
 		29%, 100% { transform: rotate(-14deg) translateX(-560%) scaleX(.85); opacity: 0; }
 	}
-	.content { animation: hako-dissolve 150ms ease-out; }
+
 	.main .sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 	.content { flex: 1; height: 0; min-height: 0; z-index: 1; }
 	.home .journal {
@@ -347,7 +358,7 @@
 		border-radius: 23px;
 		background: linear-gradient(108deg,#fff 9%,#f4f9ff 56%,#dcecff);
 		box-shadow: inset 0 0 0 1px #ffffffc9, 0 6px 18px #364e840a;
-		transition: transform 150ms ease-out, opacity 150ms ease-out;
+
 	}
 	.main .diary-status { min-height: 152px; gap: 10px; }
 	.main .more-records { height: 48px; color: var(--accent); margin-top: 10px; }
@@ -360,11 +371,7 @@
 		top: 0;
 		width: min(36%,132px);
 		height: 100%;
-		animation: camera-in 360ms cubic-bezier(.2,.8,.24,1) backwards;
-	}
-	@keyframes camera-in {
-		from { opacity: 0; transform: translateY(6px) scale(.94) rotate(-5deg); }
-		to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+
 	}
 	.timeline .diary-empty {
 		background: transparent; box-shadow: none; text-align: center;

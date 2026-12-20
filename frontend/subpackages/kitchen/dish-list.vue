@@ -1,7 +1,7 @@
 <template>
 	<view>
 		<view v-for="dish in dishes" :key="dish.id" class="row dish" :class="{ compact }">
-			<button class="row fill" hover-class="pressed" @click="kitchen('dish', 'id=' + dish.id)">
+			<button class="row fill" hover-class="none" @click="kitchen('dish', 'id=' + dish.id)">
 				<view class="media"><dish-cover :photo="dish.photo" :category="dish.category" /></view>
 				<view class="fill">
 					<view class="name">{{ dish.name }}</view>
@@ -14,7 +14,7 @@
 			</button>
 			<button class="center touch select" :class="{ active: selected[dish.id] }"
 				:aria-label="dish.name + '，' + (selected[dish.id] === 'partner' ? store.partner + '想吃，点此加入' : labels[dish.id] ? labels[dish.id] + '，调整份量和口味' : '加入菜单')"
-				hover-class="pressed" :disabled="store.editingMenu || store.joining.includes(dish.id)" @click="toggle(dish)">
+				hover-class="none" :disabled="store.editingMenu || store.joining.includes(dish.id)" @click="toggle(dish)">
 				<text v-if="store.joining.includes(dish.id)" class="muted">加入中</text>
 				<view v-else-if="!selected[dish.id]" class="center plus"><hako-icon name="add" color="#fff" :size="19" /></view>
 				<template v-else>

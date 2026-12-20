@@ -1,7 +1,7 @@
 <template>
 	<view class="journey-nav floating-nav" :style="{ '--accent': theme.accent }">
 		<button v-for="tab in tabs" :key="tab.id" class="tab" :class="{ chosen: active === tab.id }"
-			:aria-selected="active === tab.id" hover-class="pressed" @click="emit('change', tab.id)">
+			:aria-selected="active === tab.id" hover-class="none" @click="emit('change', tab.id)">
 			<hako-icon :name="tab.icon" :color="active === tab.id ? theme.accent : '#384459'" :size="23" />
 			<text>{{ tab.label }}</text>
 		</button>

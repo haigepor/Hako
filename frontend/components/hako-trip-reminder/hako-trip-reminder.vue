@@ -1,5 +1,5 @@
 <template>
-	<button v-if="state && (state.available || state.enabled)" class="row reminder" hover-class="pressed" :disabled="busy" @click="toggle">
+	<button v-if="state && (state.available || state.enabled)" class="row reminder" hover-class="none" :disabled="busy" @click="toggle">
 		<hako-icon name="bell" :color="state.enabled ? theme.accent : '#65728b'" :size="18" />
 		<text class="fill">出发前一天 20:00 提醒我</text>
 		<text class="accent">{{ state.enabled ? '取消提醒' : '订阅' }}</text>

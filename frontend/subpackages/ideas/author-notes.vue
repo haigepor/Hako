@@ -1,14 +1,16 @@
 <template>
 	<view>
 		<view class="heading">{{ exclude ? '作者的其他笔记' : '全部笔记' }}</view>
+		<hako-skeleton v-if="busy && !items.length" layout="grid" label="正在加载内容" />
 		<hako-xhs-grid :items="visible" />
-		<button v-if="more || limit < posts.length" class="touch center accent" :disabled="busy" @click="next">
+		<button hover-class="none" v-if="more || limit < posts.length" class="touch center accent" :disabled="busy" @click="next">
 			{{ busy ? '正在加载…' : failed ? '笔记加载失败，点此重试' : '加载更多笔记' }}
 		</button>
 		<view v-else-if="!posts.length" class="touch center muted">暂无其他笔记</view>
 	</view>
 </template>
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed, ref, onMounted } from 'vue'
 	import HakoXhsGrid from '@/components/hako-xhs-grid/hako-xhs-grid.vue'
 	import { userNotes } from '@/api/xhs'

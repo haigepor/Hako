@@ -1,5 +1,5 @@
 <template>
-	<button class="prompt" hover-class="pressed" @click="emit('press')">
+	<button class="prompt" hover-class="none" @click="emit('press')">
 		<image class="illustration" :src="art(image)" mode="aspectFit" aria-hidden="true" />
 		<view class="copy">
 			<view class="title">{{ title }}</view>
@@ -25,5 +25,4 @@
 	.copy { flex: 1; min-width: 0; }
 	.title { font-size: 16px; color: #182236; font-weight: 600; }
 	.action { display: flex; align-items: center; gap: 4px; margin-top: 5px; font-size: 14px; font-weight: 500; }
-	.pressed { opacity: .82; transform: scale(.988); }
 </style>

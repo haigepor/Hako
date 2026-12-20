@@ -9,20 +9,21 @@
 			@timeupdate="tick" @error="broken" @fullscreenchange="fullscreen = $event.detail.fullScreen" />
 		<view class="shade" />
 		<view class="row bar" :style="{ top: top + 'px' }">
-			<button class="center touch" hover-class="pressed" aria-label="返回" @click="back"><hako-icon name="back" color="white" :size="24" /></button>
-			<button v-if="item?.author.id" class="row touch creator" hover-class="pressed" @click="openXhs('author', item.author.id)">
+			<button class="center touch" hover-class="none" aria-label="返回" @click="back"><hako-icon name="back" color="white" :size="24" /></button>
+			<button v-if="item?.author.id" class="row touch creator" hover-class="none" @click="openXhs('author', item.author.id)">
 				<image v-if="avatar" class="avatar" :src="avatar" mode="aspectFill" @error="avatar = ''" />
 				<view v-else class="avatar center">{{ initial }}</view>
 				<text class="ellipsis">{{ displayText(item.author.name) }}</text>
 			</button>
 		</view>
-		<view v-if="loading || failure" class="notice">
-			<view>{{ loading ? '正在加载视频…' : failure }}</view>
-			<button v-if="!loading" class="pill" @click="retry">重新加载</button>
-			<button v-if="!loading" class="touch" @click="back">返回</button>
+		<view v-if="loading || failure" class="notice" :class="{ pending: loading }">
+			<hako-skeleton v-if="loading" layout="video" label="正在加载视频" />
+			<view v-else>{{ failure }}</view>
+			<button hover-class="none" v-if="!loading" class="pill" @click="retry">重新加载</button>
+			<button hover-class="none" v-if="!loading" class="touch" @click="back">返回</button>
 		</view>
 		<template v-else-if="item && stream">
-			<button class="stage center" :aria-label="playing ? '暂停' : '播放'" @click="toggle">
+			<button hover-class="none" class="stage center" :aria-label="playing ? '暂停' : '播放'" @click="toggle">
 				<text v-if="buffering" class="wait">缓冲中…</text>
 				<view v-else-if="!playing && (!sheet || sheet === 'comments')" class="center resume">
 					<hako-icon :name="finished ? 'retry' : 'play'" color="white" :size="42" />
@@ -30,12 +31,12 @@
 			</button>
 			<view v-if="sheet === 'comments'" class="compact-controls">
 				<text class="time">{{ clock(elapsed) }} / {{ clock(duration) }}</text>
-				<button class="touch center" :aria-label="muted ? '开启声音' : '静音'" @click="muted = !muted">
+				<button hover-class="none" class="touch center" :aria-label="muted ? '开启声音' : '静音'" @click="muted = !muted">
 					<hako-icon :name="muted ? 'muted' : 'sound'" :size="20" color="white" />
 				</button>
 			</view>
 			<view v-else class="bottom">
-				<button class="caption" aria-label="查看笔记" hover-class="pressed" @click="detail">
+				<button class="caption" aria-label="查看笔记" hover-class="none" @click="detail">
 					<view class="headline">{{ displayText(item.title || body) || '视频笔记' }}</view>
 					<view v-if="item.title && body && body !== item.title" class="ellipsis summary">{{ displayText(body) }}</view>
 					<view v-if="item.tags.length" class="ellipsis tags">#{{ displayText(item.tags.slice(0,3).join('   #')) }}</view>
@@ -48,30 +49,30 @@
 						@changing="position = $event.detail.value" @change="seek($event.detail.value)" />
 				</view>
 				<view class="row playback">
-					<button class="touch center" :aria-label="playing ? '暂停' : '播放'" @click="toggle">
+					<button hover-class="none" class="touch center" :aria-label="playing ? '暂停' : '播放'" @click="toggle">
 						<hako-icon :name="playing ? 'pause' : 'play'" :size="24" color="white" />
 					</button>
 					<text class="fill time">{{ clock(position ?? elapsed) }} / {{ clock(duration) }}</text>
-					<button v-if="streams.length > 1" class="touch quality" @click="quality">{{ stream.quality || '画质' }}⌄</button>
-					<button class="touch center" :aria-label="muted ? '开启声音' : '静音'" @click="muted = !muted">
+					<button hover-class="none" v-if="streams.length > 1" class="touch quality" @click="quality">{{ stream.quality || '画质' }}⌄</button>
+					<button hover-class="none" class="touch center" :aria-label="muted ? '开启声音' : '静音'" @click="muted = !muted">
 						<hako-icon :name="muted ? 'muted' : 'sound'" :size="23" color="white" />
 					</button>
-					<button class="touch center" aria-label="全屏" @click="full"><hako-icon name="overview" :size="22" color="white" /></button>
+					<button hover-class="none" class="touch center" aria-label="全屏" @click="full"><hako-icon name="overview" :size="22" color="white" /></button>
 				</view>
 				<view class="row menu">
-					<button class="action-item" hover-class="pressed" @click="show('comments')">
+					<button class="action-item" hover-class="none" @click="show('comments')">
 						<hako-icon name="chat" color="white" :size="24" />评论 {{ item.stats?.comments ?? '' }}
 					</button>
-					<button class="action-item" :disabled="saving" hover-class="pressed" @click="show('save')">
+					<button class="action-item" :disabled="saving" hover-class="none" @click="show('save')">
 						<hako-icon name="download" color="white" :size="24" />{{ progress || '保存' }}
 					</button>
 					<!-- #ifdef MP-WEIXIN -->
-					<button class="action-item" open-type="share" hover-class="pressed"><hako-icon name="share" color="white" :size="24" />分享</button>
+					<button class="action-item" open-type="share" hover-class="none"><hako-icon name="share" color="white" :size="24" />分享</button>
 					<!-- #endif -->
 					<!-- #ifdef H5 -->
-					<button class="action-item" hover-class="pressed" @click="copy"><hako-icon name="share" color="white" :size="24" />分享</button>
+					<button class="action-item" hover-class="none" @click="copy"><hako-icon name="share" color="white" :size="24" />分享</button>
 					<!-- #endif -->
-					<button class="action-item" hover-class="pressed" @click="show('related')">
+					<button class="action-item" hover-class="none" @click="show('related')">
 						<hako-icon name="video" color="white" :size="24" />相关视频
 					</button>
 				</view>
@@ -82,7 +83,7 @@
 					<view class="grip" />
 					<view class="between">
 						<view class="heading">评论 {{ item.stats?.comments ?? '' }}</view>
-						<button class="center touch" aria-label="关闭评论" hover-class="pressed" @click="close">
+						<button class="center touch" aria-label="关闭评论" hover-class="none" @click="close">
 							<hako-icon name="x" :size="19" />
 						</button>
 					</view>
@@ -94,26 +95,27 @@
 			<hako-sheet v-if="sheet === 'related' || sheet === 'save'" :title="titles[sheet]" @close="close">
 				<scroll-view v-if="sheet === 'related'" class="drawer" scroll-y>
 					<view v-if="fetching" class="touch muted center">正在找相关视频…</view>
-					<button v-else-if="relatedFailed" class="touch accent" @click="find">加载失败，点此重试</button>
+					<button hover-class="none" v-else-if="relatedFailed" class="touch accent" @click="find">加载失败，点此重试</button>
 					<view v-else-if="!candidates.length" class="touch muted center">暂时没有相关视频</view>
-					<button v-for="post in candidates" :key="post.id" class="row option" :disabled="switching" @click="choose(post.id)">
+					<button hover-class="none" v-for="post in candidates" :key="post.id" class="row option" :disabled="switching" @click="choose(post.id)">
 						<image v-if="post.cover" class="thumb" :src="mediaUrl(post.cover)" mode="aspectFill" />
 						<view class="fill">{{ displayText(post.title) || '视频笔记' }}<view class="muted">{{ displayText(post.author.name) }}</view></view>
 						<hako-icon name="play" :color="theme.accent" />
 					</button>
 				</scroll-view>
 				<template v-else>
-					<button class="row option" @click="download('video')"><hako-icon name="video" :color="theme.accent" />保存视频</button>
-					<button v-if="poster" class="row option" @click="download('image',0)"><hako-icon name="photo" />保存封面</button>
-					<button v-if="item.images.length > 1" class="row option" @click="download('image')"><hako-icon name="download" />全部保存（{{ item.images.length }} 张）</button>
+					<button hover-class="none" class="row option" @click="download('video')"><hako-icon name="video" :color="theme.accent" />保存视频</button>
+					<button hover-class="none" v-if="poster" class="row option" @click="download('image',0)"><hako-icon name="photo" />保存封面</button>
+					<button hover-class="none" v-if="item.images.length > 1" class="row option" @click="download('image')"><hako-icon name="download" />全部保存（{{ item.images.length }} 张）</button>
 				</template>
 			</hako-sheet>
 		</template>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
+	import { artwork } from '@/utils/artwork'
 	import { computed, ref, nextTick, getCurrentInstance } from 'vue'
 	import { onHide, onLoad, onShareAppMessage, onShow, onUnload } from '@dcloudio/uni-app'
 	import { mediaUrl, note, related, userInfo, type Note, type LiveCard } from '@/api/xhs'
@@ -201,7 +203,7 @@
 		player = undefined
 	})
 	onShareAppMessage(() => ({
-		title: displayText(item.value?.title || '') || '视频笔记', imageUrl: poster.value || '/static/life/flowers.webp',
+		title: displayText(item.value?.title || '') || '视频笔记', imageUrl: poster.value || artwork + 'life/flowers.jpg',
 		path: '/subpackages/ideas/note?id=' + (item.value?.id || origin)
 	}))
 
@@ -426,6 +428,7 @@
 	.player .stage { position: absolute; inset: 0; width: 100%; height: 100%; }
 	.resume { margin-bottom: 15vh; width: 84px; height: 84px; border-radius: 50%; border: 1px solid #ffffff50; background: #12151b66; backdrop-filter: blur(12px); }
 	.wait { border-radius: 24px; background: #0009; padding: 10px 18px; }
+	.notice.pending { top: 0; }
 	.notice { position: absolute; top: 40%; width: 100%; text-align: center; }
 	.notice .pill { margin: 24px auto 8px; width: 160px; }
 	.bottom { position: absolute; bottom: 0; left: 0; right: 0; }

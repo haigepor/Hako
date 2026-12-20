@@ -1,4 +1,5 @@
-import { computed, ref, shallowRef, watch } from 'vue'
+import { readVersion } from '@/api/read-cache'
+import { ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { search, suggest, trending, type LiveCard, type Sort, type Source } from '@/api/xhs'
 
@@ -77,23 +78,86 @@ const topics: Record<string, string[]> = {
 const pairTitle = /情侣|约会|恋人|双人|二人|两人|两个人|对象|男友|女友|男朋友|女朋友|另一半|夫妻|爱情|纪念日|情人节|七夕|一起做/
 
 export function useDiscovery(category: () => string | null) {
-	const state = useXhsSearch()
+	const items = shallowRef<LiveCard[]>([])
+	const slots = shallowRef<number[]>([])
+	const loading = ref(false)
+	const failed = ref(false)
+	const source = ref<Source>()
+	const hasMore = ref(false)
+	const pages = new Map<string, { rows: LiveCard[]; slots: number[]; source: Source; more: boolean; batch: number; rotation: number; until: number; epoch: number }>()
 	let rotation = 0
-	function refresh(shuffle = false) {
+	let batch = 0
+	let version = 0
+
+	async function load(replace = false) {
 		const topic = category()
-		if (topic === null) return state.reset()
+		if (topic === null || loading.value) return
 		const words = topics[topic || '推荐'] || ['情侣' + topic]
-		if (shuffle) rotation++
-		const term = words[rotation % words.length]
-		return state.run(term, rotation % 2 ? 'latest' : 'general')
+		const index = (rotation + batch) % words.length
+		const current = version
+		const epoch = readVersion()
+		loading.value = true
+		failed.value = false
+		try {
+			const result = await search(words[index], index % 2 ? 'latest' : 'general')
+			if (current !== version) return
+			if (batch && result.source === 'archive') {
+				failed.value = true
+				return
+			}
+			const previous = replace ? [] : items.value
+			const seen = new Set(previous.map(item => item.id))
+			const fresh = unique(result.items).filter(item => !seen.has(item.id) &&
+				(pairTitle.test(item.title) || item.tags.some(tag => pairTitle.test(tag))))
+			// 按累计的 7:3 比例，在新一批里分段随机选插入点。收藏、翻页不重抽旧卡位。
+			const start = previous.length
+			const positions = replace ? [] : [...slots.value]
+			const count = Math.round((start + fresh.length) * 3 / 7) - positions.length
+			for (let i = 0; i < count; i++) {
+				const left = Math.floor(i * fresh.length / count)
+				const right = Math.floor((i + 1) * fresh.length / count)
+				positions.push(start + left + Math.floor(Math.random() * (right - left)))
+			}
+			slots.value = positions
+			items.value = previous.concat(fresh)
+			source.value = result.source
+			batch++
+			hasMore.value = batch < words.length && result.source === 'live'
+			pages.set(topic, { rows: items.value, slots: positions, source: result.source, more: hasMore.value,
+				batch, rotation, until: Date.now() + 120000, epoch })
+		} catch {
+			if (current === version) failed.value = true
+		} finally {
+			if (current === version) loading.value = false
+		}
 	}
-	watch(category, () => {
-		rotation = 0
-		void refresh()
+	function refresh(shuffle = false, keep = false) {
+		version++
+		rotation = shuffle ? rotation + 1 : 0
+		batch = 0
+		if (keep) {
+			loading.value = false
+			return load(true)
+		}
+		items.value = []
+		slots.value = []
+		loading.value = failed.value = hasMore.value = false
+		source.value = undefined
+		return load()
+	}
+	watch(category, topic => {
+		const saved = topic === null ? undefined : pages.get(topic)
+		if (!saved || saved.until <= Date.now() || saved.epoch !== readVersion()) return void refresh()
+		version++
+		items.value = saved.rows
+		slots.value = saved.slots
+		batch = saved.batch
+		rotation = saved.rotation
+		source.value = saved.source
+		hasMore.value = saved.more
+		loading.value = failed.value = false
 	}, { immediate: true })
-	const items = computed(() => state.items.value.filter(item =>
-		pairTitle.test(item.title) || item.tags.some(tag => pairTitle.test(tag))))
-	return { items, loading: state.busy, failed: state.failed, source: state.source, refresh }
+	return { items, slots, loading, failed, source, hasMore, refresh, load }
 }
 
 export function useSuggestions(input: () => string) {

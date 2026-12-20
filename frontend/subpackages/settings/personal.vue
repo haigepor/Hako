@@ -2,11 +2,11 @@
 	<view class="life" :class="section" :style="{ '--accent': theme.accent }">
 		<hako-header :title="titles[section]" />
 		<view v-if="section === 'edit'" class="inset">
-			<button class="center portrait" aria-label="更换头像" @click="dialog = '更换头像'"><image class="avatar" :src="avatar" mode="aspectFill" /><view class="camera center"><hako-icon name="camera" color="#fff" :size="19" /></view></button>
+			<button hover-class="none" class="center portrait" aria-label="更换头像" @click="dialog = '更换头像'"><image class="avatar" :src="avatar" mode="aspectFill" /><view class="camera center"><hako-icon name="camera" color="#fff" :size="19" /></view></button>
 			<view class="panel">
-				<button class="row entry" @click="prompt('修改昵称', nickname)"><text>昵称</text><text class="fill nickname ellipsis">{{ nickname }}</text><hako-icon name="next" :size="15" /></button>
-				<button class="row entry" @click="prompt('选择生日', birthday)"><text class="fill">生日</text>{{ birthLabel }}<hako-icon name="next" :size="15" /></button>
-				<button class="bio" @click="prompt('个性签名', signature)">个性签名<view class="muted">{{ signature || '写一句介绍自己吧' }}</view></button>
+				<button hover-class="none" class="row entry" @click="prompt('修改昵称', nickname)"><text>昵称</text><text class="fill nickname ellipsis">{{ nickname }}</text><hako-icon name="next" :size="15" /></button>
+				<button hover-class="none" class="row entry" @click="prompt('选择生日', birthday)"><text class="fill">生日</text>{{ birthLabel }}<hako-icon name="next" :size="15" /></button>
+				<button hover-class="none" class="bio" @click="prompt('个性签名', signature)">个性签名<view class="muted">{{ signature || '写一句介绍自己吧' }}</view></button>
 			</view>
 		</view>
 		<view v-else-if="section === 'taste'" class="inset">
@@ -17,45 +17,45 @@
 			<view class="panel padded">
 				<view class="heading">口味</view>
 				<view class="chips">
-					<button v-for="item in flavors" :key="item" class="chip" :class="{ chosen: tastes.includes(item) }" @click="toggle(item)">
+					<button hover-class="none" v-for="item in flavors" :key="item" class="chip" :class="{ chosen: tastes.includes(item) }" @click="toggle(item)">
 						{{ item }}<hako-icon v-if="tastes.includes(item)" name="check" :color="theme.accent" :size="16" />
 					</button>
 				</view>
 			</view>
 			<view class="heading avoid">不吃的食材</view>
 			<view class="chips">
-				<button v-for="(item, i) in avoid" :key="item" class="chip danger" @click="avoid.splice(i, 1)">{{ item }}<hako-icon name="x" :size="14" color="#ef444e" /></button>
-				<button class="chip chosen" @click="prompt('添加忌口', '')">添加</button>
+				<button hover-class="none" v-for="(item, i) in avoid" :key="item" class="chip danger" @click="avoid.splice(i, 1)">{{ item }}<hako-icon name="x" :size="14" color="#ef444e" /></button>
+				<button hover-class="none" class="chip chosen" @click="prompt('添加忌口', '')">添加</button>
 			</view>
 			<view class="panel padded">
 				<view class="heading">其他备注</view>
-				<button class="field" @click="prompt('其他备注', preference)">{{ preference || '补充口味偏好' }}</button>
+				<button hover-class="none" class="field" @click="prompt('其他备注', preference)">{{ preference || '补充口味偏好' }}</button>
 			</view>
 		</view>
 		<view v-else-if="section === 'favorites'" class="inset">
-			<view v-if="removed" class="undo row fade-in">
+			<view v-if="removed" class="undo row">
 				<text class="fill ellipsis">已取消收藏「{{ removed.name }}」</text>
-				<button class="touch center" @click="restore">撤销</button>
-				<button class="touch center" aria-label="关闭提示" @click="removed = undefined"><hako-icon name="x" color="#fff" :size="17" /></button>
+				<button hover-class="none" class="touch center" @click="restore">撤销</button>
+				<button hover-class="none" class="touch center" aria-label="关闭提示" @click="removed = undefined"><hako-icon name="x" color="#fff" :size="17" /></button>
 			</view>
 			<view v-if="favorites.length" class="panel">
 				<view v-for="dish in favorites" :key="dish.id" class="row favorite">
-					<button class="row fill" @click="kitchen('dish','id=' + dish.id)">
+					<button hover-class="none" class="row fill" @click="kitchen('dish','id=' + dish.id)">
 						<view class="media" ><hako-photo :src="dish.photo" /></view>
 						<view class="heading ellipsis fill">{{ dish.name }}<view class="muted">{{ dish.minutes ? dish.minutes + ' 分钟' : dish.category }}</view></view>
 					</button>
-					<button class="touch center" aria-label="取消收藏" @click="unmark(dish)"><hako-icon name="heartOn" color="#ef4058" /></button>
+					<button hover-class="none" class="touch center" aria-label="取消收藏" @click="unmark(dish)"><hako-icon name="heartOn" color="#ef4058" /></button>
 				</view>
 			</view>
-			<hako-skeleton v-else-if="store.loading || auth.busy || (space.signedIn && space.pair === undefined && !space.failed)" label="正在加载收藏" />
-			<hako-empty v-else-if="store.failure || space.failed" art="/subpackages/settings/static/favorites.webp"
+			<hako-skeleton v-else-if="store.loading || auth.busy || (space.signedIn && space.pair === undefined && !space.failed)" layout="dish" label="正在加载收藏" />
+			<hako-empty v-else-if="store.failure || space.failed" :art="artwork + 'settings/favorites.png'"
 				title="收藏加载失败" action="重新加载" @action="retryFavorites" />
-			<hako-empty v-else art="/subpackages/settings/static/favorites.webp" title="还没有收藏"
+			<hako-empty v-else :art="artwork + 'settings/favorites.png'" title="还没有收藏"
 				hint="点亮菜品详情里的爱心，喜欢的菜就会留在这里。" action="去双人厨房" @action="kitchen('choose')" />
-			<view v-if="favorites.length" class="footer save"><button class="pill" @click="kitchen('choose')">去双人厨房</button></view>
+			<view v-if="favorites.length" class="footer save"><button hover-class="none" class="pill" @click="kitchen('choose')">去双人厨房</button></view>
 		</view>
 		<view v-else-if="section === 'feedback'" class="inset">
-			<hako-empty v-if="receipt" art="/static/life/diary.webp" title="谢谢你的反馈"
+			<hako-empty v-if="receipt" art="/static/life/diary.png" title="谢谢你的反馈"
 				:hint="'反馈编号 · ' + receipt" action="再写一条" @action="receipt = ''" />
 			<template v-else>
 				<view class="panel feedback">
@@ -63,58 +63,59 @@
 					<view class="muted">{{ feedback.length }} / 500</view>
 				</view>
 				<view class="feedback-hint">反馈仅发送给 Hako 团队。请勿填写密码、验证码或银行卡信息。</view>
-				<button v-if="!space.signedIn && !space.demo" class="pill" @click="account('login','resume=1')">登录后提交</button>
-				<button v-else class="pill" :disabled="saving || !feedback.trim()" @click="submitFeedback">{{ saving ? '提交中…' : '提交反馈' }}</button>
+				<button hover-class="none" v-if="!space.signedIn && !space.demo" class="pill" @click="account('login','resume=1')">登录后提交</button>
+				<button hover-class="none" v-else class="pill" :disabled="saving || !feedback.trim()" @click="submitFeedback">{{ saving ? '提交中…' : '提交反馈' }}</button>
 				<view v-if="sent" class="notice">{{ sent }}</view>
-				<button v-if="sent && !space.demo && feedback" class="link center copy" @click="copyFeedback">复制反馈内容</button>
+				<button hover-class="none" v-if="sent && !space.demo && feedback" class="link center copy" @click="copyFeedback">复制反馈内容</button>
 			</template>
 		</view>
 		<view v-else-if="section === 'tutorial'" class="inset">
 			<view class="row lesson">
 				<view class="fill">今晚吃什么？<view class="muted">从选菜到上桌，一起安排。</view></view>
-				<image src="/static/life/pan.webp" mode="aspectFit" />
+				<image src="/static/life/pan.png" mode="aspectFit" />
 			</view>
 			<view class="panel">
-				<button v-for="item in lessons" :key="item.name" class="entry row" @click="kitchen(item.target)">
+				<button hover-class="none" v-for="item in lessons" :key="item.name" class="entry row" @click="kitchen(item.target)">
 					<hako-icon :name="item.icon" :color="theme.accent" /><text class="fill">{{ item.name }}</text><hako-icon name="next" :size="15" />
 				</button>
 			</view>
-			<view class="footer save"><button class="pill" @click="kitchen('choose')">去双人厨房</button></view>
+			<view class="footer save"><button hover-class="none" class="pill" @click="kitchen('choose')">去双人厨房</button></view>
 		</view>
 		<view v-else class="inset">
 			<view v-for="(list, i) in groups" :key="i" class="panel group">
-				<button v-for="item in list" :key="item.label" class="row entry" @click="help(item.label)">
+				<button hover-class="none" v-for="item in list" :key="item.label" class="row entry" @click="help(item.label)">
 					<hako-icon :name="item.icon" :color="theme.accent" />
 					<text class="fill">{{ item.label }}</text><text class="muted">{{ item.value }}</text><hako-icon name="next" :size="15" />
 				</button>
 			</view>
 			<view v-if="section === 'help'" class="center muted">Hako 使用小米 MiSans 字体</view>
 		</view>
-		<view v-if="section === 'edit' || section === 'taste'" class="footer save"><button class="pill" :disabled="saving" @click="save">{{ saving ? '保存中…' : '保存' }}</button></view>
+		<view v-if="section === 'edit' || section === 'taste'" class="footer save"><button hover-class="none" class="pill" :disabled="saving" @click="save">{{ saving ? '保存中…' : '保存' }}</button></view>
 		<hako-editor v-if="suggestions[dialog]" class="editor" :title="dialog" :initial="value" :suggestions="space.demo || dialog === '添加忌口' ? suggestions[dialog] : []"
 			:date="dialog === '选择生日'" :optional="dialog === '个性签名' || dialog === '其他备注'" :limit="dialog === '个性签名' ? 60 : 32" @close="dialog = ''" @confirm="confirm" />
 		<hako-sheet v-else-if="dialog" :title="dialog" @close="dialog = ''">
 			<template v-if="dialog === '更换头像'">
 				<view v-if="space.demo" class="center samples">
-					<button v-for="(src, i) in portraits" :key="src" :aria-label="'选择头像' + (i + 1)" @click="avatar = src; dialog = ''">
+					<button hover-class="none" v-for="(src, i) in portraits" :key="src" :aria-label="'选择头像' + (i + 1)" @click="avatar = src; dialog = ''">
 						<image :src="src" class="avatar" mode="aspectFill" />
 					</button>
 				</view>
 				<view class="decisions">
-					<button class="pill cancel" @click="dialog = ''">取消</button>
-					<button class="pill soft" @click="photo">从相册选择</button>
+					<button hover-class="none" class="pill cancel" @click="dialog = ''">取消</button>
+					<button hover-class="none" class="pill soft" @click="photo">从相册选择</button>
 				</view>
 			</template>
 			<template v-else>
 				<view class="message">请核对邮箱地址，再检查垃圾邮件。倒计时结束后，可以在验证页面重新发送。</view>
-				<button class="pill" @click="dialog = ''">知道了</button>
+				<button hover-class="none" class="pill" @click="dialog = ''">知道了</button>
 			</template>
 		</hako-sheet>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
@@ -142,7 +143,7 @@
 	const auth = useAuthStore()
 	const upload = imageBatch()
 	const saving = ref(false)
-	const portraits = ['/static/life/man.webp', '/static/life/yu.webp']
+	const portraits = ['/static/life/man.jpg', '/static/life/yu.jpg']
 	const feedback = ref('')
 	const sent = ref('')
 	const receipt = ref('')
@@ -270,7 +271,7 @@
 					const profile = await saveProfile({ nickname: nickname.value.trim(), bio: signature.value || null,
 						birthday: birthday.value || null, ...(avatarImageId ? { avatarImageId } : {}) })
 					auth.user = profile
-					store.$patch({ me: profile.nickname, avatar: profile.avatarUrl || '/static/life/man.webp',
+					store.$patch({ me: profile.nickname, avatar: profile.avatarUrl || '/static/life/man.jpg',
 						birthday: profile.birthday || '', signature: profile.bio || '' })
 				} else store.$patch({ me: nickname.value, avatar: avatar.value, birthday: birthday.value, signature: signature.value })
 			} else {
@@ -281,6 +282,10 @@
 		} catch (e) { showError(e) }
 		finally { saving.value = false }
 	}
+
+	usePullRefresh(async () => {
+		if (section.value === 'favorites' && store.scope) await store.refresh(false)
+	})
 </script>
 
 <style scoped>

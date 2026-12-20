@@ -1,22 +1,23 @@
 <template>
 	<view class="life security" :style="{ '--accent': theme.accent }">
 		<hako-header class="nav" :title="titles[page]" intercept @back="previous" />
-		<hako-skeleton v-if="!space.signedIn" label="正在读取账号" />
+		<hako-skeleton v-if="!space.signedIn" layout="profile" label="正在读取账号" />
 		<view v-else-if="page === 'main'" class="groups">
 			<view v-for="(group,i) in groups" :key="i" class="panel">
-				<button v-for="item in group" :key="item.name" class="entry row" hover-class="pressed" @click="open(item.target)">
-					<image v-if="item.target === 'wechat'" class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" />
+				<button v-for="item in group" :key="item.name" class="entry row" hover-class="none" @click="open(item.target)">
+					<image v-if="item.target === 'wechat'" class="wx-mark" src="/static/wechat.png" mode="aspectFit" aria-hidden="true" />
 					<hako-icon v-else :name="item.icon" :color="item.color" :size="21" />
 					<text class="fill">{{ item.name }}</text>
 					<text class="muted ellipsis value">{{ item.value }}</text>
 					<hako-icon name="next" :size="15" color="#71717a" />
 				</button>
 			</view>
-			<button class="panel center exit" @click="dialog = 'logout'">退出登录</button>
+			<button hover-class="none" class="panel center exit" @click="dialog = 'logout'">退出登录</button>
 			<view v-if="feedback" class="center feedback">{{ feedback }}</view>
 		</view>
 		<view v-else-if="page === 'devices'" class="device-list">
-			<template v-for="section in (reauth ? [] : sections)" :key="section.label">
+			<hako-skeleton v-if="busy && !list.length" layout="profile" label="正在读取登录设备" />
+			<template v-for="section in (reauth || busy && !list.length ? [] : sections)" :key="section.label">
 				<view class="heading">{{ section.label }}</view>
 				<view v-if="section.items.length" class="panel">
 					<view v-for="item in section.items" :key="item.id" class="row entry">
@@ -25,10 +26,10 @@
 							<view class="heading">{{ item.name }}</view>
 							<view class="muted">{{ item.current ? '正在使用' : '上次登录 · ' + item.time }}</view>
 						</view>
-						<button v-if="!item.current" class="touch remove" @click="selected = item; dialog = 'remove'">移除</button>
+						<button hover-class="none" v-if="!item.current" class="touch remove" @click="selected = item; dialog = 'remove'">移除</button>
 					</view>
 				</view>
-				<view v-if="!busy && !error && !section.items.length" class="center panel no-device fade-in">
+				<view v-if="!busy && !error && !section.items.length" class="center panel no-device">
 					<hako-icon name="shield" :size="25" :color="theme.accent" />
 					{{ section.label === '其他设备' ? '暂无其他登录设备' : '未识别当前设备' }}
 				</view>
@@ -37,9 +38,9 @@
 			<view v-if="reauth" class="panel reauth">
 				<view class="heading">请重新验证身份</view>
 				<view class="muted">为保护账号安全，查看登录设备前需要重新登录。</view>
-				<button class="pill" @click="error = ''; dialog = 'logout'">重新登录</button>
+				<button hover-class="none" class="pill" @click="error = ''; dialog = 'logout'">重新登录</button>
 			</view>
-			<button v-else-if="error && !dialog" class="center link" @click="devices">重新加载</button>
+			<button hover-class="none" v-else-if="error && !dialog" class="center link" @click="devices">重新加载</button>
 		</view>
 		<view v-else class="form">
 			<view class="lead">{{ page === 'email' ? '验证新邮箱' : '使用邮箱验证身份' }}</view>
@@ -56,13 +57,13 @@
 				<text v-else-if="!space.demo && page === 'email' && email" class="muted">换绑后所有设备将退出登录，账号和密码不变。</text>
 				<text v-else-if="!space.demo && page === 'password'" class="muted">密码至少 12 位，修改后所有设备需重新登录。</text>
 			</view>
-			<button class="pill" :disabled="busy || otp.length !== 6 || (!space.demo && !password)" @click="submit">{{ busy ? '正在验证…' : '确认修改' }}</button>
+			<button hover-class="none" class="pill" :disabled="busy || otp.length !== 6 || (!space.demo && !password)" @click="submit">{{ busy ? '正在验证…' : '确认修改' }}</button>
 		</view>
 		<view v-if="error && !dialog && !reauth && (page === 'main' || page === 'devices')" class="notice error">{{ error }}</view>
 		<hako-sheet v-if="dialog" :title="reauth ? '退出并重新登录？' : sheets[dialog]" @close="close">
 			<template v-if="dialog === 'wechat'">
 				<view class="row binding">
-					<image class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" /><text class="fill">微信</text><text class="muted">{{ bound ? '已绑定' : '未绑定' }}</text>
+					<image class="wx-mark" src="/static/wechat.png" mode="aspectFit" aria-hidden="true" /><text class="fill">微信</text><text class="muted">{{ bound ? '已绑定' : '未绑定' }}</text>
 				</view>
 				<template v-if="bound && !space.demo">
 					<view v-if="!email" class="message">请先绑定邮箱并设置密码，再从新微信登录此账号。</view>
@@ -75,17 +76,17 @@
 			<view v-else-if="dialog === 'remove'" class="message">下次在这台 {{ selected?.name }} 登录时，需要重新验证。</view>
 			<view v-else class="message">{{ reauth ? '确认后将返回登录页。' : '下次使用时需要重新登录。' }}</view>
 			<view v-if="error" class="error">{{ error }}</view>
-			<button v-if="dialog === 'wechat' && bound && !space.demo && !email" class="pill" @click="close(); open('email')">去绑定邮箱</button>
+			<button hover-class="none" v-if="dialog === 'wechat' && bound && !space.demo && !email" class="pill" @click="close(); open('email')">去绑定邮箱</button>
 			<view v-else class="decisions">
-				<button class="pill cancel" :disabled="busy" @click="close">取消</button>
-				<button class="pill" :class="{ destructive: dialog !== 'wechat' }" :disabled="busy" @click="confirm">{{ dialog === 'wechat' ? (bound ? '更改绑定' : '绑定微信') : dialog === 'remove' ? '移除设备' : reauth ? '重新登录' : '退出登录' }}</button>
+				<button hover-class="none" class="pill cancel" :disabled="busy" @click="close">取消</button>
+				<button hover-class="none" class="pill" :class="{ destructive: dialog !== 'wechat' }" :disabled="busy" @click="confirm">{{ dialog === 'wechat' ? (bound ? '更改绑定' : '绑定微信') : dialog === 'remove' ? '移除设备' : reauth ? '重新登录' : '退出登录' }}</button>
 			</view>
 		</hako-sheet>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed, ref, watch } from 'vue'
 	import { onLoad } from '@dcloudio/uni-app'
@@ -180,7 +181,7 @@
 	}
 	function devices() {
 		page.value = 'devices'
-		void run(async () => {
+		return run(async () => {
 			if (space.demo) {
 				list.value = [{ id: 'phone', name: 'iPhone', current: true, time: '' }]
 				if (space.demoTablet) list.value.push({ id: 'tablet', name: 'iPad', current: false, time: '昨天 20:30' })
@@ -284,6 +285,10 @@
 			dialog.value = ''
 		})
 	}
+
+	usePullRefresh(async () => {
+		if (page.value === 'devices' && !busy.value) await devices()
+	})
 </script>
 
 <style scoped>

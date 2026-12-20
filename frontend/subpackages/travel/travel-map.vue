@@ -5,7 +5,7 @@
 		<view v-for="(row,d) in rows" :key="d" class="diagram-day" :style="{ '--line-color': color(d) }">
 			<view v-if="rows.length > 1" class="diagram-date">第 {{ d+1 }} 天</view>
 			<view v-if="row.length" class="rail" :class="{ connected: !independent }">
-				<button v-for="(item,i) in row" :key="i" class="station" @click="emit('select',item.place,d,item.index)">
+				<button hover-class="none" v-for="(item,i) in row" :key="i" class="station" @click="emit('select',item.place,d,item.index)">
 					<view class="stop-image">
 						<text class="stop-dot">{{ item.label }}</text>
 					</view>
@@ -26,7 +26,7 @@
 		<route-labels v-if="frame" :labels="labels" :arrows="arrows" @select="inspect" />
 		<view v-if="center" class="summary">
 			<view class="legend"><view class="key" :style="{ backgroundColor:color(0) }">{{ independent ? '想去' : days.length>1 ? '全览' : 'DAY '+(dayIndex+1) }}</view>{{ total }} {{ independent ? '处' : '站' }}</view>
-			<button class="expand" :aria-label="expanded ? '收起地图' : '展开地图'" :aria-expanded="expanded" @click="expanded = !expanded">
+			<button hover-class="none" class="expand" :aria-label="expanded ? '收起地图' : '展开地图'" :aria-expanded="expanded" @click="expanded = !expanded">
 				<hako-icon :name="expanded ? 'down' : 'overview'" :size="21" />
 			</button>
 		</view>
@@ -41,7 +41,7 @@
 	import { chooseOverlapping } from './actions'
 	import { dayColor, frameForBounds, fromRegion, routePins, stationLabels, directionArrows, type Frame } from './atlas-geometry'
 	import { useTheme } from '@/composables/useTheme'
-	import type { Day, Place, Point, Road } from '@/api/travel'
+	import type { Day, Place, Point, Road } from './api'
 	import { path } from './guide'
 
 	const props = defineProps({

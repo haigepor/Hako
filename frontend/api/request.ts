@@ -1,4 +1,4 @@
-import { withProgress } from './progress'
+import { cachedRead, invalidateReads, readLifetime } from './read-cache'
 import { clearToken, getToken, saveToken } from '@/utils/session'
 
 export const apiOrigin = __HAKO_LOCAL_API__ || 'https://api.haioup.top'
@@ -33,7 +33,7 @@ async function runCloud(ticket:string) {
 		}
 		response = await wx.cloud.callFunction({ name:'hakoAI',data:{ ticket },config:{ env:environment } })
 	} catch {
-		throw new ApiError(503,'ai_unavailable','云识别未连接，请稍后再试')
+		return request('/ai/resume',v => v,{ method:'POST',data:{ ticket },timeout:45000 })
 	}
 	const data = response.result
 	if (!isRecord(data) || data.ok !== true) {
@@ -45,7 +45,6 @@ async function runCloud(ticket:string) {
 // #endif
 
 type Options = {
-	silent?: boolean
 	cloud?: boolean
 	method?: UniNamespace.RequestOptions['method']
 	data?: Record<string, unknown>
@@ -68,11 +67,22 @@ function header(headers: unknown, name: string) {
 }
 
 export async function request<T>(path: `/${string}`, parse: (value: unknown) => T, options: Options = {}): Promise<T> {
-	const operation = send(path, parse, options)
-	return options.silent ? operation : withProgress(operation)
+	const guest = options.auth === 'public'
+	const reading = (!options.method || options.method === 'GET') && !options.data
+	const ttl = reading && !options.onTask ? readLifetime(path, guest) : 0
+	const fetch = () => send(path, options, raw => raw)
+	if (!ttl) {
+		const value = await send(path, options, parse)
+		if (!reading) invalidateReads()
+		return value
+	}
+	const key = [guest ? 'public' : 'member', options.origin || apiOrigin, !!options.cloud, path].join('|')
+	const persistent = guest && /^\/(ideas\?|maps\/catalog\?|recipes\?)/.test(path) &&
+		!/[?&](q|keyword|seed|spaceId|query)=[^&]/.test(path)
+	return cachedRead(key, ttl, persistent, fetch, parse)
 }
 
-async function send<T>(path: `/${string}`, parse: (value: unknown) => T, options: Options): Promise<T> {
+async function send<T>(path: `/${string}`, options: Options, parse: (raw: unknown) => T) {
 	const auth = options.auth ?? 'required'
 	const token = getToken()
 	const headers: Record<string, string> = {}

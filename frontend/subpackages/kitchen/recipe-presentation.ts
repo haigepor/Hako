@@ -17,9 +17,9 @@ export function recipeMaterials(recipe: Recipe, people: number): Material[] {
 function illustration(id: string, i: number) {
 	if (i >= 4 || !id.startsWith('hako-')) return ''
 	const key = id.slice(5)
-	if (key === 'wings') return kitchenArt + 'step' + i + '.webp'
+	if (key === 'wings') return kitchenArt + 'step' + i + '.jpg'
 	if (['rice','tomato','soup'].includes(key) || (key === 'greens' && i < 3)) {
-		return kitchenArt + 'cook-' + key + '-' + i + '.webp'
+		return kitchenArt + 'cook-' + key + '-' + i + '.jpg'
 	}
 	return ''
 }

@@ -5,7 +5,7 @@
 		<template v-else>
 			<view class="header" :class="{ 'with-add': showHeaderAdd }">
 				<hako-header :title="heading" intercept @back="goBack" />
-				<button v-if="showHeaderAdd" class="add center touch" aria-label="添加日子" hover-class="pressed" @click="sheet = 'add'">
+				<button v-if="showHeaderAdd" class="add center touch" aria-label="添加日子" hover-class="none" @click="sheet = 'add'">
 					<view class="center"><hako-icon name="add" color="#fff" :size="22" /></view>
 				</button>
 			</view>
@@ -14,7 +14,7 @@
 					<view class="illustration"><date-art name="calendar" /></view>
 					<view class="heading">两个人的重要日子</view>
 					<view class="muted">{{ space.signedIn ? '邀请另一半，一起记下生日、周年和约会。' : '登录后，和另一半一起倒数下一个纪念日。' }}</view>
-					<button class="pill" hover-class="pressed" @click="!space.signedIn && incoming ? account('login','resume=1') : personal('space')">
+					<button class="pill" hover-class="none" @click="!space.signedIn && incoming ? account('login','resume=1') : personal('space')">
 						<hako-icon :name="space.signedIn ? 'add' : 'user'" color="#fff" :size="18" />{{ space.signedIn ? '邀请另一半' : '登录' }}
 					</button>
 				</view>
@@ -22,18 +22,18 @@
 					<view class="illustration"><date-art name="calendar" /></view>
 					<view class="heading">暂时无法加载纪念日</view>
 					<view class="muted">{{ error || '双人空间连接失败' }}</view>
-					<button class="pill soft" hover-class="pressed" @click="retry"><hako-icon name="retry" :color="theme.accent" :size="17" />重新加载</button>
+					<button class="pill soft" hover-class="none" @click="retry"><hako-icon name="retry" :color="theme.accent" :size="17" />重新加载</button>
 				</view>
-				<hako-skeleton v-else label="正在加载纪念日" />
+				<hako-skeleton v-else layout="dates" label="正在加载纪念日" />
 			</view>
 			<view v-else class="inset">
-				<button v-if="error" class="error touch" @click="retry">{{ error }} · 重试</button>
+				<button hover-class="none" v-if="error" class="error touch" @click="retry">{{ error }} · 重试</button>
 				<template v-if="current">
 					<date-banner :item="current" :photo="photoPath(current.coverImageId)" full />
 					<view v-if="current.tripId" class="between section">
-						<text class="heading">已关联的安排</text><button class="row muted touch" @click="link">更换<hako-icon name="next" color="#68768b" :size="15" /></button>
+						<text class="heading">已关联的安排</text><button hover-class="none" class="row muted touch" @click="link">更换<hako-icon name="next" color="#68768b" :size="15" /></button>
 					</view>
-					<button v-if="current.tripId" class="panel row trip" @click="visitTrip">
+					<button hover-class="none" v-if="current.tripId" class="panel row trip" @click="visitTrip">
 						<view class="thumb"><date-art name="case" /></view>
 						<view class="fill">
 							<view class="ellipsis strong">{{ current.tripTitle }}</view>
@@ -44,13 +44,13 @@
 					<view v-if="current.days === 0 || records.length || recordError" class="journal">
 						<view class="heading section">我们的日常</view>
 						<view class="panel">
-							<button v-if="recordError" class="link touch" @click="readRecords">{{ recordError }} · 重试</button>
-							<button v-else-if="!records.length && current.days === 0" class="line row" @click="journal()">
+							<button hover-class="none" v-if="recordError" class="link touch" @click="readRecords">{{ recordError }} · 重试</button>
+							<button hover-class="none" v-else-if="!records.length && current.days === 0" class="line row" @click="journal()">
 								<view class="tool center"><hako-icon name="edit" :color="theme.accent" :size="17" /></view>
 								<view class="fill">记录这一天<view class="muted">写下你们想留住的瞬间</view></view>
 								<hako-icon name="next" :size="15" />
 							</button>
-							<button v-for="story in records" :key="story.id" class="line row" @click="journal(story.id,story.day)">
+							<button hover-class="none" v-for="story in records" :key="story.id" class="line row" @click="journal(story.id,story.day)">
 								<view class="tool center"><hako-icon name="book" :color="theme.accent" :size="17" /></view>
 								<view class="fill"><view class="ellipsis">{{ story.title || '照片记录' }}</view><text class="muted">{{ format(story.day) }}</text></view>
 								<hako-icon name="next" :size="15" />
@@ -58,32 +58,32 @@
 						</view>
 					</view>
 					<view class="panel details">
-						<button v-if="current.id === 'love'" class="between line" @click="love">
+						<button hover-class="none" v-if="current.id === 'love'" class="between line" @click="love">
 							在一起的日子<text class="fill quiet">{{ format(current.startDate) }}</text><hako-icon name="next" :size="15" color="#8591a7" />
 						</button>
 						<view v-else class="between line">{{ current.kind === 'countdown' ? '目标日期' : '起始日期' }}<text class="quiet">{{ format(current.startDate) }}</text></view>
 						<view class="between line">重复<text class="quiet">{{ repeats[current.cadence] }}</text></view>
-						<button v-if="current.location" class="between line" @click="openMap">
+						<button hover-class="none" v-if="current.location" class="between line" @click="openMap">
 							<hako-icon name="pin" :size="17" />地点<text class="fill quiet place">{{ current.location.name }}</text><hako-icon name="next" :size="15" color="#8591a7" />
 						</button>
-						<button v-if="current.days >= 0 && current.enabled" class="between line" @click="sheet = 'reminder'">
+						<button hover-class="none" v-if="current.days >= 0 && current.enabled" class="between line" @click="sheet = 'reminder'">
 							提醒我<text class="fill quiet">{{ describe(settings(current)) }}{{ current.dueAt ? ' · ' + settings(current).time : '' }}</text><hako-icon name="next" :size="15" color="#8591a7" />
 						</button>
 						<view class="between line">置顶<date-toggle label="置顶" :checked="current.pinned" :disabled="busy" @toggle="patch(current, { pinned: !current.pinned })" /></view>
-						<button v-if="current.id === 'love'" class="between line" @click="selected = ''; mode = 'miles'">
+						<button hover-class="none" v-if="current.id === 'love'" class="between line" @click="selected = ''; mode = 'miles'">
 							恋爱里程碑<text class="fill quiet">{{ nextMile || '设置' }}</text><hako-icon name="next" :size="15" color="#8591a7" />
 						</button>
 					</view>
 					<view class="hint" v-if="current.id === 'love'">日期来自情侣空间，修改后会同步更新周年。</view>
-					<button v-if="!current.tripId" class="panel row trip details" @click="link">
+					<button hover-class="none" v-if="!current.tripId" class="panel row trip details" @click="link">
 						<hako-icon name="case" :size="18" />关联旅行<text class="fill quiet">选择行程</text><hako-icon name="next" :size="15" color="#8591a7" />
 					</button>
 					<view class="footer save actions">
-						<button class="pill" :class="{ soft: current.days === 0 || current.tripId }" @click="edit(current)">
+						<button hover-class="none" class="pill" :class="{ soft: current.days === 0 || current.tripId }" @click="edit(current)">
 							<hako-icon name="edit" :size="17" :color="current.days === 0 || current.tripId ? theme.accent : '#fff'" />编辑纪念日
 						</button>
-						<button v-if="current.days === 0" class="pill" @click="journal()">记录这一天</button>
-						<button v-else-if="current.tripId" class="pill" @click="visitTrip">查看行程</button>
+						<button hover-class="none" v-if="current.days === 0" class="pill" @click="journal()">记录这一天</button>
+						<button hover-class="none" v-else-if="current.tripId" class="pill" @click="visitTrip">查看行程</button>
 					</view>
 				</template>
 				<template v-else-if="mode === 'miles'">
@@ -96,7 +96,7 @@
 					<view class="section heading">显示在首页</view>
 					<view class="panel">
 						<view v-for="item in data.milestones" :key="item.id" class="row line">
-							<button class="between touch fill" @click="selected = item.id">
+							<button hover-class="none" class="between touch fill" @click="selected = item.id">
 								{{ item.id.slice(5) }} 天<text class="fill quiet">{{ format(item.eventDate) }}</text><hako-icon name="next" :size="15" color="#8591a7" />
 							</button>
 							<date-toggle :label="item.title" :checked="item.enabled" :disabled="busy || item.days < 0" @toggle="patch(item, { enabled: !item.enabled })" />
@@ -111,23 +111,23 @@
 						<text class="muted">先记下你们在一起的那天吧</text>
 					</view>
 					<view class="panel">
-						<button class="line row" @click="love">
+						<button hover-class="none" class="line row" @click="love">
 							<view class="thumb"><date-art name="hearts" /></view>
 							<view class="fill strong">设置恋爱日期<view class="muted">自动计算周年和恋爱里程碑</view></view>
 							<hako-icon name="next" :size="16" />
 						</button>
-						<button class="line row" @click="sheet = 'add'">
+						<button hover-class="none" class="line row" @click="sheet = 'add'">
 							<view class="thumb"><date-art name="cake" /></view>
 							<view class="fill strong">添加生日或纪念日<view class="muted">选择日期，设置自己的提醒</view></view>
 							<hako-icon name="next" :size="16" />
 						</button>
 					</view>
-					<button v-if="data.archived.length" class="link center archived" @click="mode = 'archive'">已归档<hako-icon name="next" :size="14" :color="theme.accent" /></button>
+					<button hover-class="none" v-if="data.archived.length" class="link center archived" @click="mode = 'archive'">已归档<hako-icon name="next" :size="14" :color="theme.accent" /></button>
 				</template>
 				<template v-else>
-					<view v-if="home && lead" role="button" :aria-label="'查看' + lead.title" hover-class="pressed" @click="selected = lead.id">
+					<view v-if="home && lead" role="button" :aria-label="'查看' + lead.title" hover-class="none" @click="selected = lead.id">
 						<date-banner :item="lead" :photo="photoPath(lead.coverImageId)">
-							<button class="row remind" @click.stop="shortcut">
+							<button hover-class="none" class="row remind" @click.stop="shortcut">
 								<view class="row">
 									<hako-icon :name="lead.days === 0 ? 'edit' : 'bell'" color="#cf284f" :size="15" />
 									{{ lead.days === 0 ? '记录这一天' : lead.dueAt ? describe(settings(lead)) + '提醒我' : '设置提醒' }}
@@ -138,15 +138,15 @@
 					</view>
 					<view v-if="home" class="between section">
 						<text class="heading">接下来的日子</text>
-						<button class="muted touch row" @click="mode = 'archive'; filter = ''">已归档<hako-icon name="next" color="#68768b" :size="15" /></button>
+						<button hover-class="none" class="muted touch row" @click="mode = 'archive'; filter = ''">已归档<hako-icon name="next" color="#68768b" :size="15" /></button>
 					</view>
 					<view v-if="options.length" class="row tabs">
-						<button v-for="tab in filters" :key="tab.label" class="fill center" :aria-selected="filter === tab.kind" @click="filter = tab.kind">
+						<button hover-class="none" v-for="tab in filters" :key="tab.label" class="fill center" :aria-selected="filter === tab.kind" @click="filter = tab.kind">
 							<text :class="{ chosen: filter === tab.kind }">{{ tab.label }}</text>
 						</button>
 					</view>
 					<view v-if="rows.length" class="panel day-list">
-						<button v-for="item in rows" :key="item.id" class="line row" hover-class="pressed" @click="open(item)">
+						<button v-for="item in rows" :key="item.id" class="line row" hover-class="none" @click="open(item)">
 							<view class="thumb"><date-art :name="item.cover" :photo="photoPath(item.coverImageId)" /></view>
 							<view class="fill">
 								<view class="row day-title">
@@ -171,28 +171,28 @@
 						<view class="small-art"><date-art :name="options.length && filter ? choices[filter].cover : 'calendar'" /></view>
 						<template v-if="options.length && filter">
 							<view class="strong">这里还没有{{ names[filter] }}</view>
-							<button class="link" hover-class="pressed" @click="filter = ''">查看全部</button>
+							<button class="link" hover-class="none" @click="filter = ''">查看全部</button>
 						</template>
 						<template v-else-if="home">
 							<view class="strong">{{ lead ? '还有什么值得期待？' : '还没有接下来的日子' }}</view>
-							<button class="pill soft" hover-class="pressed" @click="sheet = 'add'"><hako-icon name="add" :size="16" :color="theme.accent" />添加日子</button>
+							<button class="pill soft" hover-class="none" @click="sheet = 'add'"><hako-icon name="add" :size="16" :color="theme.accent" />添加日子</button>
 						</template>
 						<template v-else>
 							<view class="heading">{{ mode === 'archive' ? '还没有归档的日子' : '还没有过去的日子' }}</view>
 							<view class="muted">{{ mode === 'archive' ? '归档后，日子会从首页移到这里，随时可以恢复。' : '不重复的日子过后，会留在这里。' }}</view>
-							<button class="pill soft" hover-class="pressed" @click="goBack">回到纪念日</button>
+							<button class="pill soft" hover-class="none" @click="goBack">回到纪念日</button>
 						</template>
 					</view>
 					<view v-if="home" class="between">
-						<button v-if="!hasLove" class="link" @click="love">设置恋爱日期</button>
-						<button v-if="data.past.length" class="link row" @click="mode = 'past'; filter = ''">已过去的日子<hako-icon name="next" :size="14" :color="theme.accent" /></button>
+						<button hover-class="none" v-if="!hasLove" class="link" @click="love">设置恋爱日期</button>
+						<button hover-class="none" v-if="data.past.length" class="link row" @click="mode = 'past'; filter = ''">已过去的日子<hako-icon name="next" :size="14" :color="theme.accent" /></button>
 					</view>
 				</template>
 			</view>
 			<hako-journey-nav v-if="home" active="dates" @change="change" />
 		</template>
 		<hako-sheet v-if="sheet === 'add'" title="添加日子" @close="sheet = ''">
-			<button v-for="type in kinds" :key="type" class="line row" @click="editing = { kind: type }; sheet = ''">
+			<button hover-class="none" v-for="type in kinds" :key="type" class="line row" @click="editing = { kind: type }; sheet = ''">
 				<view class="thumb"><date-art :name="choices[type].cover" /></view>
 				<view class="fill strong">{{ names[type] }}<view class="muted">{{ choices[type].hint }}</view></view>
 				<hako-icon name="next" :size="16" />
@@ -203,26 +203,26 @@
 				<view class="field between">{{ format(start) }}<hako-icon name="calendar" :color="theme.accent" /></view>
 			</picker>
 			<view class="hint">同步至两个人的空间。改期后，双方需要重新订阅周年和里程碑提醒。</view>
-			<button class="pill submit" :disabled="busy" @click="applyLove">保存日期</button>
+			<button hover-class="none" class="pill submit" :disabled="busy" @click="applyLove">保存日期</button>
 		</hako-sheet>
 		<hako-sheet v-if="sheet === 'link' && current" title="关联旅行" @close="sheet = ''">
 			<view v-if="!trips.length" class="no-days">
 				<view class="small-art"><date-art name="case" /></view>
 				<view class="heading">还没有双人行程</view>
 				<view class="muted">新建双人行程，或把个人行程分享给另一半，再回来关联这个日子。</view>
-				<button class="pill" hover-class="pressed" @click="newTrip">前往我的行程</button>
+				<button class="pill" hover-class="none" @click="newTrip">前往我的行程</button>
 			</view>
 			<view v-else class="field accent">仅可关联双人行程。行程改期不影响纪念日。</view>
-			<button v-for="trip in trips" :key="trip.id" class="line row" @click="tripId = trip.id">
+			<button hover-class="none" v-for="trip in trips" :key="trip.id" class="line row" @click="tripId = trip.id">
 				<view class="thumb"><date-art name="case" /></view>
 				<view class="fill"><view class="ellipsis strong">{{ trip.title }}</view><text class="muted">{{ format(trip.startDate) }}</text></view>
 				<hako-icon :name="tripId === trip.id ? 'checkCircle' : 'next'" :color="tripId === trip.id ? theme.accent : '#8995a9'" />
 			</button>
 			<view class="between">
-				<button v-if="trips.length" class="link" @click="newTrip">＋ 新建行程</button>
-				<button v-if="current.tripId" class="link" @click="patch(current, { tripId: null })">解除关联</button>
+				<button hover-class="none" v-if="trips.length" class="link" @click="newTrip">＋ 新建行程</button>
+				<button hover-class="none" v-if="current.tripId" class="link" @click="patch(current, { tripId: null })">解除关联</button>
 			</view>
-			<button v-if="trips.length" class="pill submit" :disabled="!tripId || busy" @click="patch(current, { tripId })">确认关联</button>
+			<button hover-class="none" v-if="trips.length" class="pill submit" :disabled="!tripId || busy" @click="patch(current, { tripId })">确认关联</button>
 		</hako-sheet>
 		<reminder-sheet v-if="sheet === 'reminder' && current" :title="current.title" :initial="settings(current)" :event-date="current.eventDate"
 			@close="sheet = ''" @confirm="confirmReminder" />
@@ -231,9 +231,9 @@
 			<view v-if="sheet === 'ask'" class="notice"><view class="strong">{{ current.title }}</view>{{ describe(pending) }} · {{ pending.time }}，仅向你发送本次提醒。</view>
 			<view v-else class="notice">{{ reason }}<view>纪念日仍保留在小程序中。</view></view>
 			<view class="decisions">
-				<button class="pill cancel" @click="sheet = ''">{{ sheet === 'ask' ? '暂不开启' : '知道了' }}</button>
-				<button v-if="sheet === 'denied' && !auth.user?.wechatBound" class="pill" @click="sheet = ''; account('security')">去绑定微信</button>
-				<button v-else class="pill" :disabled="busy" @click="authorize">{{ sheet === 'ask' ? '去授权' : '重新授权' }}</button>
+				<button hover-class="none" class="pill cancel" @click="sheet = ''">{{ sheet === 'ask' ? '暂不开启' : '知道了' }}</button>
+				<button hover-class="none" v-if="sheet === 'denied' && !auth.user?.wechatBound" class="pill" @click="sheet = ''; account('security')">去绑定微信</button>
+				<button hover-class="none" v-else class="pill" :disabled="busy" @click="authorize">{{ sheet === 'ask' ? '去授权' : '重新授权' }}</button>
 			</view>
 		</hako-sheet>
 		<hako-sheet v-if="action && target" :title="action.label + '这个日子？'" @close="sheet = ''">
@@ -243,22 +243,22 @@
 				重新设置我的提醒<date-toggle label="重新设置我的提醒" :checked="restoreReminder" @toggle="restoreReminder = !restoreReminder" />
 			</view>
 			<view class="decisions">
-				<button class="pill cancel" @click="sheet = ''">取消</button>
-				<button class="pill" :class="{ danger: sheet === 'remove' }" :disabled="busy" @click="applyAction">确认{{ action.label }}</button>
+				<button hover-class="none" class="pill cancel" @click="sheet = ''">取消</button>
+				<button hover-class="none" class="pill" :class="{ danger: sheet === 'remove' }" :disabled="busy" @click="applyAction">确认{{ action.label }}</button>
 			</view>
 		</hako-sheet>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed, ref, watch } from 'vue'
 	import { onLoad, onShow } from '@dcloudio/uni-app'
 	import { anniversary } from '@/api/couples'
-	import { dateRecords, kinds, removeDate, saveReminder, upcomingDates, updateDate, type Change, type Day, type Kind, type Reminder } from '@/api/dates'
+	import { dateRecords, kinds, removeDate, saveReminder, upcomingDates, updateDate, type Change, type Day, type Kind, type Reminder } from './api'
 	import { prepareSubscriptions, subscribeDate } from '@/api/notifications'
-	import { travel, type Trip } from '@/api/travel'
+	import { linkableTrips } from './api'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import HakoJourneyNav from '@/components/hako-journey-nav/hako-journey-nav.vue'
@@ -316,7 +316,7 @@
 	const error = ref('')
 	const records = ref<Awaited<ReturnType<typeof dateRecords>>>([])
 	const recordError = ref('')
-	const trips = ref<Trip[]>([])
+	const trips = ref<Awaited<ReturnType<typeof linkableTrips>>>([])
 	const tripId = ref('')
 	const pending = ref<Reminder>({ advance: null, time: '09:00' })
 	const reason = ref('')
@@ -475,7 +475,7 @@
 		const day = current.value
 		if (!day) return
 		try {
-			trips.value = await travel(spaceId.value).trips()
+			trips.value = await linkableTrips(spaceId.value)
 			if (selected.value !== day.id) return
 			tripId.value = day.tripId || ''
 			sheet.value = 'link'
@@ -537,6 +537,12 @@
 			busy.value = false
 		}
 	}
+
+	usePullRefresh(async () => {
+		if (editing.value || busy.value || sheet.value) return
+		await reload()
+		if (selected.value) await readRecords()
+	})
 </script>
 
 <style scoped>
@@ -554,7 +560,6 @@
 	.dates .panel { padding: 0 16px; border-radius: 24px; box-shadow: 0 2px 5px #20335503, 0 6px 18px #20335507; }
 	.dates .line { min-height: 56px; gap: 10px; border-bottom: 1px solid #edf1f7; font-size: 15px; }
 	.dates .line:last-child { border-bottom: 0; }
-	.dates .line:active, .dates .trip:active { opacity: .72; }
 	.dates .thumb { width: 44px; height: 44px; flex-shrink: 0; margin: 15px 0; }
 	.strong { font-weight: 600; font-size: 16px; }
 	.dates .muted { margin-top: 3px; font-size: 13px; line-height: 1.5; color: #68758c; }
@@ -571,11 +576,10 @@
 	.dates .section .muted { margin-top: 0; gap: 3px; }
 	.dates .tabs { gap: 6px; margin-bottom: 8px; }
 	.dates .tabs button { height: 44px; text-align: center; font-size: 14px; color: #415070; }
-	.tabs text { display: block; width: 100%; line-height: 35px; border-radius: 20px; transition: background-color 150ms ease-out; }
+	.tabs text { display: block; width: 100%; line-height: 35px; border-radius: 20px; }
 	.dates .tabs .chosen { color: var(--accent); background: var(--tint); font-weight: 650; }
 	.dates button.remind { min-height: 44px; margin: 7px 0 -5px; }
 	.remind .row { background: #ffffffea; padding: 0 10px; min-height: 32px; border-radius: 20px; color: #cf284f; font-size: 13px; gap: 4px; }
-	.remind:active .row { opacity: .75; }
 	.no-days { text-align: center; padding: 12px 12px 16px; }
 	.no-days .small-art { width: 88px; height: 88px; margin: 0 auto 10px; }
 	.no-days .pill { width: 154px; gap: 5px; height: 44px; margin: 16px auto 0; font-size: 15px; }

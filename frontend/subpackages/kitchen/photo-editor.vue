@@ -4,60 +4,61 @@
 		<view v-if="src" class="crop">
 			<view class="muted">{{ queue.length ? '还有 ' + (queue.length + 1) + ' 张待处理' : '正方形照片' }}</view>
 			<view class="box"><image :src="src" mode="aspectFill" :style="{ transform: 'rotate(' + angle + 'deg)' }" /></view>
-			<view class="center actions"><button class="link" :disabled="busy" @click="angle += 90">旋转</button><button class="link" :disabled="busy || !angle" @click="angle = 0">重置</button></view>
+			<view class="center actions"><button hover-class="none" class="link" :disabled="busy" @click="angle += 90">旋转</button><button hover-class="none" class="link" :disabled="busy || !angle" @click="angle = 0">重置</button></view>
 			<canvas class="output" canvas-id="output" />
 			<view class="footer actions">
-				<button class="pill soft" :disabled="busy" @click="next">{{ queue.length ? '跳过' : '取消' }}</button>
-				<button class="pill" :disabled="busy" @click="crop">{{ busy ? '处理中…' : queue.length ? '保留并继续' : '使用照片' }}</button>
+				<button hover-class="none" class="pill soft" :disabled="busy" @click="next">{{ queue.length ? '跳过' : '取消' }}</button>
+				<button hover-class="none" class="pill" :disabled="busy" @click="crop">{{ busy ? '处理中…' : queue.length ? '保留并继续' : '使用照片' }}</button>
 			</view>
 		</view>
 		<view v-else class="album">
 			<view v-if="items.length" class="panel">
 				<view class="media cover"><hako-photo :src="items[selected]" /></view>
 				<view class="row tools">
-					<button class="link fill center" :disabled="selected === 0" @click="move(0)">{{ selected ? '设为封面' : '当前封面' }}</button>
-					<button class="link fill center" @click="open(true)">更换</button>
-					<button class="link fill center remove" @click="remove">移除</button>
+					<button hover-class="none" class="link fill center" :disabled="selected === 0" @click="move(0)">{{ selected ? '设为封面' : '当前封面' }}</button>
+					<button hover-class="none" class="link fill center" @click="open(true)">更换</button>
+					<button hover-class="none" class="link fill center remove" @click="remove">移除</button>
 				</view>
 			</view>
-			<button v-else class="cover panel center no-cover" hover-class="pressed" @click="open(false)">
-				<image src="/subpackages/kitchen/static/dine.webp" mode="aspectFit" />
+			<button v-else class="cover panel center no-cover" hover-class="none" @click="open(false)">
+				<image :src="artwork + 'kitchen/dine.png'" mode="aspectFit" />
 				<view class="row"><hako-icon name="camera" :color="theme.accent" />添加第一张照片</view>
 				<text class="muted">最多 9 张，第一张用作封面</text>
 			</button>
 			<view v-if="items.length" class="panel gallery">
 				<view class="between heading">菜品照片<text class="muted">{{ items.length }} / 9</text></view>
 				<view class="thumbs">
-					<button v-for="(item,i) in items" :key="item" :aria-label="'第' + (i+1) + '张照片'" :aria-checked="selected === i" @click="selected = i">
+					<button hover-class="none" v-for="(item,i) in items" :key="item" :aria-label="'第' + (i+1) + '张照片'" :aria-checked="selected === i" @click="selected = i">
 						<view class="media"><hako-photo :src="thumbnailPath(item)" /></view>
 						<text v-if="!i" class="badge">封面</text>
 						<view v-if="selected === i" class="outline"><view class="tick center"><hako-icon name="check" color="#fff" :size="15" /></view></view>
 					</button>
-					<button v-if="items.length < 9" class="add" hover-class="pressed" aria-label="添加照片" @click="open(false)">
+					<button v-if="items.length < 9" class="add" hover-class="none" aria-label="添加照片" @click="open(false)">
 						<view class="center media"><hako-icon name="add" :color="theme.accent" :size="24" /><text>添加照片</text></view>
 					</button>
 				</view>
 				<view v-if="items.length > 1" class="between order">
 					<text class="muted">已选第 {{ selected + 1 }} 张</text>
 					<view class="row">
-						<button class="link" :disabled="!selected" @click="move(selected - 1)">前移</button>
-						<button class="link" :disabled="selected === items.length - 1" @click="move(selected + 1)">后移</button>
+						<button hover-class="none" class="link" :disabled="!selected" @click="move(selected - 1)">前移</button>
+						<button hover-class="none" class="link" :disabled="selected === items.length - 1" @click="move(selected + 1)">后移</button>
 					</view>
 				</view>
 				<view v-if="failed" class="error">请核对照片，完成后重新保存菜品。</view>
 			</view>
-			<view v-if="removed" class="between panel undo">已移除一张照片<button class="link" @click="undo">撤销</button></view>
-			<view class="footer"><button class="pill" :disabled="busy" @click="finish">完成</button></view>
+			<view v-if="removed" class="between panel undo">已移除一张照片<button hover-class="none" class="link" @click="undo">撤销</button></view>
+			<view class="footer"><button hover-class="none" class="pill" :disabled="busy" @click="finish">完成</button></view>
 			<hako-sheet v-if="choose" :title="replacing ? '更换照片' : '添加照片'" @close="cancel">
-				<button class="center entry" @click="pick('camera')">拍照</button>
-				<button class="center entry" @click="pick('album')">从相册选择</button>
-				<button class="center entry muted" @click="cancel">取消</button>
+				<button hover-class="none" class="center entry" @click="pick('camera')">拍照</button>
+				<button hover-class="none" class="center entry" @click="pick('album')">从相册选择</button>
+				<button hover-class="none" class="center entry muted" @click="cancel">取消</button>
 			</hako-sheet>
 		</view>
 	</view>
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { thumbnailPath } from '@/api/images'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
 	import { getCurrentInstance, ref, onUnmounted, type PropType } from 'vue'

@@ -5,11 +5,11 @@
 			<input class="field" v-model="name" maxlength="6" placeholder="例如：烘焙" />
 			<view class="heading">选择图标</view>
 			<view class="tiles">
-				<button v-for="symbol in symbols" :key="symbol" class="symbol" :class="{ chosen: symbol === icon }" @click="icon = symbol">{{ symbol }}</button>
+				<button hover-class="none" v-for="symbol in symbols" :key="symbol" class="symbol" :class="{ chosen: symbol === icon }" @click="icon = symbol">{{ symbol }}</button>
 			</view>
 			<view class="between">添加到常用<switch :color="theme.accent" :disabled="quick.length >= 5" :checked="pin" @change="pin = !pin" /></view>
 			<view v-if="quick.length >= 5" class="notice">常用分类已满，可在管理中移出一个。</view>
-			<view class="actions"><button class="pill soft" @click="adding = false">返回</button><button class="pill" :disabled="!name.trim() || busy" @click="save">保存分类</button></view>
+			<view class="actions"><button hover-class="none" class="pill soft" @click="adding = false">返回</button><button hover-class="none" class="pill" :disabled="!name.trim() || busy" @click="save">保存分类</button></view>
 		</template>
 		<template v-else>
 			<view class="between">
@@ -17,47 +17,48 @@
 				<view v-else class="row fill search">
 					<hako-icon name="search" :size="18" color="#64748b" />
 					<input v-model="query" class="fill" placeholder="搜索分类" />
-					<button v-if="query" class="touch center" aria-label="清空分类搜索" @click="query = ''"><hako-icon name="x" :size="16" color="#64748b" /></button>
+					<button hover-class="none" v-if="query" class="touch center" aria-label="清空分类搜索" @click="query = ''"><hako-icon name="x" :size="16" color="#64748b" /></button>
 				</view>
-				<button class="link" @click="manage = !manage">{{ manage ? '返回' : '管理' }}</button>
+				<button hover-class="none" class="link" @click="manage = !manage">{{ manage ? '返回' : '管理' }}</button>
 			</view>
 			<template v-if="manage">
 				<view class="heading">常用分类</view>
 				<view v-if="!quick.length" class="empty-quick muted">从下方添加常用分类，记账时就能直接选。</view>
 				<view v-for="(c,i) in quick" :key="c.name" class="row order" :class="{ chosen: drag === i }">
-					<button class="touch center" @click="c.quick = false"><hako-icon name="minus" color="#ed4051" /></button>
+					<button hover-class="none" class="touch center" @click="c.quick = false"><hako-icon name="minus" color="#ed4051" /></button>
 					<text class="symbol">{{ c.icon }}</text><text class="fill">{{ c.name }}</text>
 					<view class="center touch" @touchstart="begin(i,$event)" @touchmove.stop.prevent="move" @touchend="drag = -1" @touchcancel="drag = -1"><hako-icon name="bars" color="#8a94a4" /></view>
 				</view>
 				<view class="heading">可添加</view>
-				<button v-for="c in others" :key="c.name" class="row order" :disabled="quick.length >= 5" @click="c.quick = true">
+				<button hover-class="none" v-for="c in others" :key="c.name" class="row order" :disabled="quick.length >= 5" @click="c.quick = true">
 					<text class="symbol">{{ c.icon }}</text><text class="fill">{{ c.name }}</text><hako-icon name="add" :color="quick.length >= 5 ? '#aaa' : theme.accent" />
 				</button>
 			</template>
 			<template v-else>
-				<hako-empty v-if="!groups.length" compact art="/subpackages/ledger/static/book.webp"
+				<hako-empty v-if="!groups.length" compact :art="artwork + 'ledger/book.png'"
 					title="没有匹配的分类" hint="换个关键词，或新增分类。" />
 				<view v-for="group in groups" :key="group.title">
 					<view class="heading">{{ group.title }}</view>
 					<view class="tiles">
-						<button v-for="c in group.options" :key="c.name" :class="{ chosen: selected === c.name }" @click="emit('choose',c.name)">
+						<button hover-class="none" v-for="c in group.options" :key="c.name" :class="{ chosen: selected === c.name }" @click="emit('choose',c.name)">
 							<view class="symbol">{{ c.icon }}</view><view>{{ c.name }}</view>
 							<view v-if="selected === c.name" class="tick"><hako-icon name="checkCircle" :size="16" :color="theme.accent" /></view>
 						</button>
 					</view>
 				</view>
 			</template>
-			<button class="pill" :disabled="busy" @click="manage ? save() : adding = true">{{ manage ? '保存排序' : '＋ 新增分类' }}</button>
+			<button hover-class="none" class="pill" :disabled="busy" @click="manage ? save() : adding = true">{{ manage ? '保存排序' : '＋ 新增分类' }}</button>
 		</template>
 	</hako-sheet>
 </template>
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { ref,computed } from 'vue'
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
-	import { ledger,ledgerError,type Month } from '@/api/ledger'
+	import { ledger,ledgerError,type Month } from './api'
 
 	import type { PropType } from 'vue'
 	const props = defineProps({

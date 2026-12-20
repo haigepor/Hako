@@ -2,7 +2,7 @@
 	<view class="prose">
 		<view v-if="heading" class="headline">{{ displayText(heading) }}</view>
 		<text v-if="content" selectable class="body">{{ displayText(long && !expanded ? excerpt + '…' : content) }}</text>
-		<button v-if="long" class="touch accent" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? '收起' : '展开全文' }}</button>
+		<button hover-class="none" v-if="long" class="touch accent" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? '收起' : '展开全文' }}</button>
 		<view v-if="tags.length" class="chips">
 			<text v-for="(tag,i) in tags" :key="i" class="soft tag">#{{ displayText(tag) }}</text>
 		</view>

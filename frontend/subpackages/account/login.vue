@@ -3,26 +3,26 @@
 		<hako-header :title="step === 'done' ? '重置密码' : ''" intercept @back="previous" />
 		<view v-if="space.demo" class="preview">交互预览 · 使用示例资料，不发送邮件</view>
 		<template v-if="step === 'welcome'">
-			<image class="poster" src="./static/welcome.webp" mode="aspectFit" />
+			<image class="poster" :src="artwork + 'account/welcome.jpg'" mode="aspectFit" />
 			<view class="body">
-				<button class="pill wechat" hover-class="pressed" @click="intent('wechat')"><image class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" />微信一键登录</button>
-				<button class="pill soft" hover-class="pressed" @click="go('login')">账号登录</button>
-				<button class="center switcher" @click="go('register')">还没有账号？<text class="accent">注册</text></button>
+				<button class="pill wechat" hover-class="none" @click="intent('wechat')"><image class="wx-mark" src="/static/wechat.png" mode="aspectFit" aria-hidden="true" />微信一键登录</button>
+				<button class="pill soft" hover-class="none" @click="go('login')">账号登录</button>
+				<button hover-class="none" class="center switcher" @click="go('register')">还没有账号？<text class="accent">注册</text></button>
 				<agreement v-model="agreed" />
 			</view>
 		</template>
 		<view v-else-if="step === 'success'" class="result">
-			<image class="house" src="./static/invite.webp" mode="aspectFit" />
+			<image class="house" :src="artwork + 'account/invite.jpg'" mode="aspectFit" />
 			<view class="title">欢迎来到 Hako</view>
 			<view class="summary">账号已创建，邀请另一半一起使用吧。</view>
-			<button class="pill" @click="account('space', '', true)">邀请另一半</button>
-			<button class="link center" @click="home()">稍后再说</button>
+			<button hover-class="none" class="pill" @click="account('space', '', true)">邀请另一半</button>
+			<button hover-class="none" class="link center" @click="home()">稍后再说</button>
 		</view>
 		<view v-else-if="step === 'done'" class="result">
 			<view class="tick center"><hako-icon name="checkCircle" :size="87" :color="theme.accent" /></view>
 			<view class="title">密码已重置</view>
 			<view class="summary">请使用新密码登录</view>
-			<button class="pill" @click="go('login')">返回登录</button>
+			<button hover-class="none" class="pill" @click="go('login')">返回登录</button>
 		</view>
 		<view v-else class="body">
 			<view class="hero">
@@ -38,11 +38,11 @@
 				</view>
 				<view class="between resend">
 					<text v-if="error" class="error">{{ error }}</text>
-					<button v-else class="muted touch" @click="send">{{ seconds ? seconds + ' 秒后重新发送' : '重新发送' }}</button>
-					<button class="link" @click="error = ''; sheet = 'help'">收不到验证码？</button>
+					<button hover-class="none" v-else class="muted touch" @click="send">{{ seconds ? seconds + ' 秒后重新发送' : '重新发送' }}</button>
+					<button hover-class="none" class="link" @click="error = ''; sheet = 'help'">收不到验证码？</button>
 				</view>
-				<button class="pill verify-button" :class="{ pale: otp.length !== 6 }" :disabled="busy" @click="verify">{{ wrong ? '重新输入' : '验证并登录' }}</button>
-				<button class="center link return" @click="go('login')">返回账号登录</button>
+				<button hover-class="none" class="pill verify-button" :class="{ pale: otp.length !== 6 }" :disabled="busy" @click="verify">{{ wrong ? '重新输入' : '验证并登录' }}</button>
+				<button hover-class="none" class="center link return" @click="go('login')">返回账号登录</button>
 			</template>
 			<template v-else>
 				<view class="fields">
@@ -58,32 +58,32 @@
 				<view v-if="step === 'bind'" class="muted hint">绑定后可用微信进入原来的双人空间。</view>
 				<view class="between warning">
 					<text class="error fill">{{ error }}</text>
-					<button v-if="step === 'login'" class="link" @click="go('reset')">忘记密码？</button>
+					<button hover-class="none" v-if="step === 'login'" class="link" @click="go('reset')">忘记密码？</button>
 				</view>
-				<button class="pill" hover-class="pressed" :disabled="busy || auth.busy" @click="intent('submit')">{{ busy ? '处理中…' : actions[step] }}</button>
+				<button class="pill" hover-class="none" :disabled="busy || auth.busy" @click="intent('submit')">{{ busy ? '处理中…' : actions[step] }}</button>
 				<template v-if="step === 'login'">
-					<button class="center switcher" @click="go('register')">还没有账号？<text class="accent">注册</text></button>
-					<button class="center other" @click="intent('wechat')"><image class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" />微信一键登录</button>
+					<button hover-class="none" class="center switcher" @click="go('register')">还没有账号？<text class="accent">注册</text></button>
+					<button hover-class="none" class="center other" @click="intent('wechat')"><image class="wx-mark" src="/static/wechat.png" mode="aspectFit" aria-hidden="true" />微信一键登录</button>
 					<agreement v-model="agreed" />
 				</template>
-				<button v-if="step === 'register'" class="center switcher" @click="go('login')">已有账号？<text class="accent">登录</text></button>
+				<button hover-class="none" v-if="step === 'register'" class="center switcher" @click="go('login')">已有账号？<text class="accent">登录</text></button>
 			</template>
 		</view>
 		<hako-sheet class="overlay" v-if="sheet" :title="sheets[sheet]" @close="close">
 			<view v-if="sheet === 'wechat'" class="identity row">
-				<image class="wx-art" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" />
+				<image class="wx-art" src="/static/wechat.png" mode="aspectFit" aria-hidden="true" />
 				<view class="identity-copy">
 					<view class="identity-title">使用当前微信身份登录 Hako</view>
-					<button class="bind-link accent" hover-class="pressed" :disabled="busy" @click="go('bind')">绑定已有账号</button>
+					<button class="bind-link accent" hover-class="none" :disabled="busy" @click="go('bind')">绑定已有账号</button>
 				</view>
 			</view>
 			<view v-if="sheet === 'consent' || sheet === 'wechat'" class="policy-list">
-				<button class="policy-link row" hover-class="pressed" :disabled="busy" @click="account('legal')">
+				<button class="policy-link row" hover-class="none" :disabled="busy" @click="account('legal')">
 					<hako-icon name="book" :size="20" :color="theme.accent" />
 					<text class="fill">用户协议</text>
 					<hako-icon name="next" :size="16" color="#8b909b" />
 				</button>
-				<button class="policy-link row" hover-class="pressed" :disabled="busy" @click="account('legal','type=privacy')">
+				<button class="policy-link row" hover-class="none" :disabled="busy" @click="account('legal','type=privacy')">
 					<hako-icon name="shield" :size="20" :color="theme.accent" />
 					<text class="fill">隐私政策</text>
 					<hako-icon name="next" :size="16" color="#8b909b" />
@@ -93,15 +93,15 @@
 			<view v-if="sheet === 'help'" class="message">确认邮箱地址正确，并检查垃圾邮件。<view>仍未收到时，可以重新发送。</view></view>
 			<view v-if="error && sheet !== 'consent'" class="error">{{ error }}</view>
 			<view class="decisions">
-				<button class="pill cancel" :disabled="busy" @click="cancel">{{ left[sheet] }}</button>
-				<button class="pill" :disabled="busy" @click="confirm">{{ busy ? '处理中…' : sheet === 'wechat' && agreed ? '微信登录' : right[sheet] }}</button>
+				<button hover-class="none" class="pill cancel" :disabled="busy" @click="cancel">{{ left[sheet] }}</button>
+				<button hover-class="none" class="pill" :disabled="busy" @click="confirm">{{ busy ? '处理中…' : sheet === 'wechat' && agreed ? '微信登录' : right[sheet] }}</button>
 			</view>
 		</hako-sheet>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { computed, ref } from 'vue'
 	import { onLoad } from '@dcloudio/uni-app'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
@@ -122,7 +122,7 @@
 	const space = useSpace()
 	const { busy, run, error, seconds, sendLabel, countdown } = useForm()
 	const headings = { login: '账号登录', bind: '绑定已有账号', register: '注册账号', verify: '邮箱验证', reset: '找回密码' }
-	const pictures = { login: '/subpackages/account/static/login.webp', bind: '/subpackages/account/static/login.webp', register: '/subpackages/account/static/register.webp', verify: '/subpackages/account/static/verify.webp', reset: '/subpackages/account/static/reset.webp' }
+	const pictures = { login: artwork + 'account/login.png', bind: artwork + 'account/login.png', register: artwork + 'account/register.png', verify: artwork + 'account/verify.jpg', reset: artwork + 'account/reset.jpg' }
 	const actions = { login: '登录', register: '注册', bind: '验证并绑定', reset: '重置密码' }
 	const sheets = { consent: '请阅读以下协议', wechat: '微信登录', create: '创建 Hako 账号？', help: '收不到验证码？' }
 	const left = { consent: '暂不同意', wechat: '取消', create: '绑定已有账号', help: '返回' }

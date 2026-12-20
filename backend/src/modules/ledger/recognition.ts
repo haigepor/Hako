@@ -1,4 +1,4 @@
-import type { Flow } from '../cloud-ai.ts'
+import { cloudEnabled, type Flow } from '../cloud-ai.ts'
 import { z } from 'zod'
 import sharp from 'sharp'
 import { config } from '../../config.ts'
@@ -23,7 +23,7 @@ function instruction(categories: Category[]) {
 }
 
 export function recognitionMode(headers: { 'x-hako-ai'?: string | string[]; referer?: string }) {
-	if (headers['x-hako-ai'] === 'cloudbase') return config.HAKO_AI_BRIDGE_KEY ? 'cloud' : null
+	if (headers['x-hako-ai'] === 'cloudbase') return cloudEnabled ? 'cloud' : null
 	if (config.HAKO_AI_BRIDGE_KEY || headers.referer?.startsWith('https://servicewechat.com/')) return null
 	return config.LEDGER_AI_URL && config.LEDGER_AI_KEY || config.LEDGER_OCR_URL && config.LEDGER_OCR_KEY ? 'http' : null
 }

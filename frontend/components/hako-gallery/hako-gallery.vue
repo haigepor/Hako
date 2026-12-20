@@ -1,5 +1,5 @@
 <template>
-	<view class="gallery fade-in">
+	<view class="gallery">
 		<hako-header class="nav" title="" glass intercept @back="emit('close')" />
 		<swiper :current="index" class="full-image" @change="index = $event.detail.current">
 			<swiper-item v-for="(photo,i) in photos" :key="i">
@@ -7,7 +7,7 @@
 			</swiper-item>
 		</swiper>
 		<view v-if="photos.length > 1" class="center strip">
-			<button v-for="(photo,i) in photos" :key="i" :class="{ active: i === index }" :aria-label="'第' + (i + 1) + '张'" @click="index = i">
+			<button hover-class="none" v-for="(photo,i) in photos" :key="i" :class="{ active: i === index }" :aria-label="'第' + (i + 1) + '张'" @click="index = i">
 				<view class="media"><hako-photo :src="thumbnailPath(photo)" /></view>
 			</button>
 		</view>
@@ -33,7 +33,7 @@
 	.gallery .full-image { position: absolute; top: 13%; width: 100%; height: 70%; }
 	.full-image .canvas { width: 100%; height: 100%; }
 	.gallery .strip { position: absolute; bottom: 9%; left: 0; right: 0; gap: 9px; padding: 3px 8px; }
-	.strip button { border-radius: 12px; opacity: .65; transition: opacity 150ms ease-out; }
+	.strip button { border-radius: 12px; opacity: .65; }
 	.strip .active { opacity: 1; outline: 2px solid white; }
 	.strip .media { width: 56px; max-width: 100%; height: 56px; }
 </style>

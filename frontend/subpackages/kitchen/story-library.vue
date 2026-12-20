@@ -2,14 +2,14 @@
 	<hako-sheet title="从共同相册选择" @close="emit('close')">
 		<view v-if="items.length" class="between selection">
 			<text>{{ chosen.length ? '已选 ' + chosen.length + ' 项，按选择顺序添加' : '还可以添加 ' + limit + ' 项' }}</text>
-			<button v-if="chosen.length" class="link" @click="chosen = []">清空选择</button>
+			<button hover-class="none" v-if="chosen.length" class="link" @click="chosen = []">清空选择</button>
 		</view>
 		<scroll-view scroll-y class="album" :class="{ filled: items.length }" @scrolltolower="loadMore">
 			<view v-if="loading && !items.length" class="tiles" aria-label="正在读取相册" aria-busy="true">
 				<view v-for="i in 6" :key="i" class="tile" />
 			</view>
 			<view v-else-if="items.length" class="tiles">
-				<button v-for="photo in items" :key="photo.id" :disabled="used.includes(photo.id)" role="checkbox" :aria-checked="chosen.includes(photo.id)"
+				<button hover-class="none" v-for="photo in items" :key="photo.id" :disabled="used.includes(photo.id)" role="checkbox" :aria-checked="chosen.includes(photo.id)"
 					:aria-label="photo.kind === 'video' ? '选择视频' : '选择照片'" class="tile" @click="toggle(photo.id)">
 					<view class="cover"><hako-photo :src="photo.thumb" /></view>
 					<view v-if="photo.kind === 'video'" class="movie center"><hako-icon name="play" color="#fff" :size="14" />{{ duration(photo.durationMs) }}</view>
@@ -22,19 +22,20 @@
 			</view>
 			<view v-if="loading" class="notice">正在读取相册…</view>
 			<hako-empty v-else-if="failed && !items.length" compact failed title="相册加载失败" action="重新加载" @action="load(true)" />
-			<button v-else-if="failed === 'append' || (!failed && more)" class="link center paging" @click="load()">{{ failed ? '加载失败，点此重试' : '更早的照片和视频' }}</button>
-			<hako-empty v-else-if="!items.length" compact art="/subpackages/kitchen/static/archive-album.webp" title="共同相册还是空的"
+			<button hover-class="none" v-else-if="failed === 'append' || (!failed && more)" class="link center paging" @click="load()">{{ failed ? '加载失败，点此重试' : '更早的照片和视频' }}</button>
+			<hako-empty v-else-if="!items.length" compact :art="artwork + 'kitchen/archive-album.png'" title="共同相册还是空的"
 				hint="发布日常后，照片和视频就会出现在这里。" />
 		</scroll-view>
-		<button v-if="failed === 'refresh' && items.length" class="link center paging" @click="load(true)">相册更新失败，点此重新核对已选内容</button>
+		<button hover-class="none" v-if="failed === 'refresh' && items.length" class="link center paging" @click="load(true)">相册更新失败，点此重新核对已选内容</button>
 		<view class="decisions">
-			<button class="pill cancel" @click="emit('close')">取消</button>
-			<button class="pill" :disabled="loading || failed === 'refresh' || !chosen.length" @click="confirm">添加 {{ chosen.length }}/{{ limit }}</button>
+			<button hover-class="none" class="pill cancel" @click="emit('close')">取消</button>
+			<button hover-class="none" class="pill" :disabled="loading || failed === 'refresh' || !chosen.length" @click="confirm">添加 {{ chosen.length }}/{{ limit }}</button>
 		</view>
 	</hako-sheet>
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { onUnmounted, ref, watch, type PropType } from 'vue'
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'

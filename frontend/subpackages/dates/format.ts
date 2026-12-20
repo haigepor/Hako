@@ -1,4 +1,4 @@
-import type { Day, Reminder } from '@/api/dates'
+import type { Day, Reminder } from './api'
 import { ApiError } from '@/api/request'
 import { message } from '@/api/validation'
 

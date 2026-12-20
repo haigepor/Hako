@@ -8,12 +8,12 @@
 			</view>
 			<view v-if="steps.length > 1" class="between sort-hint">
 				<text class="muted">拖动右侧手柄调整顺序</text>
-				<button v-if="sorting" class="link" @click="sort">恢复顺序</button>
+				<button hover-class="none" v-if="sorting" class="link" @click="sort">恢复顺序</button>
 			</view>
-			<hako-empty v-if="!steps.length" compact art="/subpackages/kitchen/static/steps.webp"
+			<hako-empty v-if="!steps.length" compact :art="artwork + 'kitchen/steps.png'"
 				title="写下第一步" hint="从洗菜、切配或腌制开始吧。" />
 			<view v-for="(item,i) in steps" :key="item.key" class="panel row step" :class="[rowClass(i),{ moving: moving === i }]" :style="{ '--shift': (shifts[i] || 0) + 'px' }">
-				<button class="row fill body" hover-class="pressed" @click="edit(i)">
+				<button class="row fill body" hover-class="none" @click="edit(i)">
 					<view class="media" v-if="item.photo"><hako-photo :src="item.thumbnail || item.photo" /></view>
 					<view class="number center">{{ i+1 }}</view>
 					<view class="fill">
@@ -22,11 +22,11 @@
 						<view v-if="item.minutes" class="accent">{{ item.minutes }} 分钟</view>
 					</view>
 				</button>
-				<button v-if="steps.length > 1" class="touch center drag" :aria-label="i ? '上移第' + (i+1) + '步' : '下移第一步'" @touchstart="start(i,$event)" @touchmove.stop.prevent="drag" @touchend="stop" @touchcancel="stop" @click="moveUp(i)"><view class="bars" /></button>
+				<button hover-class="none" v-if="steps.length > 1" class="touch center drag" :aria-label="i ? '上移第' + (i+1) + '步' : '下移第一步'" @touchstart="start(i,$event)" @touchmove.stop.prevent="drag" @touchend="stop" @touchcancel="stop" @click="moveUp(i)"><view class="bars" /></button>
 			</view>
-			<button v-if="steps.length < 30" class="pill soft add-step" hover-class="pressed" @click="edit(steps.length)"><hako-icon name="add" :color="theme.accent" :size="18" />添加步骤</button>
+			<button v-if="steps.length < 30" class="pill soft add-step" hover-class="none" @click="edit(steps.length)"><hako-icon name="add" :color="theme.accent" :size="18" />添加步骤</button>
 			<view v-else class="notice">最多可添加 30 步</view>
-			<view class="footer"><button class="pill" @click="finish">完成</button></view>
+			<view class="footer"><button hover-class="none" class="pill" @click="finish">完成</button></view>
 		</view>
 		<view v-else class="inset editing">
 			<view class="panel fields">
@@ -34,40 +34,40 @@
 				<input class="heading" v-model="step.title" maxlength="100" placeholder="例如：准备食材" />
 				<view>操作说明 <text class="muted">选填</text></view>
 				<textarea v-model="step.text" maxlength="100" auto-height placeholder="描述这一步的做法" />
-				<view v-if="!step.title && !step.text" class="chips"><button v-for="s in examples" :key="s.title" class="chip" @click="preset(s)">{{ s.title }}</button></view>
+				<view v-if="!step.title && !step.text" class="chips"><button hover-class="none" v-for="s in examples" :key="s.title" class="chip" @click="preset(s)">{{ s.title }}</button></view>
 				<view class="between counter"><text :class="problem ? 'error' : 'muted'">{{ problem || '含名称、说明和计时' }}</text><text class="muted">{{ length }} / 100</text></view>
 			</view>
 			<view class="panel picture">
 				<view v-if="step.photo" class="media"><hako-photo :src="step.photo" /></view>
 				<view v-if="step.photo" class="row">
-					<button class="fill center link" :disabled="picking" @click="photo">更换照片</button>
-					<button class="fill center link remove" :disabled="picking" @click="replace('')">移除照片</button>
+					<button hover-class="none" class="fill center link" :disabled="picking" @click="photo">更换照片</button>
+					<button hover-class="none" class="fill center link remove" :disabled="picking" @click="replace('')">移除照片</button>
 				</view>
-				<button v-else class="center attach" :disabled="picking" @click="photo"><hako-icon name="camera" :color="theme.accent" :size="24" />添加步骤照片</button>
+				<button hover-class="none" v-else class="center attach" :disabled="picking" @click="photo"><hako-icon name="camera" :color="theme.accent" :size="24" />添加步骤照片</button>
 				<view v-if="photoError" class="notice error">照片读取失败，请重新选择。</view>
 			</view>
 			<view class="panel">
 				<view class="between entry">步骤计时<switch :checked="!!step.minutes" :color="theme.accent" @change="step.minutes = step.minutes ? 0 : 5" /></view>
-				<button v-if="step.minutes" class="between entry fade-in" @click="time = step.minutes">计时时长<text class="accent">{{ step.minutes }} 分钟 ›</text></button>
+				<button hover-class="none" v-if="step.minutes" class="between entry" @click="time = step.minutes">计时时长<text class="accent">{{ step.minutes }} 分钟 ›</text></button>
 			</view>
-			<button v-if="index < steps.length" class="link center remove delete" @click="removing = true">删除此步骤</button>
-			<view class="footer"><button class="pill" :disabled="!step.title.trim() || !!problem || picking" @click="save">保存步骤</button></view>
+			<button hover-class="none" v-if="index < steps.length" class="link center remove delete" @click="removing = true">删除此步骤</button>
+			<view class="footer"><button hover-class="none" class="pill" :disabled="!step.title.trim() || !!problem || picking" @click="save">保存步骤</button></view>
 			<hako-sheet v-if="time" title="计时时长" @close="time = 0">
-				<view class="times"><button v-for="n in [1,2,3,5,10,15,20,30]" :key="n" class="chip" :aria-checked="time === n" :class="{chosen: time === n}" @click="time = n">{{ n }} 分钟</button></view>
-				<button class="pill" @click="step.minutes = time; time = 0">完成</button>
+				<view class="times"><button hover-class="none" v-for="n in [1,2,3,5,10,15,20,30]" :key="n" class="chip" :aria-checked="time === n" :class="{chosen: time === n}" @click="time = n">{{ n }} 分钟</button></view>
+				<button hover-class="none" class="pill" @click="step.minutes = time; time = 0">完成</button>
 			</hako-sheet>
 			<hako-sheet v-if="leaving" title="保留这一步的修改？" @close="leaving = false">
 				<view class="decisions">
-					<button class="pill cancel" @click="leaving = false">继续编辑</button>
-					<button class="pill" :disabled="!step.title.trim() || !!problem" @click="save">保存步骤</button>
+					<button hover-class="none" class="pill cancel" @click="leaving = false">继续编辑</button>
+					<button hover-class="none" class="pill" :disabled="!step.title.trim() || !!problem" @click="save">保存步骤</button>
 				</view>
-				<button class="center link remove delete" @click="returnToList">放弃本步修改</button>
+				<button hover-class="none" class="center link remove delete" @click="returnToList">放弃本步修改</button>
 			</hako-sheet>
 			<view v-if="removing" class="confirm center" @touchmove.stop.prevent>
-				<view class="panel pop-in">
+				<view class="panel">
 					<view class="heading">删除此步骤？</view>
 					<view class="muted">其他步骤会保留。</view>
-					<view class="decisions"><button class="pill cancel" @click="removing = false">取消</button><button class="pill destructive" @click="remove">确认删除</button></view>
+					<view class="decisions"><button hover-class="none" class="pill cancel" @click="removing = false">取消</button><button hover-class="none" class="pill destructive" @click="remove">确认删除</button></view>
 				</view>
 			</view>
 		</view>
@@ -75,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-	import { kitchenArt } from '@/utils/artwork'
+	import { artwork, kitchenArt } from '@/utils/artwork'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
 	import { computed, ref, type PropType } from 'vue'
@@ -158,7 +158,7 @@
 	}
 	function photo() {
 		if (!step.value || picking.value) return
-		if (useSpace().demo) return replace(kitchenArt + 'step4.webp')
+		if (useSpace().demo) return replace(kitchenArt + 'step4.jpg')
 		picking.value = true
 		uni.chooseImage({
 			count: 1, sizeType: ['compressed'],

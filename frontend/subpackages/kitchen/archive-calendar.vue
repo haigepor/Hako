@@ -1,17 +1,17 @@
 <template>
 	<view class="calendar panel">
 		<view class="row tools">
-			<button class="row month touch" @click="openPicker">
+			<button hover-class="none" class="row month touch" @click="openPicker">
 				{{ year }}年{{ month }}月<hako-icon name="down" :size="15" />
 			</button>
-			<button class="touch center" aria-label="上个月" @click="jump(year,month-1)"><hako-icon name="back" :size="18" /></button>
-			<button class="touch center" @click="emit('pick',today)"><text class="now">今天</text></button>
-			<button class="touch center" aria-label="下个月" :disabled="lastMonth" @click="jump(year,month+1)"><hako-icon name="next" :size="18" /></button>
+			<button hover-class="none" class="touch center" aria-label="上个月" @click="jump(year,month-1)"><hako-icon name="back" :size="18" /></button>
+			<button hover-class="none" class="touch center" @click="emit('pick',today)"><text class="now">今天</text></button>
+			<button hover-class="none" class="touch center" aria-label="下个月" :disabled="lastMonth" @click="jump(year,month+1)"><hako-icon name="next" :size="18" /></button>
 		</view>
 		<view class="grid">
 			<text v-for="name in week" :key="name" class="weekday">{{ name }}</text>
 			<view v-for="offset in first" :key="'offset'+offset" />
-			<button v-for="cell in cells" :key="cell.date" class="cell center" :disabled="cell.date > today"
+			<button hover-class="none" v-for="cell in cells" :key="cell.date" class="cell center" :disabled="cell.date > today"
 				:aria-label="cell.description" :aria-selected="day === cell.date" @click="emit('pick',cell.date)">
 				<text class="digit" :class="{ today: today === cell.date, selected: day === cell.date }">{{ cell.number }}</text>
 				<view v-if="counts[cell.date]" class="dot" aria-hidden="true" />
@@ -20,17 +20,17 @@
 	</view>
 	<hako-sheet v-if="showPicker" title="选择月份" @close="showPicker = false">
 		<view class="row center year">
-			<button class="touch center" aria-label="上一年" @click="pickYear--"><hako-icon name="back" :size="17" /></button>
+			<button hover-class="none" class="touch center" aria-label="上一年" @click="pickYear--"><hako-icon name="back" :size="17" /></button>
 			<text>{{ pickYear }}年</text>
-			<button class="touch center" aria-label="下一年" :disabled="pickYear >= currentYear" @click="advanceYear"><hako-icon name="next" :size="17" /></button>
+			<button hover-class="none" class="touch center" aria-label="下一年" :disabled="pickYear >= currentYear" @click="advanceYear"><hako-icon name="next" :size="17" /></button>
 		</view>
 		<view class="months">
-			<button v-for="m in 12" :key="m" class="touch center" :class="{ active: m === pickMonth }"
+			<button hover-class="none" v-for="m in 12" :key="m" class="touch center" :class="{ active: m === pickMonth }"
 				:disabled="pickYear === currentYear && m > currentMonth" @click="pickMonth = m">
 				<hako-icon v-if="m === pickMonth" name="check" :color="theme.accent" :size="14" />{{ m }}月
 			</button>
 		</view>
-		<button class="pill" @click="jump(pickYear,pickMonth)">确定</button>
+		<button hover-class="none" class="pill" @click="jump(pickYear,pickMonth)">确定</button>
 	</hako-sheet>
 </template>
 
@@ -93,7 +93,6 @@
 	.grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); }
 	.weekday { color: var(--quiet); text-align: center; font-size: 13px; padding: 9px 0; }
 	.calendar .cell { position: relative; height: 46px; padding-bottom: 6px; min-width: 0; }
-	.calendar .cell:not([disabled]):active .digit { transform: scale(.93); }
 	button[disabled] { opacity: .35; }
 	.digit { font-size: 15px; font-weight: 500; display: block; box-sizing: border-box; width: 34px; height: 34px; border-radius: 50%; line-height: 34px; text-align: center; }
 	.today { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); }

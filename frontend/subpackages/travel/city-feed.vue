@@ -1,7 +1,7 @@
 <template>
 	<view class="travel feed" :style="{ '--accent': theme.accent }">
 		<template v-if="showLead">
-			<button v-if="lead" class="row hero" hover-class="pressed" @click="openAtlas(lead)">
+			<button v-if="lead" class="row hero" hover-class="none" @click="openAtlas(lead)">
 				<image v-if="lead.coverUrl && failedCover !== lead.coverUrl" class="cover" :src="lead.coverUrl"
 					mode="aspectFit" @error="failedCover = lead.coverUrl" />
 				<image v-else class="cover" :src="art('folded-map')" mode="aspectFit" />
@@ -12,7 +12,7 @@
 				</view>
 			</button>
 			<view v-if="mapBusy" class="skeleton banner" />
-			<button v-if="mapError" class="hint touch" @click="loadMaps">地图加载失败，点击重试</button>
+			<button hover-class="none" v-if="mapError" class="hint touch" @click="loadMaps">地图加载失败，点击重试</button>
 		</template>
 
 		<spot-matches v-if="search" :city-id="city.id" :query="search" :preview="preview" />
@@ -33,32 +33,31 @@
 		<template v-else>
 			<view class="between heading notes-heading">
 				{{ search ? camera ? '拍照攻略' : '相关笔记' : '旅行发现' }}
-				<button v-if="search" class="row accent small touch jump" @click="emit('browse')">查看地图<hako-icon name="next" :color="theme.accent" :size="14" /></button>
+				<button hover-class="none" v-if="search" class="row accent small touch jump" @click="emit('browse')">查看地图<hako-icon name="next" :color="theme.accent" :size="14" /></button>
 			</view>
 			<topic-tabs v-if="!search" :labels="topics" :active="topic" @select="topic = $event" />
 			<note-grid v-if="notes.length" :items="notes" />
 		</template>
 
-		<view v-if="busy && !hasItems" class="row">
-			<view class="grow skeleton" /><view class="grow skeleton" />
-		</view>
+		<hako-skeleton v-if="busy && !hasItems" layout="grid" label="正在加载旅行内容" />
 		<travel-prompt v-else-if="error" image="folded-map" :title="maps ? '地图加载失败' : '笔记加载失败'" action="重新加载" @press="more" />
 		<view v-else-if="!hasItems && search" class="center hint touch">{{ maps ? '没有匹配的地图' : '没有匹配的笔记' }}</view>
 		<travel-prompt v-else-if="!hasItems" image="folded-map" :title="maps ? '没有找到相关地图' : '没有找到相关笔记'"
 			:action="search || topic !== '推荐' || category ? '清除筛选' : '换个目的地'" @press="reset" />
-		<button v-else class="end center touch hint" :disabled="busy || !hasMore" @click="more">
+		<button hover-class="none" v-else class="end center touch hint" :disabled="busy || !hasMore" @click="more">
 			{{ busy ? '正在加载…' : hasMore ? '加载更多' : '已经到底了' }}
 		</button>
-		<button v-if="error && !hasItems" class="end center touch accent" @click="emit('cities')">切换目的地</button>
+		<button hover-class="none" v-if="error && !hasItems" class="end center touch accent" @click="emit('cities')">切换目的地</button>
 	</view>
 </template>
 
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed, ref, watch, type PropType } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
-	import { getCatalog, type MapSummary } from '@/api/atlas'
-	import { discover, type Note, type Destination } from '@/api/discover'
+	import { getCatalog, type MapSummary } from './atlas'
+	import { discover, type Note, type Destination } from './discover'
 	import { art, photoSubject } from './guide'
 	import { openAtlas } from './map-directory'
 	import MapGrid from './map-grid.vue'
@@ -127,7 +126,8 @@
 			if (ticket !== mapTicket) return
 			total.value = result.total
 			categories.value = result.categories
-			catalog.value.push(...result.items)
+			if (offset.value === 0) catalog.value = result.items
+			else catalog.value.push(...result.items)
 			offset.value = result.next
 		} catch {
 			if (ticket === mapTicket) mapError.value = true
@@ -142,7 +142,8 @@
 		noteBusy.value = true
 		noteError.value = false
 		try {
-			const known = new Set(notes.value.map(item => item.id))
+			const fresh = page.value === 1 && !secondarySearch
+			const known = new Set(fresh ? [] : notes.value.map(item => item.id))
 			const term = subject.value || (topic.value === '推荐' ? '' : topic.value)
 			while (page.value !== null) {
 				const photo = camera.value && subject.value !== props.search && !term.endsWith('拍照')
@@ -153,6 +154,7 @@
 					const score = (n: Note) => Number(n.title.includes(term))*4 + Number(/拍照|机位|摄影|出片/.test(n.title))*2 + Number(!!n.cover)
 					result.items.sort((a,b) => score(b) - score(a))
 				}
+				if (fresh && !known.size) notes.value = []
 				const before = known.size
 				for (const item of result.items) {
 					if (known.has(item.id) || item.cityId !== props.city.id) continue
@@ -175,6 +177,14 @@
 		}
 	}
 
+	async function refresh() {
+		if (busy.value) return
+		offset.value = 0
+		page.value = 1
+		secondarySearch = false
+		await Promise.all([props.maps || showLead.value ? loadMaps() : undefined, !props.maps ? loadNotes() : undefined])
+	}
+	defineExpose({ refresh })
 	function more() {
 		if (busy.value) return
 		if (props.maps) void loadMaps()

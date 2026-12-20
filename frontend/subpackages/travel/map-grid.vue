@@ -1,7 +1,7 @@
 <template>
 	<view class="travel flow-grid">
 		<view v-for="(column,i) in columns" :key="i" class="flow-column">
-			<button v-for="card in column" :key="card.map.id" class="flow-card" hover-class="pressed" @click="openAtlas(card.map)">
+			<button v-for="card in column" :key="card.map.id" class="flow-card" hover-class="none" @click="openAtlas(card.map)">
 				<view class="flow-cover" :style="{ paddingTop: card.frame + '%' }">
 					<image v-if="card.map.coverUrl && !broken[card.map.id]" class="flow-image" :src="card.map.coverUrl"
 						mode="aspectFit" lazy-load @error="broken[card.map.id] = true" />
@@ -24,7 +24,7 @@
 <script setup lang="ts">
 	import { computed, ref, type PropType } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
-	import type { MapSummary } from '@/api/atlas'
+	import type { MapSummary } from './atlas'
 	import { useTheme } from '@/composables/useTheme'
 	import { waterfall } from '@/utils/waterfall'
 	import { art } from './guide'

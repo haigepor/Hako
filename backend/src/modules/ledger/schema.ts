@@ -8,6 +8,7 @@ export const ledgerBills = pgTable('ledger_bills', {
 	payerId: text('payer_id').notNull(),
 	clientId: uuid('client_id').notNull(),
 	batchId: uuid('batch_id'),
+	voice: boolean('voice').notNull().default(false),
 	status: text('status', { enum: ['posted','review','duplicate','failed','deleted'] }).notNull(),
 	spentAt: varchar('spent_at', { length: 16 }).notNull(),
 	amountCents: integer('amount_cents').notNull(),

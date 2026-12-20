@@ -8,26 +8,26 @@
 			<template v-else-if="exploring">
 				<city-atlas v-if="atlas && summary" :summary="summary" :key="spaceId+mapId" :atlas="atlas" :initial="entry" :spot-id="spotId" :board="board"
 					:busy="busy" :failed="failed" :scrolled="scrolled" @back="goBack" @wish="wish" @plan="planAtlas" @refresh="reload" />
-				<view v-else class="map-status center"><button v-if="mapError" class="pill soft" @click="loadAtlas">地图加载失败，重新加载</button><text v-else>正在加载地图…</text></view>
+				<view v-else class="map-status center"><button hover-class="none" v-if="mapError" class="pill soft" @click="loadAtlas">地图加载失败，重新加载</button><text v-else>正在加载地图…</text></view>
 			</template>
 			<view v-else class="body">
 				<view v-if="tab !== 'trips'" class="row search">
-					<button v-if="!personal" class="row strong touch city" @click="sheet = 'city'">
+					<button hover-class="none" v-if="!personal" class="row strong touch city" @click="sheet = 'city'">
 						<text class="ellipsis">{{ destination.name }}</text><hako-icon name="down" :size="14" />
 					</button>
 					<view class="row grow query">
 						<hako-icon name="search" :size="17" color="#687381" />
 						<input class="grow" v-model="search" maxlength="40" confirm-type="search" :placeholder="personal ? '搜索我们想去的地点' : tab === 'map' ? '搜索地图、地点或路线' : '美食、景点、攻略'" />
-						<button v-if="search" class="center clear" aria-label="清空搜索" @click="search = ''"><hako-icon name="x" :size="16" /></button>
+						<button hover-class="none" v-if="search" class="center clear" aria-label="清空搜索" @click="search = ''"><hako-icon name="x" :size="16" /></button>
 					</view>
-					<button v-if="tab === 'discover' && !search" class="center touch saved-notes" aria-label="我的收藏" @click="openCollections">
+					<button hover-class="none" v-if="tab === 'discover' && !search" class="center touch saved-notes" aria-label="我的收藏" @click="openCollections">
 						<hako-icon name="bookmark" :color="theme.accent" :size="18" /><text>我的收藏</text>
 					</button>
 				</view>
-				<button v-if="failed" class="field" @click="reload">同步失败，点此重试</button>
+				<button hover-class="none" v-if="failed" class="field" @click="reload">同步失败，点此重试</button>
 				<template v-if="tab === 'discover' && latest && !search.trim()">
-					<button class="banner" @click="openTrip(latest)">
-						<image :src="artwork + 'travel/walk.webp'" mode="aspectFill" />
+					<button hover-class="none" class="banner" @click="openTrip(latest)">
+						<image :src="artwork + 'travel/walk.jpg'" mode="aspectFill" />
 						<view class="shade between">
 							<view class="grow">
 								<view class="headline ellipsis">{{ latest.title }}</view>
@@ -43,39 +43,39 @@
 				<template v-if="tab === 'map'">
 					<view class="map-switch" :class="{ personal }">
 						<view class="map-slider" />
-						<button class="grow center" :aria-selected="!personal" :class="{ active: !personal }" @click="personal = false; search = ''">
+						<button hover-class="none" class="grow center" :aria-selected="!personal" :class="{ active: !personal }" @click="personal = false; search = ''">
 							<hako-icon name="map" :size="16" :color="personal ? '#171d2b' : theme.accent" />精选地图
 						</button>
-						<button class="grow center" :aria-selected="personal" :class="{ active: personal }" @click="personal = true; search = ''">
+						<button hover-class="none" class="grow center" :aria-selected="personal" :class="{ active: personal }" @click="personal = true; search = ''">
 							<hako-icon name="user" :size="16" :color="personal ? theme.accent : '#171d2b'" />双人地图
 						</button>
 					</view>
 					<template v-if="personal">
 						<travel-map :days="[wishDay]" independent picking @select="details" @pick="pin" />
 						<!-- #ifndef H5 -->
-						<view class="between hint">点地图空白处，自定义地点<button class="accent center touch" @click="choose(details)">微信选点</button></view>
+						<view class="between hint">点地图空白处，自定义地点<button hover-class="none" class="accent center touch" @click="choose(details)">微信选点</button></view>
 						<!-- #endif -->
-						<view class="section between">想去清单<button class="chip blue" @click="both = !both">{{ both ? '显示全部' : '两人都想去' }}</button></view>
+						<view class="section between">想去清单<button hover-class="none" class="chip blue" @click="both = !both">{{ both ? '显示全部' : '两人都想去' }}</button></view>
 						<travel-prompt v-if="!wishDay.stops.length && !syncing && !failed" :image="both ? 'hearts' : 'folded-map'"
 							:title="search ? '没有找到这个地点' : both ? '还没有共同想去的地方' : '第一站想去哪儿？'"
 							:action="both || search ? '查看全部想去地点' : '去精选地图挑一站'" @press="browseWishes" />
 						<view v-for="(s,i) in wishDay.stops" :key="placeKey(s.place)" class="row entry">
 							<text class="accent">{{ i+1 }}</text>
-							<button class="grow" @click="details(s.place)">{{ s.place.name }}<view class="hint">{{ intent(s.place) }}</view></button>
-							<button class="chip blue" @click="insert(s)">加入行程</button>
+							<button hover-class="none" class="grow" @click="details(s.place)">{{ s.place.name }}<view class="hint">{{ intent(s.place) }}</view></button>
+							<button hover-class="none" class="chip blue" @click="insert(s)">加入行程</button>
 						</view>
 						<spot-notes v-if="wishFocus" :near="wishFocus" topic="攻略" />
 					</template>
 				</template>
-				<city-feed v-if="agreed && !personal && tab !== 'trips'" :key="destination.id + tab"
+				<city-feed ref="cityFeed" v-if="agreed && !personal && tab !== 'trips'" :key="destination.id + tab"
 					:city="destination" :maps="tab === 'map'" :search="search.trim()"
 					:bottom="bottom" :has-trip="!!latest" @browse="browseSearch" @reset="search = ''" @cities="sheet = 'city'" />
 				<template v-if="tab === 'trips'">
 					<view v-if="trips.length" class="between trip-heading">
-						<view class="row"><text class="headline">全部行程</text><button class="center touch refresh" aria-label="刷新行程" :disabled="syncing" @click="refreshTrips"><hako-icon name="retry" :size="17" color="#71717a" /></button></view>
-						<button class="pill create" @click="apply()"><hako-icon name="add" color="#fff" :size="17" />新建行程</button>
+						<view class="row"><text class="headline">全部行程</text><button hover-class="none" class="center touch refresh" aria-label="刷新行程" :disabled="syncing" @click="refreshTrips"><hako-icon name="retry" :size="17" color="#71717a" /></button></view>
+						<button hover-class="none" class="pill create" @click="apply()"><hako-icon name="add" color="#fff" :size="17" />新建行程</button>
 					</view>
-					<button v-for="item in tripCards" :key="item.trip.id" class="trip" hover-class="pressed" @click="openTrip(item.trip)">
+					<button v-for="item in tripCards" :key="item.trip.id" class="trip" hover-class="none" @click="openTrip(item.trip)">
 						<view class="row trip-lead">
 							<image class="thumb" :src="art('suitcase')" mode="aspectFill" />
 							<view class="grow">
@@ -94,35 +94,35 @@
 							<text class="grow ellipsis">{{ item.preview || '添加第一站' }}</text>
 						</view>
 					</button>
-					<button v-if="space.failed" class="field" @click="space.refresh()">双人空间加载失败，点此重试</button>
-					<view v-if="!trips.length && (auth.busy || syncing)" class="hint syncing">正在同步行程…</view>
+					<button hover-class="none" v-if="space.failed" class="field" @click="space.refresh()">双人空间加载失败，点此重试</button>
+					<hako-skeleton v-if="!trips.length && (auth.busy || syncing)" layout="dish" label="正在同步行程" />
 					<view v-else-if="!trips.length && !failed" class="first-trip">
 						<view class="trip-scene">
 							<image :src="art('sun')" aria-hidden="true" mode="aspectFill" />
 							<view class="headline">下一次，去哪里？</view>
 						</view>
 						<view class="hint">{{ spaceId ? '先自己规划，或和另一半一起编辑双人行程。' : '个人行程仅自己可见，配对后可以选择分享。' }}</view>
-						<button class="pill" hover-class="pressed" @click="apply()"><hako-icon name="add" color="#fff" :size="19" />{{ auth.signedIn ? '新建行程' : '登录后新建行程' }}</button>
+						<button class="pill" hover-class="none" @click="apply()"><hako-icon name="add" color="#fff" :size="19" />{{ auth.signedIn ? '新建行程' : '登录后新建行程' }}</button>
 					</view>
 					<view class="trip-links">
-						<button class="row" @click="change('map')">
+						<button hover-class="none" class="row" @click="change('map')">
 							<view class="center thumb" :style="{backgroundColor:theme.accent+'13'}"><hako-icon name="map" :color="theme.accent" :size="23" /></view>
 							<view class="grow"><view class="strong">浏览精选地图</view><view class="hint">从城市地图里挑选地点</view></view>
 							<hako-icon name="next" :size="17" color="#748298" />
 						</button>
-						<button v-if="spaceId" class="row" @click="change('map'); personal = true">
+						<button hover-class="none" v-if="spaceId" class="row" @click="change('map'); personal = true">
 							<view class="center thumb wishes"><hako-icon name="heart" color="#df4872" :size="23" /></view>
 							<view class="grow"><view class="strong">双人想去清单</view><view class="hint">{{ wishes.length ? '已收藏 ' + wishes.length + ' 个地点' : '没定日期，也可以先收藏' }}</view></view>
 							<hako-icon name="next" :size="17" color="#748298" />
 						</button>
-						<button v-else-if="auth.signedIn" class="row" @click="account('space')">
+						<button hover-class="none" v-else-if="auth.signedIn" class="row" @click="account('space')">
 							<view class="center thumb wishes"><hako-icon name="users" color="#df4872" :size="23" /></view>
 							<view class="grow"><view class="strong">关联双人空间</view><view class="hint">不会自动分享个人行程</view></view>
 							<hako-icon name="next" :size="17" color="#748298" />
 						</button>
 					</view>
 				</template>
-				<button class="hint touch notice" @click="sheet = 'terms'">使用说明与隐私提示</button>
+				<button hover-class="none" class="hint touch notice" @click="sheet = 'terms'">使用说明与隐私提示</button>
 			</view>
 			<hako-journey-nav v-if="!exploring && !trip && !sheet" :active="tab" @change="change" />
 		</view>
@@ -134,17 +134,17 @@
 				<view class="row"><hako-icon name="lock" :color="theme.accent" /><text class="grow">公开评论对所有人可见。个人行程、地图草稿和备注仅自己可见，游客的草稿和备注仅存本机。双人想去清单、双人行程和带入其中的备注与另一半共享。确认查询驾车路线后，途经点坐标会发给腾讯位置服务。</text></view>
 				<view class="row"><hako-icon name="star" :color="theme.accent" /><text class="grow">选择 AI 推荐时，模型只会收到站点间距离和顺序约束。结果可能有误，请核对后采用。</text></view>
 			</view>
-			<button v-if="agreed" class="pill" @click="close">知道了</button>
-			<button v-else class="pill" @click="acceptTravelNotice">同意并继续</button>
-			<button v-if="!agreed" class="full center touch hint" @click="back">不同意，返回</button>
+			<button hover-class="none" v-if="agreed" class="pill" @click="close">知道了</button>
+			<button hover-class="none" v-else class="pill" @click="acceptTravelNotice">同意并继续</button>
+			<button hover-class="none" v-if="!agreed" class="full center touch hint" @click="back">不同意，返回</button>
 		</hako-sheet>
 		<hako-sheet v-if="sheet === 'place' && point" title="地点详情" @close="close">
 			<input class="field" v-model="point.name" maxlength="80" placeholder="给地点起个名字" :disabled="!custom" />
 			<view class="hint">{{ point.address }} · {{ point.latitude.toFixed(5) }}, {{ point.longitude.toFixed(5) }}</view>
 			<view class="prose">{{ intent(point) }}</view>
 			<view class="row">
-				<button class="pill soft grow" @click="wish(point)">{{ hasWish(point) ? '取消想去' : '我想去' }}</button>
-				<button class="pill grow" @click="insert(stop(point))">加入行程</button>
+				<button hover-class="none" class="pill soft grow" @click="wish(point)">{{ hasWish(point) ? '取消想去' : '我想去' }}</button>
+				<button hover-class="none" class="pill grow" @click="insert(stop(point))">加入行程</button>
 			</view>
 		</hako-sheet>
 		<hako-sheet v-if="sheet === 'share-trip' && trip && spaceId" title="分享给另一半" @close="close">
@@ -154,7 +154,7 @@
 			</view>
 			<view class="prose">将日期、起点、站点、预约和备注分享给{{ space.pair?.settings.partnerAlias || space.pair?.partner.nickname || '另一半' }}。你们都能编辑或删除双人副本。</view>
 			<view class="row hint"><hako-icon name="lock" :size="16" />个人原件仍仅自己可见，两份行程独立修改。</view>
-			<button class="pill submit-trip confirm-share" :disabled="busy" @click="copyTrip"><hako-icon name="users" color="#fff" />创建双人副本</button>
+			<button hover-class="none" class="pill submit-trip confirm-share" :disabled="busy" @click="copyTrip"><hako-icon name="users" color="#fff" />创建双人副本</button>
 		</hako-sheet>
 		<hako-sheet v-if="sheet === 'apply'" :title="pending.length ? '加入行程' : '新建行程'" @close="close">
 			<template v-if="pending.length && trips.length">
@@ -167,8 +167,8 @@
 			</template>
 			<template v-if="!existing">
 				<view v-if="spaceId" class="row segment audience-picker">
-					<button class="center grow" :aria-pressed="!createShared" :class="{raised:!createShared}" @click="createShared=false"><hako-icon name="lock" :size="16" :color="!createShared ? theme.accent : '#71717a'" />个人行程</button>
-					<button class="center grow" :aria-pressed="createShared" :class="{raised:createShared}" @click="createShared=true"><hako-icon name="users" :size="16" :color="createShared ? theme.accent : '#71717a'" />双人行程</button>
+					<button hover-class="none" class="center grow" :aria-pressed="!createShared" :class="{raised:!createShared}" @click="createShared=false"><hako-icon name="lock" :size="16" :color="!createShared ? theme.accent : '#71717a'" />个人行程</button>
+					<button hover-class="none" class="center grow" :aria-pressed="createShared" :class="{raised:createShared}" @click="createShared=true"><hako-icon name="users" :size="16" :color="createShared ? theme.accent : '#71717a'" />双人行程</button>
 				</view>
 				<view class="row field"><hako-icon name="edit" :size="18" color="#71717a" /><input class="grow trip-name" v-model="title" maxlength="48" placeholder="行程名称" /></view>
 				<view class="row schedule">
@@ -188,13 +188,14 @@
 				<text class="grow">{{ toSpace ? (includesNotes ? '站点备注和预约也会与另一半共享' : '你和另一半都能查看和编辑') : '仅自己可见，配对后也不会自动分享' }}</text>
 			</view>
 			<view v-if="existing" class="hint">保留已有地点，按需延长行程。{{ toSpace ? '保存后需重新设置提醒。' : '' }}</view>
-			<button class="pill submit-trip" :disabled="busy" @click="submit">{{ existing ? '确认追加' : toSpace ? '创建双人行程' : '创建个人行程' }}</button>
+			<button hover-class="none" class="pill submit-trip" :disabled="busy" @click="submit">{{ existing ? '确认追加' : toSpace ? '创建双人行程' : '创建个人行程' }}</button>
 		</hako-sheet>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
+	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import { artwork } from '@/utils/artwork'
 	import { computed, ref, watch } from 'vue'
 	import { onLoad, onShow, onHide, onUnload, onReachBottom, onPageScroll } from '@dcloudio/uni-app'
@@ -207,12 +208,12 @@
 	import { useTheme } from '@/composables/useTheme'
 	import { account, back } from '@/utils/navigation'
 	import { ApiError } from '@/api/request'
-	import { travel, personalTrips, shareTrip, type Board, type Day, type Place, type Point, type Stop, type Trip } from '@/api/travel'
+	import { travel, personalTrips, shareTrip, type Board, type Day, type Place, type Point, type Stop, type Trip } from './api'
 	import { art, emptyDay, period, placeKey, stop, today } from './guide'
 	import { choose, confirm, failure, toast } from './actions'
 	import { defaultCity, useAtlas } from './map-directory'
 	import { acceptTravelNotice, travelNoticeAccepted as agreed } from './notice'
-	import type { Destination } from '@/api/discover'
+	import type { Destination } from './discover'
 	import CityFeed from './city-feed.vue'
 	import DestinationSheet from './destination-sheet.vue'
 	import CityAtlas from './city-atlas.vue'
@@ -246,6 +247,7 @@
 		.replace(/\d{4}-/g,'').replace(/-/g,'.'))
 	const board = ref<Board>({ marks: [], comments: [], roadEnabled: false })
 	const failed = ref(false)
+	const cityFeed = ref<InstanceType<typeof CityFeed>>()
 	const syncing = ref(false)
 	const busy = ref(false)
 	const point = ref<Place>()
@@ -300,7 +302,7 @@
 			if (!id || !agreed.value || (!exploring.value && !personal.value) || trip.value || sheet.value || busy.value || syncing.value) return
 			const ticket = ++sequence
 			try {
-				const state = await travel(id).board(true)
+				const state = await travel(id).board()
 				if (ticket === sequence) board.value = state
 			} catch (error) {
 				if (ticket === sequence && error instanceof ApiError && error.status === 404) space.update(null)
@@ -534,6 +536,10 @@
 			openTrip(updated(saved),startDay.value)
 		},scope)
 	}
+
+	usePullRefresh(async () => {
+		if (!sheet.value && !trip.value && !exploring.value) await Promise.all([refreshTrips(), cityFeed.value?.refresh()])
+	})
 </script>
 
 <style scoped>
@@ -608,7 +614,6 @@
 	.trip-scene .headline { position:absolute; inset:0; display:flex; align-items:flex-end; padding:16px; color:white; font-size:23px; font-weight:700; background:linear-gradient(transparent 34%,#131b308a); }
 	.first-trip .hint { font-size:14px; line-height:22px; margin:14px 4px; }
 	.first-trip .pill { width:100%; }
-	.travel .pressed { opacity:.82; transform:scale(.99); }
 	.syncing { padding: 24px; text-align: center; }
 	.trip-links { margin-top: 16px; padding: 0 16px; }
 	.trip-links button { width:100%; gap:12px; min-height:80px; text-align:left; }

@@ -9,8 +9,8 @@
 				<swiper v-if="dish.photos.length" @change="slide = $event.detail.current" class="media hero" :indicator-dots="dish.photos.length > 1" :indicator-active-color="theme.accent">
 					<swiper-item v-for="(path,i) in dish.photos" :key="path"><hako-photo v-if="Math.abs(i - slide) <= 1" eager :src="path" /></swiper-item>
 				</swiper>
-				<button v-else class="center hero no-photo" @click="enter('管理照片')">
-					<image src="/subpackages/kitchen/static/dine.webp" mode="aspectFit" />
+				<button hover-class="none" v-else class="center hero no-photo" @click="enter('管理照片')">
+					<image :src="artwork + 'kitchen/dine.png'" mode="aspectFit" />
 					<view class="row"><hako-icon name="camera" :size="19" :color="theme.accent" />添加菜品照片</view>
 				</button>
 				<view class="panel summary">
@@ -20,7 +20,7 @@
 				<view class="panel summary">
 					<view class="between heading">主要食材<text class="muted">按 1 份计算</text></view>
 					<view v-for="(item,i) in dish.ingredients" :key="i" class="between line"><text class="fill">{{ item.name }}</text><text>{{ item.unit === '适量' ? '' : item.amount }}{{ item.unit }}</text></view>
-					<button class="link" @click="enter('食材用量')">{{ dish.ingredients.length ? '编辑食材' : '添加食材' }}</button>
+					<button hover-class="none" class="link" @click="enter('食材用量')">{{ dish.ingredients.length ? '编辑食材' : '添加食材' }}</button>
 				</view>
 				<view class="panel summary">
 					<view class="between heading">烹饪步骤<text class="muted">{{ !dish.steps.length && dish.sourceRecipeId ? '关联原菜谱' : dish.steps.length + ' 步' }}</text></view>
@@ -30,34 +30,34 @@
 							<view v-if="step.text" class="muted">{{ step.text }}</view>
 						</view>
 					</view>
-					<button class="link" @click="enter('烹饪步骤')">{{ dish.steps.length ? '编辑步骤' : '添加步骤' }}</button>
+					<button hover-class="none" class="link" @click="enter('烹饪步骤')">{{ dish.steps.length ? '编辑步骤' : '添加步骤' }}</button>
 				</view>
 			</view>
 			<view v-else class="form" :class="{ 'has-error': retry }">
 				<view class="panel main">
 					<view class="between"><text class="label">菜品名称 <text class="error">*</text></text><text class="muted">{{ dish.name.length }} / 25</text></view>
 					<input class="name" :disabled="saving" placeholder-style="font-weight:400;color:#8a94a4" v-model="dish.name" maxlength="25" placeholder="例如：可乐鸡翅" />
-					<view v-if="duplicate" class="between error fade-in">已有同名菜品<button class="link" @click="kitchen('dish','id=' + duplicate.id)">查看已有菜品</button></view>
+					<view v-if="duplicate" class="between error">已有同名菜品<button hover-class="none" class="link" @click="kitchen('dish','id=' + duplicate.id)">查看已有菜品</button></view>
 					<view v-else-if="dish.name && !dish.name.trim()" class="error">菜品名称不能全为空格</view>
 					<view class="between category-label">
 						<text class="label">所属分类 <text class="error">*</text></text>
-						<button v-if="store.categories.length < 50" class="link row" @click="open('新增分类')">
+						<button hover-class="none" v-if="store.categories.length < 50" class="link row" @click="open('新增分类')">
 							<hako-icon name="add" :size="16" :color="theme.accent" />新增分类
 						</button>
 					</view>
 					<view class="chips">
-						<button v-for="item in categoryChoices" :key="item.id || item.name" class="chip category" hover-class="pressed"
+						<button v-for="item in categoryChoices" :key="item.id || item.name" class="chip category" hover-class="none"
 							:aria-checked="dish.category === item.name" :class="{chosen: dish.category === item.name}" @click="selectCategory(item)">
 							<image :src="categoryImage(item.icon)" mode="aspectFit" />
 							<text class="ellipsis">{{ item.name }}</text>
 							<hako-icon v-if="dish.category === item.name" name="check" :color="theme.accent" :size="15" />
 						</button>
 					</view>
-					<button v-if="store.categories.length > 6" class="center link all-categories" @click="expanded = !expanded">{{ expanded ? '收起分类' : '展开全部 ' + store.categories.length + ' 个分类' }}</button>
+					<button hover-class="none" v-if="store.categories.length > 6" class="center link all-categories" @click="expanded = !expanded">{{ expanded ? '收起分类' : '展开全部 ' + store.categories.length + ' 个分类' }}</button>
 					<view v-if="categoryMissing" class="error">原分类已删除，请重新选择分类。</view>
 					<view v-else-if="!store.categories.length" class="muted">请先新增一个分类。</view>
 				</view>
-				<button class="panel row upload" hover-class="pressed" @click="enter('管理照片')">
+				<button class="panel row upload" hover-class="none" @click="enter('管理照片')">
 					<view class="media" v-if="dish.photo"><hako-photo :src="dish.photo" /></view>
 					<view v-else class="center badge soft"><hako-icon name="camera" :color="theme.accent" :size="23" /></view>
 					<view class="fill">{{ dish.photo ? '管理照片' : '添加照片' }}
@@ -69,7 +69,7 @@
 				<view class="heading more">更多信息 <text class="muted">选填</text></view>
 				<view v-if="!dish.id && dish.sourceRecipeId?.startsWith('dg-')" class="muted import-hint">用时和难度默认填为 30 分钟、简单，可自行修改。</view>
 				<view class="panel details">
-					<button v-for="(item,i) in options" :key="item.title" class="row option" hover-class="pressed" @click="open(item.title)">
+					<button v-for="(item,i) in options" :key="item.title" class="row option" hover-class="none" @click="open(item.title)">
 						<view class="center badge" :style="{backgroundColor:item.color + '18'}"><hako-icon :name="item.icon" :color="item.color" :size="18" /></view>
 						{{ item.title }}<text class="muted fill ellipsis">{{ values[i] }}</text><hako-icon name="next" color="#a1a6b2" :size="14" />
 					</button>
@@ -81,32 +81,32 @@
 			</view>
 			<view class="footer row controls">
 				<view v-if="retry && !saving" class="error retry">{{ saveError || '保存失败，请重试' }}，已保留草稿。</view>
-				<button class="pill soft" :disabled="saving || (!preview && !dish.name.trim())" @click="togglePreview">{{ preview ? '继续编辑' : '预览' }}</button>
-				<button class="pill fill" hover-class="pressed" :disabled="saving || (!ready && !preview)" @click="save">{{ saving ? '保存中…' : !ready && preview ? '返回修改' : retry ? '重新保存' : dish.id ? '保存修改' : '保存菜品' }}</button>
+				<button hover-class="none" class="pill soft" :disabled="saving || (!preview && !dish.name.trim())" @click="togglePreview">{{ preview ? '继续编辑' : '预览' }}</button>
+				<button class="pill fill" hover-class="none" :disabled="saving || (!ready && !preview)" @click="save">{{ saving ? '保存中…' : !ready && preview ? '返回修改' : retry ? '重新保存' : dish.id ? '保存修改' : '保存菜品' }}</button>
 			</view>
 			<hako-sheet class="overlay" v-if="sheet" :title="sheet" @close="sheet = ''">
 				<template v-if="sheet === '新增分类'">
 					<input v-model="category" :disabled="creating" class="field" maxlength="12" placeholder="分类名称，最多 12 字" @input="error = ''" />
 					<food-picker class="art" :selected="icon" @pick="icon = $event" />
 					<view class="error">{{ error }}</view>
-					<button class="pill" :disabled="creating || !category.trim()" @click="create">{{ creating ? '正在创建…' : '创建并选中' }}</button>
+					<button hover-class="none" class="pill" :disabled="creating || !category.trim()" @click="create">{{ creating ? '正在创建…' : '创建并选中' }}</button>
 				</template>
 				<template v-else-if="sheet === '菜品标签'">
 					<view v-for="group in groups" :key="group.name" class="group">
 						<view>{{ group.name }}<text v-if="store.scope" class="muted"> · 单选</text></view>
 						<view class="chips">
-							<button v-for="tag in group.items" :key="tag" class="chip fill" :class="{chosen: tags.includes(tag)}" @click="toggle(tag)">{{ tags.includes(tag) ? '✓ ' : '' }}{{ tag }}</button>
+							<button hover-class="none" v-for="tag in group.items" :key="tag" class="chip fill" :class="{chosen: tags.includes(tag)}" @click="toggle(tag)">{{ tags.includes(tag) ? '✓ ' : '' }}{{ tag }}</button>
 						</view>
 					</view>
 					<view>自定义标签</view>
-					<view class="row custom"><input class="fill" maxlength="8" v-model="custom" placeholder="输入标签" @input="error = ''" @confirm="addTag" /><text class="muted">{{ custom.length }}/8</text><button class="link" @click="addTag">添加</button></view>
+					<view class="row custom"><input class="fill" maxlength="8" v-model="custom" placeholder="输入标签" @input="error = ''" @confirm="addTag" /><text class="muted">{{ custom.length }}/8</text><button hover-class="none" class="link" @click="addTag">添加</button></view>
 					<view class="error">{{ error }}</view>
-					<view class="chips"><button v-for="tag in extras" :key="tag" class="chip chosen" @click="toggle(tag)">{{ tag }} ×</button></view>
-					<view class="decisions"><button class="pill cancel" @click="reset">重置</button><button class="pill" @click="apply">完成</button></view>
+					<view class="chips"><button hover-class="none" v-for="tag in extras" :key="tag" class="chip chosen" @click="toggle(tag)">{{ tag }} ×</button></view>
+					<view class="decisions"><button hover-class="none" class="pill cancel" @click="reset">重置</button><button hover-class="none" class="pill" @click="apply">完成</button></view>
 				</template>
 				<template v-else>
 					<view class="grid-options">
-						<button v-for="value in choices" :key="value" class="chip" :class="{chosen: choice === value}" :aria-checked="choice === value" @click="choice = value">{{ choice === value ? '✓ ' : '' }}{{ value }}</button>
+						<button hover-class="none" v-for="value in choices" :key="value" class="chip" :class="{chosen: choice === value}" :aria-checked="choice === value" @click="choice = value">{{ choice === value ? '✓ ' : '' }}{{ value }}</button>
 					</view>
 					<view v-if="sheet === '烹饪用时'" class="row custom">
 						<input class="fill" v-model="minutes" type="number" maxlength="4" placeholder="1–1440" />
@@ -114,18 +114,18 @@
 					</view>
 					<view v-if="invalidMinutes" class="error">请输入 1 至 1440 的整数分钟。</view>
 					<view v-if="sheet === '难度'" class="between selected-line">当前选择<text class="accent">{{ choice }}</text></view>
-					<button class="pill" :disabled="invalidMinutes" @click="apply">完成</button>
+					<button hover-class="none" class="pill" :disabled="invalidMinutes" @click="apply">完成</button>
 				</template>
 			</hako-sheet>
 			<view v-if="confirm" class="confirm center" @touchmove.stop.prevent>
-				<view class="panel pop-in">
+				<view class="panel">
 					<view class="heading">{{ confirm }}</view>
 					<view class="muted">下次可以接着编辑这道菜。</view>
 					<view class="decisions">
-						<button class="pill cancel" @click="confirm = ''">继续编辑</button>
-						<button class="pill" @click="draft">保存草稿</button>
+						<button hover-class="none" class="pill cancel" @click="confirm = ''">继续编辑</button>
+						<button hover-class="none" class="pill" @click="draft">保存草稿</button>
 					</view>
-					<button class="link center" @click="emit('close')">放弃修改</button>
+					<button hover-class="none" class="link center" @click="emit('close')">放弃修改</button>
 				</view>
 			</view>
 		</template>
@@ -133,6 +133,7 @@
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
 	import { computed, ref, watch, type PropType } from 'vue'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
@@ -145,7 +146,7 @@
 	import { kitchen } from '@/utils/navigation'
 	import FoodPicker from './food-picker.vue'
 	import { categoryImage, fixed } from './category-art'
-	import { recipePhotos, recipeSteps } from './recipes'
+	import { recipePhotos, recipeSteps } from './demo-recipes'
 	import IngredientEditor from './ingredient-editor.vue'
 	import StepEditor from './step-editor.vue'
 	import PhotoEditor from './photo-editor.vue'
@@ -285,13 +286,13 @@
 		if (!name) { error.value = '请输入分类名称'; return }
 		if ([...fixed,...store.categories].some(item => item.name === name)) { error.value = '分类已存在'; return }
 		creating.value = true
-		const artwork = icon.value
+		const categoryIcon = icon.value
 		try {
 			const created = scope ? await saveCategory(scope,name) : { name, id: undefined }
 			if (scope !== store.scope) return
 			const existing = store.categories.find(row => created.id ? row.id === created.id : row.name === name)
-			if (existing) existing.icon = artwork
-			else store.categories.push({ ...created, icon: artwork })
+			if (existing) existing.icon = categoryIcon
+			else store.categories.push({ ...created, icon: categoryIcon })
 			store.rememberCategories()
 			if (sheet.value === '新增分类' && category.value.trim() === name) {
 				selectCategory(existing || created)

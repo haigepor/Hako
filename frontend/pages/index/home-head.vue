@@ -1,44 +1,39 @@
 <template>
 	<view class="welcome">
 		<view class="row faces">
-			<button class="person" hover-class="pressed" @click="personal('space')">
+			<button class="person" hover-class="none" @click="personal('space')">
 				<image class="avatar" :src="store.avatar" mode="aspectFill" />
 				<text class="block ellipsis">{{ store.me }}</text>
 			</button>
 			<view class="together">
-				<button class="center love" aria-label="点亮爱心" hover-class="none" @click="burst">
+				<view class="center love" aria-hidden="true">
 					<image class="heart" src="/static/life/heart.png" />
 					<text class="spark glow-left">✦</text>
 					<text class="spark glow-right">✦</text>
 					<text class="spark glow-small">✦</text>
-					<view v-for="id in bursts" :key="id" class="burst">
-						<image v-for="i in 6" :key="i" class="particle" :class="'p' + i" src="/static/life/heart.png" />
-					</view>
-				</button>
-				<button v-if="days" class="duration" :aria-label="'在一起' + days + '天'" @click="personal('space')">
+				</view>
+				<button hover-class="none" v-if="days" class="duration" :aria-label="'在一起' + days + '天'" @click="personal('space')">
 					<view>在一起</view>
 					<view class="center days">
 						<view class="digits accent" :class="{ compact: days > 999 }" aria-hidden="true">
-							<view v-for="(digit, index) in digits" :key="index" class="reel" :style="{ animationDelay: index * 65 + 'ms' }">
-								<text v-for="n in digit" :key="n" class="numeral">{{ n }}</text>
-							</view>
+							<text class="numeral">{{ days }}</text>
 						</view>
 						<text>天</text>
 					</view>
 				</button>
-				<button v-else class="hint" @click="space.failed ? space.refresh() : personal('space')">
+				<button hover-class="none" v-else class="hint" @click="space.failed ? space.refresh() : personal('space')">
 					{{ !space.signedIn ? '登录 Hako' : space.failed ? '重新加载空间' : space.pair === undefined ? '正在加载' : space.pair ? '设置纪念日' : '邀请另一半' }}
 				</button>
 			</view>
-			<button class="person" hover-class="pressed" @click="personal('space')">
+			<button class="person" hover-class="none" @click="personal('space')">
 				<image v-if="space.pair" class="avatar" :src="space.partnerAvatar" mode="aspectFill" />
 				<view v-else class="avatar center invite-face"><hako-icon name="add" :color="theme.accent" :size="28" /></view>
 				<text class="block ellipsis">{{ store.partner }}</text>
 			</button>
 		</view>
 		<view class="tools">
-			<button v-for="tool in tools" :key="tool.id" class="tool" :class="tool.id" hover-class="pressed" @click="open(tool.id)">
-				<view class="art"><image class="tool-art" src="/static/life/idea-tools.webp" mode="scaleToFill" /></view>
+			<button v-for="tool in tools" :key="tool.id" class="tool" :class="tool.id" hover-class="none" @click="open(tool.id)">
+				<view class="art"><image class="tool-art" src="/static/life/idea-tools.png" mode="scaleToFill" /></view>
 				<view class="title">{{ tool.title }}</view>
 				<view class="caption ellipsis">{{ tool.caption }}</view>
 			</button>
@@ -47,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-	import { computed, onUnmounted, ref, watch } from 'vue'
+	import { computed, ref, watch } from 'vue'
 	import { useTheme } from '@/composables/useTheme'
 	import { useDinner } from '@/stores/dinner'
 	import { useSpace } from '@/stores/space'
@@ -62,19 +57,6 @@
 	const store = useDinner()
 	const { theme } = useTheme()
 	const days = computed(() => space.pair?.daysTogether)
-	const digits = computed(() => String(days.value ?? '').split('').map(digit =>
-		[7, 8, 9, 0].map(offset => (Number(digit) + offset) % 10)
-	))
-	const bursts = ref<number[]>([])
-	let sequence = 0
-	let clearBursts: ReturnType<typeof setTimeout>
-	function burst() {
-		// 微信端用带独立 key 的列表项重播动画，连续轻点不会中断上一组。
-		bursts.value = [...bursts.value.slice(-2), ++sequence]
-		clearTimeout(clearBursts)
-		clearBursts = setTimeout(() => { bursts.value = [] }, 900)
-	}
-	onUnmounted(() => clearTimeout(clearBursts))
 	const summary = ref<Awaited<ReturnType<typeof toolboxSummary>>>()
 	const dishes = ref(0)
 	const hideBalance = ref(true)
@@ -123,42 +105,17 @@
 	.person .avatar { width: min(16vw, 64px); height: min(16vw, 64px); margin: 0 auto 4px; background: #eaf3ff; box-shadow: 0 3px 10px #4279b524; }
 	.together { width: 33%; min-width: 98px; }
 	.together .love { position: relative; height: 44px; overflow: visible; margin-top: -5px; z-index: 1; }
-	.heart { width: 23px; height: 19px; animation: heartbeat 2.25s ease-in-out infinite; }
-	.spark { position: absolute; font-size: 16px; color: #ffbf36; text-shadow: 0 0 5px white; animation: twinkle 2.25s ease-in-out infinite; }
+	.heart { width: 23px; height: 19px; }
+	.spark { position: absolute; font-size: 16px; color: #ffbf36; text-shadow: 0 0 5px white; }
 	.glow-left { right: calc(50% + 18px); top: 8px; }
-	.glow-right { left: calc(50% + 18px); top: 13px; animation-delay: -.75s; }
-	.glow-small { right: calc(50% + 31px); top: 19px; animation-delay: -1.5s; font-size: 12px; }
-	.burst { position: absolute; inset: 0; pointer-events: none; }
-	.particle { position: absolute; left: calc(50% - 6px); top: 17px; width: 12px; height: 10px; animation: scatter 780ms ease-out both; opacity: 0; }
-	.p1 { --dx: -53px; --dy: -16px; }
-	.p2 { --dx: -24px; --dy: -28px; animation-delay: 60ms; }
-	.p3 { --dx: 22px; --dy: -30px; }
-	.p4 { --dx: 54px; --dy: -18px; animation-delay: 80ms; }
-	.p5 { --dx: -45px; --dy: 16px; }
-	.p6 { --dx: 43px; --dy: 14px; animation-delay: 40ms; }
-	@keyframes scatter {
-		from { opacity: 1; transform: scale(.45); }
-		40% { opacity: 1; }
-		to { transform: translate(var(--dx),var(--dy)) rotate(24deg) scale(1.15); opacity: 0; }
-	}
-	@keyframes heartbeat {
-		0%, 38%, 100% { transform: scale(1); }
-		12% { transform: scale(1.23); }
-		21% { transform: scale(1.03); }
-		28% { transform: scale(1.14); }
-	}
-	@keyframes twinkle {
-		0%, 100% { opacity: .35; transform: scale(.65); }
-		45% { opacity: 1; transform: scale(1.18); }
-	}
+	.glow-right { left: calc(50% + 18px); top: 13px; }
+	.glow-small { right: calc(50% + 31px); top: 19px; font-size: 12px; }
 	.together .duration { margin-top: -6px; text-align: center; font-size: 14px; }
 	.together .hint { font-size: 14px; min-height: 44px; text-align: center; }
 	.days { gap: 4px; white-space: nowrap; font-size: 17px; }
 	.digits { display: flex; height: 1.15em; overflow: hidden; font-size: min(9vw,36px); font-weight: 800; font-variant-numeric: tabular-nums; }
 	.digits.compact { font-size: min(6.5vw,26px); }
-	.reel { transform: translateY(-300%); animation: roll 660ms cubic-bezier(.22,.7,.25,1) backwards; }
 	.numeral { display: block; height: 1.15em; line-height: 1.15; }
-	@keyframes roll { from { transform: translateY(0); } to { transform: translateY(-300%); } }
 	.tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 	.tools .tool {
 		position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;

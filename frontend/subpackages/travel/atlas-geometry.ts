@@ -1,5 +1,5 @@
-import type { Spot } from '@/api/atlas'
-import type { Place, Point } from '@/api/travel'
+import type { Spot } from './atlas'
+import type { Place, Point } from './api'
 
 
 export const maxZoom = 20

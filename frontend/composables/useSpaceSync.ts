@@ -1,3 +1,4 @@
+import { invalidateReads } from '@/api/read-cache'
 import { ref, watch } from 'vue'
 import { onShow, onHide, onUnload } from '@dcloudio/uni-app'
 import { ApiError, request } from '@/api/request'
@@ -9,6 +10,8 @@ import { useSpace } from '@/stores/space'
 type SyncView = 'records' | 'space' | 'menu' | 'shopping' | 'catalog' | { dish: () => Dish | undefined }
 	| { records: (initial: boolean) => Promise<boolean> }
 	| { menu: (initial: boolean) => Promise<boolean> }
+
+const revisions = new Map<string, number>()
 
 export function useSpaceSync(view: SyncView, enabled = () => true) {
 	const channel = view === 'records' || view === 'space' || (typeof view === 'object' && 'records' in view) ? 'records/sync' : 'meal-sync'
@@ -71,7 +74,7 @@ export function useSpaceSync(view: SyncView, enabled = () => true) {
 					// 先取得游标，再读快照；读快照期间的改动在下一次等待时补齐。
 					const query = revision === undefined ? '' : '?after=' + revision
 					const next = await request(`/couples/${id}/${channel}${query}`,
-						value => num(object(value).revision), { silent: true, onTask: value => { task = value } })
+						value => num(object(value).revision), { onTask: value => { task = value } })
 					task = undefined
 					if (stopped) return
 					if (next === revision && (channel !== 'meal-sync' || dinner.today === today())) {
@@ -82,6 +85,9 @@ export function useSpaceSync(view: SyncView, enabled = () => true) {
 						if (dinner.mealDate < today()) dinner.showToday()
 						else dinner.today = today()
 					}
+					const key = id + channel
+					if (revisions.get(key) !== next) invalidateReads()
+					revisions.set(key, next)
 					readingSnapshot = true
 					if (await reload()) {
 						if (stopped) return

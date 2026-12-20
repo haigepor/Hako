@@ -2,7 +2,7 @@
 	<view class="comment-line" :class="{ nested }">
 		<view class="portrait" aria-hidden="true">
 			<image v-if="avatar && !failed" class="photo" mode="aspectFill" :src="avatar" lazy-load @error="failed = true" />
-			<image v-else class="portraits" src="/subpackages/ideas/static/portraits.svg" :style="portrait" />
+			<image v-else class="portraits" :src="artwork + 'ideas/portraits.png'" :style="portrait" />
 		</view>
 		<view class="fill">
 			<view class="row identity">
@@ -21,6 +21,7 @@
 	</view>
 </template>
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { computed, ref, type PropType } from 'vue'
 	import { mediaUrl, type Comment, type Reply } from '@/api/xhs'
 	import { displayText, amount, dateLabel } from '@/utils/xhs'

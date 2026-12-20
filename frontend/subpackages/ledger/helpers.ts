@@ -1,4 +1,4 @@
-import type { Bill, Fields } from '@/api/ledger'
+import type { Bill, Fields } from './api'
 
 export const now = () => new Date(Date.now() + 28800000).toISOString().slice(0,16)
 export const money = (cents: number) => '¥' + (cents / 100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g,',')

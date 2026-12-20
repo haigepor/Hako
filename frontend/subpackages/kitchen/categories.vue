@@ -11,20 +11,20 @@
 			</view>
 			<view class="between section">
 				<text class="heading">{{ sorting ? '调整顺序' : '菜品分类' }}</text>
-				<button v-if="store.categories.length > 1" class="link row" hover-class="pressed" @click="toggleOrder">
+				<button v-if="store.categories.length > 1" class="link row" hover-class="none" @click="toggleOrder">
 					<hako-icon v-if="!sorting" name="bars" :color="theme.accent" :size="16" />{{ sorting ? '取消' : '调整顺序' }}
 				</button>
 			</view>
 			<view v-if="rows.length" class="panel">
 				<view v-for="(item,i) in rows" :key="item.id || item.name" class="row entry"
 					:class="[rowClass(i), { dragging: moving === i }]" :style="{ '--shift': (shifts[i] || 0) + 'px' }">
-					<button class="row fill category" :disabled="sorting" hover-class="pressed" @click="edit(item)">
+					<button class="row fill category" :disabled="sorting" hover-class="none" @click="edit(item)">
 						<image :src="categoryImage(item.icon)" mode="aspectFit" />
 						<text class="fill ellipsis">{{ item.name }}</text>
 						<text class="muted">{{ counts[item.name] || 0 }} 道菜</text>
 						<hako-icon v-if="!sorting" name="edit" :size="18" color="#71717a" />
 					</button>
-					<button v-if="sorting" class="touch center handle" :aria-label="'调整' + item.name + '顺序'"
+					<button hover-class="none" v-if="sorting" class="touch center handle" :aria-label="'调整' + item.name + '顺序'"
 						@touchstart="start(i,$event)" @touchmove.stop.prevent="drag" @touchend="stop" @touchcancel="stop" @click="moveUp(i)">
 						<hako-icon name="bars" :size="22" :color="moving === i ? theme.accent : '#71717a'" />
 					</button>
@@ -32,15 +32,15 @@
 			</view>
 			<hako-empty v-if="store.failure" compact failed title="分类加载失败" :hint="store.failure" action="重新加载" @action="store.refresh(false)" />
 			<hako-skeleton v-else-if="store.loading && !rows.length" label="正在加载分类" />
-			<hako-empty v-else-if="!rows.length" compact art="/subpackages/kitchen/static/steps.webp"
+			<hako-empty v-else-if="!rows.length" compact :art="artwork + 'kitchen/steps.png'"
 				title="还没有自定义分类" hint="按口味或做法，把爱吃的菜分好类。" />
 			<view v-else-if="sorting" class="notice">拖动右侧手柄排序，顺序仅保存在本机。</view>
 			<view v-else-if="connection === 'retrying'" class="notice">同步暂停，正在重连…</view>
 			<view v-else-if="!store.scope && !store.sample" class="notice">本机菜单 · 登录并配对后可同步</view>
 		</view>
 		<view class="footer">
-			<button v-if="sorting" class="pill" hover-class="pressed" @click="saveOrder">完成排序</button>
-			<button v-else class="pill" hover-class="pressed" @click="edit()"><hako-icon name="add" color="white" />新增分类</button>
+			<button v-if="sorting" class="pill" hover-class="none" @click="saveOrder">完成排序</button>
+			<button v-else class="pill" hover-class="none" @click="edit()"><hako-icon name="add" color="white" />新增分类</button>
 		</view>
 		<hako-sheet v-if="dialog" :title="dialog" @close="close">
 			<template v-if="!removing">
@@ -49,12 +49,12 @@
 					<text class="muted">{{ name.length }}/12</text>
 				</view>
 				<view v-if="suggestions.length && !current" class="chips">
-					<button v-for="label in suggestions" :key="label" class="chip" :class="{ chosen: label === name }"
+					<button hover-class="none" v-for="label in suggestions" :key="label" class="chip" :class="{ chosen: label === name }"
 						:disabled="busy" @click="name = label; error = ''">{{ label }}</button>
 				</view>
 				<view class="between art-title">分类插画<text v-if="store.scope" class="muted">仅本机可见</text></view>
 				<food-picker :selected="icon" @pick="pickIcon" />
-				<button v-if="current" class="center touch red" :disabled="busy" @click="remove">
+				<button hover-class="none" v-if="current" class="center touch red" :disabled="busy" @click="remove">
 					<hako-icon name="trash" :size="17" color="#e63646" />删除分类
 				</button>
 			</template>
@@ -66,7 +66,7 @@
 				<template v-if="movingDishes.length">
 					<view class="message">删除前，请将全部菜品{{ hiddenCount ? '（含隐藏的 ' + hiddenCount + ' 道菜）' : '' }}移到：</view>
 					<scroll-view scroll-y class="targets">
-						<button v-for="item in targets" :key="item.id || item.name" class="row target" :disabled="busy"
+						<button hover-class="none" v-for="item in targets" :key="item.id || item.name" class="row target" :disabled="busy"
 							:class="{ chosen: destination?.name === item.name }" @click="destination = item; error = ''">
 							<image :src="categoryImage(item.icon)" mode="aspectFit" />
 							<text class="fill ellipsis">{{ item.name }}</text>
@@ -78,15 +78,16 @@
 			</template>
 			<view v-if="error" class="error">{{ error }}</view>
 			<view class="decisions">
-				<button class="pill cancel" :disabled="busy" @click="close">取消</button>
-				<button class="pill" :class="{ destructive: removing }" :disabled="busy || (removing && movingDishes.length > 0 && !destination)" @click="confirm">{{ busy ? '处理中…' : action }}</button>
+				<button hover-class="none" class="pill cancel" :disabled="busy" @click="close">取消</button>
+				<button hover-class="none" class="pill" :class="{ destructive: removing }" :disabled="busy || (removing && movingDishes.length > 0 && !destination)" @click="confirm">{{ busy ? '处理中…' : action }}</button>
 			</view>
 		</hako-sheet>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { artwork } from '@/utils/artwork'
 	import { computed, ref, watch } from 'vue'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
@@ -242,6 +243,10 @@
 		close()
 		if (scope && target) void store.refresh(false)
 	}
+
+	usePullRefresh(async () => {
+		if (store.scope && !dialog.value && !sorting.value) await store.refresh(false)
+	})
 </script>
 
 <style scoped>

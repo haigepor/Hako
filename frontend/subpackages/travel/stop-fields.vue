@@ -9,7 +9,7 @@
 				<picker class="grow" mode="time" :value="at || '09:00'" @change="emit('at',String($event.detail.value))">
 					<view class="between touch"><text>预约时间</text><view class="row accent">{{ at || '选择时间' }}<hako-icon name="next" :color="theme.accent" :size="14" /></view></view>
 				</picker>
-				<button v-if="at" class="touch hint" @click="emit('at','')">清除</button>
+				<button hover-class="none" v-if="at" class="touch hint" @click="emit('at','')">清除</button>
 			</view>
 			<view class="between schedule-row">
 				<text>停留时长</text><view class="row"><input class="minutes" type="number" maxlength="4" v-model="minuteValue" /><text class="hint">分钟</text></view>

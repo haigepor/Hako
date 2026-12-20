@@ -6,6 +6,7 @@ import { setup } from './setup.ts'
 
 const key = randomBytes(32).toString('hex')
 process.env.HAKO_AI_BRIDGE_KEY = key
+process.env.HAKO_AI_FREE_UNTIL = '2099-01-01T00:00:00Z'
 const { evaluateReceipt,recognitionMode } = await import('../src/modules/ledger/recognition.ts')
 
 test('云识别：按对账结果切换模型，金额冲突、文字转写不自动入账，拒绝时停止', async () => {
@@ -97,9 +98,11 @@ test('云函数回调：单次票据、越权拒绝、模型重排校验、版�
 	const next = async (ticket:string,text?:string) => (await call('ai/next',200,
 		{ ticket,answer:text === undefined ? undefined : { text,stop:false } },key)).payload
 	const ticket = await request()
+	await call('ai/resume',410,{ ticket },a)
 	await call('ai/next',401,{ ticket },a)
 	await call('ai/next',410,{ ticket,answer:{ text:'',stop:false } },key)
 	const first = await next(ticket)
+	await call('ai/resume',410,{ ticket:first.ticket },b)
 	assert.doesNotMatch(first.prompt,/地点0|隐私备注/)
 	await call('ai/next',410,{ ticket },key)
 	const second = await next(first.ticket,'{"order":[0,1,2,3]}')

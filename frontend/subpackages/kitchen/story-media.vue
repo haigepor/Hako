@@ -1,7 +1,7 @@
 <template>
-	<view v-if="current" class="viewer fade-in">
+	<view v-if="current" class="viewer">
 		<view class="center top" :style="{ marginTop: top + 'px' }">
-			<button class="center close" aria-label="关闭预览" hover-class="pressed" @click="emit('close')">
+			<button class="center close" aria-label="关闭预览" hover-class="none" @click="emit('close')">
 				<hako-icon name="x" color="#fff" :size="24" />
 			</button>
 			<text>{{ index + 1 }} / {{ items.length }}</text>
@@ -18,7 +18,7 @@
 					<hako-photo v-if="file.thumb && Math.abs(i - index) <= 1" eager :src="file.thumb" mode="aspectFit" />
 					<view v-if="i === index" class="status center">
 						<text>{{ failure || '正在加载视频…' }}</text>
-						<button v-if="failure" class="center retry" @click="loadVideo">
+						<button hover-class="none" v-if="failure" class="center retry" @click="loadVideo">
 							<hako-icon name="retry" color="#fff" :size="17" />重新加载
 						</button>
 					</view>
@@ -27,7 +27,7 @@
 		</swiper>
 		<scroll-view v-if="items.length > 1" class="strip" scroll-x :scroll-into-view="'frame-' + index" scroll-with-animation>
 			<view class="film">
-				<button v-for="(file,i) in items" :id="'frame-' + i" :key="file.src" class="shot"
+				<button hover-class="none" v-for="(file,i) in items" :id="'frame-' + i" :key="file.src" class="shot"
 					:class="{ active: i === index }" :aria-label="'查看第 ' + (i + 1) + ' 项'" @click="index = i">
 					<view class="tile">
 						<hako-photo v-if="file.thumb || file.kind === 'image'" :src="file.thumb || file.src" />
@@ -50,13 +50,13 @@
 		</view>
 		<view class="row toolbar">
 			<template v-if="story">
-				<button v-if="!inDetail" class="tool" hover-class="pressed" @click="openStory"><hako-icon name="book" color="#fff" :size="23" />查看记录</button>
-				<button class="tool" :class="{ marked: favorite }" :disabled="marking" hover-class="pressed" @click="toggleFavorite">
+				<button v-if="!inDetail" class="tool" hover-class="none" @click="openStory"><hako-icon name="book" color="#fff" :size="23" />查看记录</button>
+				<button class="tool" :class="{ marked: favorite }" :disabled="marking" hover-class="none" @click="toggleFavorite">
 					<hako-icon :name="favorite ? 'bookmarkOn' : 'bookmark'" :color="favorite ? '#ffda7e' : '#fff'" :size="23" />
 					{{ favorite ? '已收藏' : '收藏记录' }}
 				</button>
 			</template>
-			<button class="tool" hover-class="pressed" :disabled="saving" @click="save">
+			<button class="tool" hover-class="none" :disabled="saving" @click="save">
 				<hako-icon name="download" color="#fff" :size="23" />
 				{{ saving ? '保存中…' : current.kind === 'video' ? '保存视频' : '保存图片' }}
 			</button>

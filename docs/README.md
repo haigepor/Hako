@@ -35,7 +35,7 @@ Hako/
 │   ├── migrations/           按编号顺序执行的 PostgreSQL 增量脚本
 │   └── test/                 接口、集成和业务规则测试
 ├── cloudfunctions/hakoAI/    CloudBase 云函数 TypeScript 源码
-├── artwork/cdn/v1/           可发布到 CDN 的公开图片
+├── artwork/cdn/v2/           可发布到 CDN 的公开图片
 ├── ops/redis/                可选的 Redis 与 Compose 配置样例
 └── docs/                     模块说明、联调指南及页面截图
 ```

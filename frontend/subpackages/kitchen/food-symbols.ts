@@ -1,3 +1,4 @@
+import { kitchenArt } from '@/utils/artwork'
 // Food Icon Pack Classic by Michael Bollin, CC BY 4.0. See static/food-icons.LICENSE.txt.
 
 // 复合调料优先，例如玉米淀粉、花生油和蚝油不是玉米、花生和生蚝。
@@ -96,5 +97,5 @@ const symbols: [RegExp, string, string][] = [
 export function foodSymbol(name: string) {
 	const primary = name.split(/[（(]/, 1)[0].trim() || name
 	const [, icon, background] = symbols.find(([pattern]) => pattern.test(primary)) ?? symbols[symbols.length - 1]
-	return { image: '/subpackages/kitchen/static/food-icons/' + icon + '.svg', background }
+	return { image: kitchenArt + 'food-icons/' + icon + '.png', background }
 }

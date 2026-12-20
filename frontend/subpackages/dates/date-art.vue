@@ -1,8 +1,8 @@
 <template>
 	<view v-if="photo" class="framed"><hako-photo :src="photo" /></view>
-	<image v-else-if="name === 'calendar'" class="calendar-art" src="/subpackages/dates/static/calendar.webp" mode="aspectFit" />
+	<image v-else-if="name === 'calendar'" class="calendar-art" :src="artwork + 'dates/calendar.png'" mode="aspectFit" />
 	<view v-else class="sprite">
-		<image :src="artwork + 'life/objects.webp'" :style="{ left: -(index % 3) * 100 + '%', top: -Math.floor(index / 3) * 100 + '%' }" />
+		<image :src="artwork + 'life/objects.jpg'" :style="{ left: -(index % 3) * 100 + '%', top: -Math.floor(index / 3) * 100 + '%' }" />
 	</view>
 </template>
 
@@ -10,7 +10,7 @@
 	import { artwork } from '@/utils/artwork'
 	import { computed, type PropType } from 'vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
-	import type { Cover } from '@/api/dates'
+	import type { Cover } from './api'
 
 	const props = defineProps({
 		name: { type: String as PropType<Cover | 'today' | 'bell'>, required: true },

@@ -12,7 +12,7 @@
 			<view v-if="item.images.length" class="gallery">
 				<swiper class="slides" @change="slide = $event.detail.current">
 					<swiper-item v-for="(src,i) in item.images" :key="i">
-						<button v-if="broken[i]" class="center retry" @click="broken[i] = false">图片加载失败，点击重试</button>
+						<button hover-class="none" v-if="broken[i]" class="center retry" @click="broken[i] = false">图片加载失败，点击重试</button>
 						<image v-else-if="Math.abs(i - slide) <= 1" class="frame" :src="src" mode="aspectFit" @click="preview(src)" @error="broken[i] = true" />
 					</swiper-item>
 				</swiper>
@@ -21,7 +21,7 @@
 			<view class="copy">
 				<view class="headline">{{ item.title }}</view>
 				<text v-if="body" selectable class="prose">{{ body }}</text>
-				<button class="row map-link" :disabled="opening" @click="showMap">
+				<button hover-class="none" class="row map-link" :disabled="opening" @click="showMap">
 					<image :src="art('folded-map')" class="thumb" mode="aspectFit" />
 					<view class="grow">
 						<view class="strong ellipsis">{{ item.location || item.city }}</view>
@@ -38,39 +38,41 @@
 						<text class="reply-text">{{ c.content }}</text>
 					</view>
 				</view>
-				<view v-if="loading" class="hint">正在加载评论…</view>
-				<button v-else-if="failed" class="hint touch" @click="loadComments">评论加载失败，点击重试</button>
-				<button v-else-if="!replies.length" class="hint touch" @click="compose">还没有评论，分享你的旅行经验</button>
-				<button v-else-if="hasMore" class="accent touch small" @click="loadComments">查看更多评论</button>
+				<hako-skeleton v-if="loading && !replies.length" layout="comment" label="正在加载评论" />
+				<view v-else-if="loading" class="hint">正在加载评论…</view>
+				<button hover-class="none" v-else-if="failed" class="hint touch" @click="loadComments">评论加载失败，点击重试</button>
+				<button hover-class="none" v-else-if="!replies.length" class="hint touch" @click="compose">还没有评论，分享你的旅行经验</button>
+				<button hover-class="none" v-else-if="hasMore" class="accent touch small" @click="loadComments">查看更多评论</button>
 			</view>
 			<view v-if="others.length" class="recommend">
 				<view class="section">相关笔记</view>
 				<note-grid :items="others" />
 			</view>
 			<view class="row footer">
-				<button class="compose row grow" @click="compose"><hako-icon name="edit" :size="16" color="#697589" />写公开评论…</button>
-				<button class="row touch" :disabled="actions.pending[id]" :aria-label="state?.liked ? '取消点赞' : '点赞'" @click="actions.update(id,'like')">
+				<button hover-class="none" class="compose row grow" @click="compose"><hako-icon name="edit" :size="16" color="#697589" />写公开评论…</button>
+				<button hover-class="none" class="row touch" :disabled="actions.pending[id]" :aria-label="state?.liked ? '取消点赞' : '点赞'" @click="actions.update(id,'like')">
 					<hako-icon :name="state?.liked ? 'heartOn' : 'heart'" :color="state?.liked ? theme.accent : '#334155'" />{{ state?.likes ?? item.likes }}
 				</button>
-				<button class="row touch" :disabled="actions.pending[id]" :aria-label="state?.collected ? '取消收藏' : '收藏笔记'" @click="actions.update(id,'collect')">
+				<button hover-class="none" class="row touch" :disabled="actions.pending[id]" :aria-label="state?.collected ? '取消收藏' : '收藏笔记'" @click="actions.update(id,'collect')">
 					<hako-icon :name="state?.collected ? 'bookmarkOn' : 'bookmark'" :color="state?.collected ? theme.accent : '#334155'" />{{ state?.collects ?? item.collects }}
 				</button>
 			</view>
 		</template>
 		<view v-else class="status center">
 			<travel-prompt v-if="unavailable" image="folded-map" title="暂时无法打开这篇笔记" action="重新加载" @press="load" />
-			<text v-else class="hint">正在加载笔记…</text>
+			<hako-skeleton v-else layout="note" label="正在加载笔记" />
 		</view>
 		<hako-sheet v-if="writing" title="发布公开评论" @close="writing = false">
 			<view class="hint">你的昵称和评论会展示给所有浏览这篇笔记的人。</view>
 			<textarea v-model="draft" focus maxlength="300" class="field" placeholder="有什么旅行经验想分享？" />
-			<button class="pill" :disabled="sending || !draft.trim()" @click="send">{{ sending ? '发布中…' : '公开发布' }}</button>
+			<button hover-class="none" class="pill" :disabled="sending || !draft.trim()" @click="send">{{ sending ? '发布中…' : '公开发布' }}</button>
 		</hako-sheet>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
+	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import { computed, ref, watch } from 'vue'
 	import { onLoad, onPageScroll } from '@dcloudio/uni-app'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
@@ -79,8 +81,8 @@
 	import { useTheme } from '@/composables/useTheme'
 	import { useAuthStore } from '@/stores/auth'
 	import { account } from '@/utils/navigation'
-	import { comments, getNote, publish, related, type Comment, type Note, type NoteDetail } from '@/api/discover'
-	import { getCatalog } from '@/api/atlas'
+	import { comments, getNote, publish, related, type Comment, type Note, type NoteDetail } from './discover'
+	import { getCatalog } from './atlas'
 	import { failure, toast } from './actions'
 	import { art } from './guide'
 	import { openAtlas } from './map-directory'
@@ -151,6 +153,8 @@
 			return
 		}
 		void actions.update(id.value)
+		page = 1
+		replies.value = []
 		void loadComments()
 		try {
 			const data = await related(id.value)
@@ -216,6 +220,10 @@
 			sending.value = false
 		}
 	}
+
+	usePullRefresh(async () => {
+		if (!writing.value) await load()
+	})
 </script>
 
 <style scoped>

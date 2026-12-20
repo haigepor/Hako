@@ -4,7 +4,7 @@
 		<view class="inset">
 			<view class="heading">主题配色</view>
 			<view class="panel">
-				<button v-for="key in options" :key="key" class="entry row" hover-class="pressed" :aria-checked="selected === key" @click="selected = key">
+				<button v-for="key in options" :key="key" class="entry row" hover-class="none" :aria-checked="selected === key" @click="selected = key">
 					<view class="sample" :style="{ backgroundColor: themes[key].accent }" />
 					<text class="fill">{{ themes[key].name }}</text>
 					<hako-icon v-if="selected === key" name="check" :color="themes[key].accent" :size="23" />
@@ -15,9 +15,8 @@
 				<view class="pill">今晚菜单</view>
 			</view>
 		</view>
-		<view class="footer save"><button class="pill" hover-class="pressed" @click="finish">保存</button></view>
+		<view class="footer save"><button class="pill" hover-class="none" @click="finish">保存</button></view>
 	</view>
-	<hako-request-progress />
 </template>
 
 <script setup lang="ts">

@@ -1,4 +1,5 @@
 page {
+	-webkit-tap-highlight-color: transparent;
 	background: var(--color-background);
 	color: var(--color-foreground);
 	font-size: 30rpx;
@@ -23,10 +24,8 @@ button, input, textarea, picker { font-family: inherit; }
 	height: 88rpx;
 	font-size: 30rpx;
 	font-weight: 500;
-	transition: transform 150ms ease-out;
 }
 
-.pressed { transform: scale(.97); opacity: .86; }
 .action::after { border: 0; }
 
 /* 390px 画板：固定触控高度，内容随可用宽度伸缩。 */
@@ -98,7 +97,6 @@ button, input, textarea, picker { font-family: inherit; }
 	font-weight: 500;
 	line-height: 1.2;
 	border-radius: 28px;
-	transition: background-color 150ms ease-out;
 }
 .life .floating-nav .tab.chosen { color: var(--accent); background: var(--tint); font-weight: 600; }
 .life .row, .life .between, .life .center, .life .pill {
@@ -160,27 +158,18 @@ button, input, textarea, picker { font-family: inherit; }
 .life .notice { margin: 8px 0; text-align: center; font-size: 13px; color: #535967; }
 .life .wx-mark { width: 25px; height: 25px; flex: none; }
 
-/* 原型：Dissolve 150ms、Bottom sheet 220ms、分类组件 180ms。 */
 .life { --out: cubic-bezier(.215,.61,.355,1); }
-.life .fade-in { animation: hako-dissolve 150ms var(--out); }
-.life .pop-in { animation: hako-pop 180ms var(--out); }
 .life .reorder-a { animation: hako-sort-a var(--sort-time,250ms) var(--out); }
 .life .reorder-b { animation: hako-sort-b var(--sort-time,250ms) var(--out); }
-.life .pill { transition: opacity 150ms ease-out,transform 150ms ease-out,background-color 180ms ease-out; }
-.life .chip { transition: color 150ms ease-out,background-color 150ms ease-out; }
 .life button.pill[disabled] { color: #667286; background: #e6ebf2; }
 .life button.link[disabled] { color: #788397; background: transparent; }
-.life .pill:not([disabled]):active { transform: scale(.975); }
-.life .entry:not([disabled]):active { opacity: .72; }
-@keyframes hako-dissolve { from { opacity: 0; } to { opacity: 1; } }
-@keyframes hako-pop { from { opacity: .55; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
 @keyframes hako-sort-a { from { transform: translateY(var(--shift)); } to { transform: translateY(0); } }
 @keyframes hako-sort-b { from { transform: translateY(var(--shift)); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
 	.life view, .life image, .life button, .life text, .life scroll-view { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
 
-.life .confirm { animation: hako-dissolve 150ms var(--out); position: fixed; inset: 0; background: rgba(0,0,0,.43); z-index: 30; text-align: center; }
+.life .confirm { position: fixed; inset: 0; background: rgba(0,0,0,.43); z-index: 30; text-align: center; }
 .life .confirm .panel { box-sizing: border-box; width: min(86%,342px); max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; padding: 24px 18px 18px; }
 .life .confirm .heading { font-size: 18px; line-height: 26px; margin-bottom: 8px; }
 .life .confirm .muted { line-height: 22px; color: #606574; }

@@ -16,7 +16,7 @@
 				<view v-if="body.length > 1600" class="limit subdued">{{ body.length }}/2000</view>
 				<view class="media-grid" :class="{ sorting }">
 					<view v-for="(file,i) in files" :key="file.key" class="tile" :class="{ source: moving === i, target: destination === i }">
-						<button class="center frame" :aria-label="'预览' + ordinal(i)" :disabled="busy" @longpress="startMove(i)" @click="openMedia(i)"
+						<button hover-class="none" class="center frame" :aria-label="'预览' + ordinal(i)" :disabled="busy" @longpress="startMove(i)" @click="openMedia(i)"
 							@touchmove="drag" @touchend="drop" @touchcancel="endMove">
 							<view v-if="file.item.thumb" class="picture"><hako-photo :src="file.item.thumb" /></view>
 							<hako-icon v-else name="video" :size="32" color="#596372" />
@@ -32,17 +32,17 @@
 							<view v-else-if="file.error || tooLong(file.item)" class="shade center"><text class="alert center">!</text></view>
 						</button>
 						<template v-if="!busy && !sorting">
-							<button class="touch center remove" :aria-label="'移除' + ordinal(i)" @click="remove(i)">
+							<button hover-class="none" class="touch center remove" :aria-label="'移除' + ordinal(i)" @click="remove(i)">
 								<view class="center"><hako-icon name="x" color="#fff" :size="15" /></view>
 							</button>
 							<!-- #ifdef MP-WEIXIN -->
-							<button v-if="file.item.kind === 'video'" class="touch center cut" :aria-label="'剪辑' + ordinal(i)" @click="clip(i)">
+							<button hover-class="none" v-if="file.item.kind === 'video'" class="touch center cut" :aria-label="'剪辑' + ordinal(i)" @click="clip(i)">
 								<view class="center">剪辑</view>
 							</button>
 							<!-- #endif -->
 						</template>
 					</view>
-					<button v-if="!busy && files.length < 9 && !sorting" class="tile add" hover-class="pressed" aria-label="添加照片或视频" @click="sheet = 'pick'">
+					<button v-if="!busy && files.length < 9 && !sorting" class="tile add" hover-class="none" aria-label="添加照片或视频" @click="sheet = 'pick'">
 						<view class="center frame">
 							<hako-icon :name="files.length ? 'add' : 'camera'" :color="theme.accent" :size="26" />
 							<text v-if="!files.length">照片 / 视频</text>
@@ -52,10 +52,10 @@
 				<view v-if="files.length" class="between media-info subdued">
 					<template v-if="sorting">
 						<text>{{ moving < 0 ? '先点选要移动的照片或视频' : '把第 ' + (moving + 1) + ' 项移到哪个位置？' }}</text>
-						<button class="link" @click="endMove">取消排序</button>
+						<button hover-class="none" class="link" @click="endMove">取消排序</button>
 					</template>
 					<template v-else>
-						<button v-if="files.length > 1 && !busy" class="row sort" aria-label="调整照片和视频顺序" @click="sorting = true">
+						<button hover-class="none" v-if="files.length > 1 && !busy" class="row sort" aria-label="调整照片和视频顺序" @click="sorting = true">
 							<hako-icon name="bars" color="#71717a" :size="16" />点此或长按排序
 						</button>
 						<text v-else></text>
@@ -64,7 +64,7 @@
 				</view>
 				<view v-if="undo && !busy && !sorting" class="between undo">
 					<text>{{ undo.clip ? '视频已剪辑' : '已移除' + (undo.file.item.kind === 'video' ? '视频' : '照片') }}</text>
-					<button class="link" @click="restore">撤销</button>
+					<button hover-class="none" class="link" @click="restore">撤销</button>
 				</view>
 				<view v-if="!saving && overLimit >= 0" class="problem">{{ ordinal(overLimit) }}超过 60 秒，请剪短或移除。</view>
 				<view v-if="!saving && failedAt >= 0" class="problem">
@@ -79,7 +79,7 @@
 				@time="setTime" @place="place = $event" @tags="tags = $event" @order="selectOrder" />
 			<view v-else class="perspective subdued">只编辑自己的视角，不会改动对方的内容。</view>
 			<view v-if="recentDraft && !dirty && !busy && !base" class="panel row resume">
-				<button class="row fill" hover-class="pressed" @click="resumeDraft">
+				<button class="row fill" hover-class="none" @click="resumeDraft">
 					<view class="cover center"><hako-icon name="edit" :color="theme.accent" /></view>
 					<view class="fill">
 						<view class="subdued">上次的草稿 · {{ beijingDate(recentDraft.updatedAt).slice(5) }}</view>
@@ -87,7 +87,7 @@
 					</view>
 					<text class="accent">继续写</text>
 				</button>
-				<button class="center touch" aria-label="暂时收起草稿" @click="recentDraft = undefined"><hako-icon name="x" color="#71717a" :size="16" /></button>
+				<button hover-class="none" class="center touch" aria-label="暂时收起草稿" @click="recentDraft = undefined"><hako-icon name="x" color="#71717a" :size="16" /></button>
 			</view>
 		</view>
 		<view class="footer">
@@ -95,28 +95,28 @@
 				<hako-icon name="lock" :size="15" color="#71717a" />{{ canDraft ? '草稿仅自己可见，发布后仅两人可见' : '仅两人可见' }}
 			</view>
 			<view class="row submit">
-				<button v-if="canDraft" class="pill soft draft" hover-class="pressed" :disabled="busy || sorting || !dirty || overLimit >= 0" @click="submit(true)">
+				<button v-if="canDraft" class="pill soft draft" hover-class="none" :disabled="busy || sorting || !dirty || overLimit >= 0" @click="submit(true)">
 					{{ savingDraft && saving ? progressLabel || '保存中…' : failedCount && savingDraft ? '重试存草稿' : '存草稿' }}
 				</button>
-				<button class="pill fill" hover-class="pressed" :disabled="busy || sorting || !publishable || overLimit >= 0" @click="submit(false)">{{ action }}</button>
+				<button class="pill fill" hover-class="none" :disabled="busy || sorting || !publishable || overLimit >= 0" @click="submit(false)">{{ action }}</button>
 			</view>
 		</view>
 		<hako-sheet v-if="sheet === 'pick'" title="添加照片或视频" @close="sheet = ''">
 			<view class="subdued">还可添加 {{ 9 - files.length }} 项 · 视频最长 60 秒</view>
-			<button class="row source-row" @click="pick('camera')"><hako-icon name="camera" :color="theme.accent" /><text class="fill">拍照或录像</text><hako-icon name="next" :size="16" /></button>
-			<button class="row source-row" @click="pick('album')"><hako-icon name="photo" :color="theme.accent" /><text class="fill">从手机相册选择</text><hako-icon name="next" :size="16" /></button>
-			<button class="row source-row" @click="sheet = 'library'"><hako-icon name="book" :color="theme.accent" /><text class="fill">从共同相册选择</text><hako-icon name="next" :size="16" /></button>
+			<button hover-class="none" class="row source-row" @click="pick('camera')"><hako-icon name="camera" :color="theme.accent" /><text class="fill">拍照或录像</text><hako-icon name="next" :size="16" /></button>
+			<button hover-class="none" class="row source-row" @click="pick('album')"><hako-icon name="photo" :color="theme.accent" /><text class="fill">从手机相册选择</text><hako-icon name="next" :size="16" /></button>
+			<button hover-class="none" class="row source-row" @click="sheet = 'library'"><hako-icon name="book" :color="theme.accent" /><text class="fill">从共同相册选择</text><hako-icon name="next" :size="16" /></button>
 		</hako-sheet>
 		<story-library v-if="sheet === 'library'" :space="space" :revision="revision" :limit="9 - files.length" :used="used" @close="sheet = ''" @add="add" />
 		<story-media-viewer v-if="preview >= 0" :items="media" :start="preview" @close="preview = -1" />
 		<hako-sheet v-if="sheet === 'leave'" :title="canDraft ? '保存为草稿？' : '放弃这次修改？'" @close="sheet = ''">
 			<view class="message">{{ canDraft ? '草稿只有你能看到，之后可以继续写。' : '退出后，本次未保存的内容会丢失。' }}</view>
 			<view class="decisions">
-				<button class="pill cancel" @click="sheet = ''">继续写</button>
-				<button v-if="canDraft" class="pill" @click="submit(true)">保存草稿</button>
-				<button v-else class="pill destructive" @click="leave()">放弃修改</button>
+				<button hover-class="none" class="pill cancel" @click="sheet = ''">继续写</button>
+				<button hover-class="none" v-if="canDraft" class="pill" @click="submit(true)">保存草稿</button>
+				<button hover-class="none" v-else class="pill destructive" @click="leave()">放弃修改</button>
 			</view>
-			<button v-if="canDraft" class="link center discard" @click="leave()">放弃本次修改</button>
+			<button hover-class="none" v-if="canDraft" class="link center discard" @click="leave()">放弃本次修改</button>
 		</hako-sheet>
 		<hako-sheet v-if="sheet === 'conflict' && latest" title="这条记录有了新版本" @close="sheet = ''">
 			<view class="message">未保存的内容仍在。可载入最新版本，或保留你改过的部分，核对后再保存。</view>
@@ -132,8 +132,8 @@
 				<view v-if="latest.order" class="subdued">{{ latest.order.mealDate }} · {{ latestMenu }}</view>
 			</scroll-view>
 			<view class="decisions">
-				<button class="pill cancel" @click="resolve(false)">采用新版</button>
-				<button class="pill" @click="resolve(true)">保留修改并核对</button>
+				<button hover-class="none" class="pill cancel" @click="resolve(false)">采用新版</button>
+				<button hover-class="none" class="pill" @click="resolve(true)">保留修改并核对</button>
 			</view>
 		</hako-sheet>
 	</view>
