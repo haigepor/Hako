@@ -1,0 +1,131 @@
+<template>
+	<view class="life travel" :style="{ '--accent': theme.accent }">
+		<view class="travel-header"><hako-header title="我的收藏" :raised="scrolled" /></view>
+		<view class="content">
+			<travel-prompt v-if="!auth.signedIn" image="hearts" title="登录后查看收藏的旅行笔记" action="去登录" @press="account('login','resume=1')" />
+			<template v-else>
+				<view v-if="items.length" class="between heading">
+					<text class="headline">旅行笔记</text><text class="hint">最近收藏优先</text>
+				</view>
+				<view v-if="items.length" class="list">
+					<view v-for="item in items" :key="item.id" class="row saved">
+						<button class="row grow read" hover-class="pressed" @click="openNote(item.id,true)">
+							<image v-if="item.preview?.cover && !broken[item.id]" class="cover" mode="aspectFill"
+								:src="item.preview.cover" lazy-load @error="broken[item.id] = true" />
+							<view v-else class="center cover"><hako-icon name="book" :color="theme.accent" :size="24" /></view>
+							<view class="grow">
+								<view class="strong title">{{ item.preview?.title || '旅行笔记 #' + item.id }}</view>
+								<view class="hint meta">{{ item.preview ? item.preview.byline : '暂无摘要，点此尝试打开' }}</view>
+								<view class="date">{{ item.savedDate }} 收藏</view>
+							</view>
+						</button>
+						<button class="center touch remove" :aria-label="'取消收藏' + (item.preview?.title || item.id)" :disabled="actions.pending[item.id]" @click="remove(item)">
+							<hako-icon name="bookmarkOn" :color="theme.accent" :size="22" />
+						</button>
+					</view>
+				</view>
+				<view v-if="busy" class="center touch hint">正在读取收藏…</view>
+				<button v-else-if="failed || next" class="center touch more accent" @click="load">{{ failed ? '收藏加载失败，点此重试' : '查看更多收藏' }}</button>
+				<travel-prompt v-else-if="!items.length" image="folded-map" title="还没有收藏旅行笔记" action="去发现看看" @press="browse" />
+			</template>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref, watch } from 'vue'
+	import { onLoad, onReachBottom, onShow, onPageScroll } from '@dcloudio/uni-app'
+	import HakoHeader from '@/components/hako-header/hako-header.vue'
+	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
+	import { useTheme } from '@/composables/useTheme'
+	import { useAuthStore } from '@/stores/auth'
+	import { account } from '@/utils/navigation'
+	import { collections, type Collection } from '@/api/discover'
+	import { confirm } from './actions'
+	import { openNote, useNoteActions } from './note-actions'
+	import { travelNoticeAccepted } from './notice'
+	import TravelPrompt from './travel-prompt.vue'
+
+	const { theme } = useTheme()
+	const scrolled = ref(false)
+	onPageScroll(({ scrollTop }) => { scrolled.value = scrollTop > 0 })
+	const auth = useAuthStore()
+	const actions = useNoteActions()
+	const items = ref<Collection[]>([])
+	const broken = ref<Record<string, boolean>>({})
+	const next = ref<string | null>(null)
+	const busy = ref(false)
+	const failed = ref(false)
+	let version = 0
+	let ready = false
+
+	function browse() {
+		if (getCurrentPages().length > 1) uni.navigateBack()
+		else uni.redirectTo({ url: '/subpackages/travel/index' })
+	}
+	async function load() {
+		if (!ready || !auth.signedIn || busy.value) return
+		const ticket = version
+		busy.value = true
+		failed.value = false
+		try {
+			const page = await collections(next.value)
+			if (ticket !== version) return
+			items.value.push(...page.items)
+			next.value = page.next
+		} catch {
+			if (ticket === version) failed.value = true
+		} finally {
+			if (ticket === version) busy.value = false
+		}
+	}
+	function reset() {
+		version++
+		items.value = []
+		broken.value = {}
+		next.value = null
+		busy.value = failed.value = false
+		void load()
+	}
+	onLoad(() => {
+		if (!travelNoticeAccepted.value) {
+			uni.redirectTo({ url: '/subpackages/travel/index' })
+			return
+		}
+		ready = true
+		reset()
+	})
+	watch(() => auth.user?.userId, reset, { flush: 'sync' })
+	onReachBottom(() => { if (next.value && !failed.value) void load() })
+
+	function discard(id: string) {
+		items.value = items.value.filter(item => item.id !== id)
+		if (!items.value.length && next.value) void load()
+	}
+	async function remove(item: Collection) {
+		const ticket = version
+		if (!await confirm('取消收藏？', item.preview?.title || '旅行笔记 #' + item.id, '取消收藏')) return
+		if (ticket === version && await actions.update(item.id, 'removeCollection')) discard(item.id)
+	}
+	onShow(() => {
+		for (const item of items.value) {
+			if (actions.states[item.id]?.collected === false) discard(item.id)
+		}
+	})
+</script>
+
+<style scoped>
+	@import './travel.css';
+	.content { padding: 4px 16px calc(24px + env(safe-area-inset-bottom)); }
+	.heading { min-height: 44px; margin-bottom: 8px; }
+	.list { border-radius: 22px; background: white; padding: 0 8px 0 16px; }
+	.saved + .saved { border-top: 1px solid #edf0f5; }
+	.saved .read { text-align: left; gap: 12px; padding: 16px 0; }
+	.cover { flex: none; width: 76px; height: 88px; border-radius: 14px; background: #edf3fc; }
+	.title { line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+	.meta { margin-top: 5px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+	.date { font-size: 12px; margin-top: 2px; color: #71717a; }
+	.remove { flex: none; width: 44px; }
+	.more { width: 100%; margin-top: 10px; font-size: 14px; }
+	.pressed { opacity: .8; }
+</style>
