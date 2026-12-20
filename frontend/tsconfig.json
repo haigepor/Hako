@@ -1,0 +1,14 @@
+{
+	"compilerOptions": {
+		"target": "ES2020",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"strict": true,
+		"skipLibCheck": true,
+		"isolatedModules": true,
+		"paths": { "@/*": ["./*"] },
+		"types": ["@dcloudio/types", "node"]
+	},
+	"include": ["**/*.ts", "**/*.vue", "scripts/*.mts"],
+	"exclude": ["node_modules", "unpackage"]
+}

@@ -1,0 +1,25 @@
+{
+	"name": "hako-client",
+	"private": true,
+	"scripts": {
+		"build:mp-weixin": "node scripts/build.mts mp-weixin",
+		"size:mp-weixin": "node scripts/package-sizes.mts",
+		"build:h5": "node scripts/build.mts h5",
+		"typecheck": "vue-tsc --noEmit"
+	},
+	"dependencies": {
+		"pinia": "2.1.7",
+		"vue": "3.4.21"
+	},
+	"devDependencies": {
+		"@dcloudio/types": "3.4.32",
+		"@tailwindcss/postcss": "4.3.5",
+		"@types/node": "24.19.5",
+		"heroicons": "2.2.0",
+		"postcss": "8.5.35",
+		"tailwindcss": "4.3.5",
+		"typescript": "5.8.3",
+		"vue-tsc": "2.2.12",
+		"weapp-tailwindcss": "5.8.0"
+	}
+}

@@ -1,0 +1,10 @@
+// HBuilderX 在编译阶段提供运行时；独立 vue-tsc 只安装了 @dcloudio/types。
+declare module '@dcloudio/uni-app' {
+	export function onReachBottom(callback: () => void): void
+	export function onPageScroll(callback: (event: Page.PageScrollOption) => void): void
+	export function onHide(callback: () => void): void
+	export function onUnload(callback: () => void): void
+	export function onShow(callback: () => void): void
+	export function onShareAppMessage(callback: () => { title: string; path: string; imageUrl?: string }): void
+	export function onLoad(callback: (query?: Record<string, string>) => void): void
+}
