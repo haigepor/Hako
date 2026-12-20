@@ -1,0 +1,7445 @@
+[
+	{
+		"id": "park-picnic",
+		"title": "去公园野餐吧",
+		"category": "户外活动",
+		"tags": [
+			"户外",
+			"周末",
+			"晴天"
+		],
+		"durationMin": 120,
+		"durationMax": 120,
+		"budgetMinCents": 3000,
+		"budgetMaxCents": 5000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "各带一份对方喜欢的食物，铺开野餐垫再揭晓。",
+		"intro": "商量好一人带主食、一人带水果，口味先保密。等两份食物都摆出来，再说说自己是在哪一次约会里记住了这个口味。",
+		"items": [
+			"野餐垫",
+			"水果",
+			"三明治",
+			"饮用水"
+		],
+		"steps": [
+			"找一片树荫",
+			"交换带来的食物",
+			"收拾好，沿湖散步"
+		],
+		"tip": "出门前看一眼草坪开放告示。地面太湿就去有顶的长椅，或带回家看电影。",
+		"photoTip": "把手机靠在篮子上，定时拍一张背影。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": "living-cinema",
+		"referenceIds": [
+			"69dc8d620000000021006543",
+			"69eded4b00000000350293c6",
+			"69cb5c300000000023027288"
+		],
+		"media": {
+			"cover": {
+				"src": "images/park-picnic.webp",
+				"width": 760,
+				"height": 504
+			},
+			"gallery": [
+				{
+					"src": "images/picnic-fruit.webp",
+					"width": 760,
+					"height": 504
+				},
+				{
+					"src": "images/picnic-lake.webp",
+					"width": 760,
+					"height": 504
+				},
+				{
+					"src": "images/picnic-heart.webp",
+					"width": 760,
+					"height": 504
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 100,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "午后这样过",
+		"sticker": "basket"
+	},
+	{
+		"id": "clay-mug",
+		"title": "一起做个陶杯",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"约会",
+			"周末"
+		],
+		"durationMin": 90,
+		"durationMax": 90,
+		"budgetMinCents": 16000,
+		"budgetMaxCents": 28000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "给对方捏一只刚好握得住的杯子。",
+		"intro": "先看一眼对方平时怎么拿杯子。有人爱握住杯身，有人要留出三根手指的位置；试握比照着样品做更有意思。",
+		"items": [
+			"预约信息",
+			"围裙"
+		],
+		"steps": [
+			"问清双人费用和取件时间",
+			"各自成形，交换试握",
+			"在杯底刻下对方选的符号"
+		],
+		"tip": "先问店里釉料能否用于饮具、烧制和寄送是否另收费。",
+		"photoTip": "同角度拍下湿坯和烧好的杯子，拼成一对。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": "paper-exhibit",
+		"referenceIds": [
+			"6a3d0659000000001702cdaa",
+			"6b00fa62000000002501078e"
+		],
+		"media": {
+			"cover": {
+				"src": "images/clay-mug.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/clay-mug-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 99,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "从一团泥开始",
+		"sticker": "cups"
+	},
+	{
+		"id": "sunset-ride",
+		"title": "沿湖骑行看日落",
+		"category": "户外活动",
+		"tags": [
+			"户外",
+			"运动",
+			"日落"
+		],
+		"durationMin": 60,
+		"durationMax": 60,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 3000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "把路线交给一个人，把停下来的时机交给另一个人。",
+		"intro": "挑一小段允许骑行的湖边绿道，只骑到第一个值得停下的地方。返程时交换角色，看看对方会选哪一片水面。",
+		"items": [
+			"自行车",
+			"头盔",
+			"饮用水",
+			"车灯"
+		],
+		"steps": [
+			"确认回程路和日落时间",
+			"慢骑到第一个停靠点",
+			"停稳车再看落日，天黑前返回"
+		],
+		"tip": "不边骑边拍；没有合适的车就沿岸步行。",
+		"photoTip": "停车后把两辆车的车筐对齐，让夕阳落在中间。",
+		"modules": [
+			"旅行",
+			"日常"
+		],
+		"rainAlternative": "living-cinema",
+		"referenceIds": [
+			"69b766e400000000230122a1",
+			"6b00fa62000000002501078e"
+		],
+		"media": {
+			"cover": {
+				"src": "images/sunset-ride.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/sunset-ride-step.webp",
+					"width": 374,
+					"height": 246
+				},
+				{
+					"src": "images/sunset-ride-lake.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 98,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "追一场日落",
+		"sticker": "bike"
+	},
+	{
+		"id": "living-cinema",
+		"title": "客厅里的电影院",
+		"category": "宅家日常",
+		"tags": [
+			"宅家",
+			"雨天",
+			"电影"
+		],
+		"durationMin": 120,
+		"durationMax": 120,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 3000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "一个人选片，一个人给今晚的放映起名字。",
+		"intro": "把一张旧收据翻过来当电影票。写上家里的座位名，留一格空白，散场后再填一句只有你们懂的短评。",
+		"items": [
+			"现有片源",
+			"纸笔",
+			"靠垫"
+		],
+		"steps": [
+			"从已有片库选一部百分钟内的电影",
+			"写票、关灯，把手机调成静音",
+			"散场后互换短评"
+		],
+		"tip": "不必为了仪式感买设备。太困就把中场休息留到明天。",
+		"photoTip": "把票夹在毯子与两只杯子之间，拍下散场后的客厅。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [
+			"6a3d0659000000001702cdaa",
+			"6960c29d000000001a02bd98"
+		],
+		"media": {
+			"cover": {
+				"src": "images/living-cinema.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/living-cinema-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 97,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "今晚开场",
+		"sticker": "popcorn"
+	},
+	{
+		"id": "map-memory",
+		"title": "背靠背画地图",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"宅家",
+			"纸笔"
+		],
+		"durationMin": 20,
+		"durationMax": 20,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "把同一段路各画一次，看看谁记住了那只猫。",
+		"intro": "选一段两人常走的路。不查地图，只画三个记得住的点。两张纸拼在一起时，空白的地方往往最有故事。",
+		"items": [
+			"白纸两张",
+			"两支笔"
+		],
+		"steps": [
+			"定好起点和终点",
+			"背对背各画五分钟",
+			"交换地图，在空白处补一个故事"
+		],
+		"tip": "不考方向感。照片里略去门牌和家庭住址。",
+		"photoTip": "把两张纸的起点靠在一起，从正上方拍。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [
+			"6b0cf06d000000001202bb14",
+			"6a92aa15000000002800697f"
+		],
+		"media": {
+			"cover": {
+				"src": "images/map-memory.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/map-memory-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 94,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "画出那段路",
+		"sticker": "map"
+	},
+	{
+		"id": "two-halves",
+		"title": "拼一张半半披萨",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"周末"
+		],
+		"durationMin": 45,
+		"durationMax": 60,
+		"budgetMinCents": 3500,
+		"budgetMaxCents": 7000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "一张饼底，两种口味，中间留一条交换区。",
+		"intro": "各挑一种熟悉的配料，再把其中一样递给对方。烤好以后，先尝尝交界处那一小块，决定下次要不要做成整张。",
+		"items": [
+			"饼底",
+			"披萨酱",
+			"芝士",
+			"熟配料",
+			"烤箱"
+		],
+		"steps": [
+			"依饼底说明预热",
+			"分头铺料，把交换料放中间",
+			"按说明烤熟，分切后交换一角"
+		],
+		"tip": "先确认忌口，使用熟制配料，取盘时戴隔热手套。",
+		"photoTip": "从同一个角度拍烤前和出炉后的分界线。",
+		"modules": [
+			"厨房",
+			"账本"
+		],
+		"rainAlternative": null,
+		"referenceIds": [
+			"6b00fa62000000002501078e",
+			"6acf00b5000000001c02cbff"
+		],
+		"media": {
+			"cover": {
+				"src": "images/two-halves.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/two-halves-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 86,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "一人一半",
+		"sticker": "pizza"
+	},
+	{
+		"id": "bento",
+		"title": "交换一盒春天",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"便当",
+			"春天"
+		],
+		"durationMin": 35,
+		"durationMax": 50,
+		"budgetMinCents": 2000,
+		"budgetMaxCents": 4500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "中",
+		"summary": "给对方装一份只有三种颜色的便当。",
+		"intro": "先让对方选一种想吃的颜色，再用冰箱里现成的食材补足另外两色。最后留一个小格子装惊喜。",
+		"items": [
+			"饭盒",
+			"米饭",
+			"鸡蛋",
+			"时蔬"
+		],
+		"steps": [
+			"报出各自的主色",
+			"把主食和配菜做熟，按色分格",
+			"盖上盒盖交换，猜猜哪格是惊喜"
+		],
+		"tip": "在家及时吃完；带出门时按食材需要保温或冷藏。",
+		"photoTip": "两只饭盒反向摆放，拍成一张对称的色卡。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [
+			"69eded4b00000000350293c6",
+			"6acf00b5000000001c02cbff"
+		],
+		"media": {
+			"cover": {
+				"src": "images/bento.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/bento-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 78,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "装进便当盒",
+		"sticker": "bento"
+	},
+	{
+		"id": "radio",
+		"title": "关灯前的两首歌",
+		"category": "宅家日常",
+		"tags": [
+			"宅家",
+			"音乐",
+			"睡前"
+		],
+		"durationMin": 10,
+		"durationMax": 15,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "今晚轮流当电台主持人，只播两首歌。",
+		"intro": "第一首送给今天的对方，第二首送给明早的你们。开场只说一句选歌的原因，剩下的时间好好听。",
+		"items": [
+			"已有歌单"
+		],
+		"steps": [
+			"各选一首不超过五分钟的歌",
+			"一人报幕，一人按下播放",
+			"给这期电台取个名字"
+		],
+		"tip": "不想说话时，只交换歌名就好。",
+		"photoTip": "用床头灯照亮两张手写的歌名。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [
+			"6960c29d000000001a02bd98",
+			"6b212809000000000d004cd9"
+		],
+		"media": {
+			"cover": {
+				"src": "images/radio.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/radio-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 70,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "睡前开播",
+		"sticker": "radio"
+	},
+	{
+		"id": "bench",
+		"title": "长椅上的两封口信",
+		"category": "浪漫约会",
+		"tags": [
+			"约会",
+			"户外",
+			"黄昏"
+		],
+		"durationMin": 20,
+		"durationMax": 30,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "从长椅上选一个景物，给一个月后的对方捎句话。",
+		"intro": "说一件今天还没来得及告诉对方的小事，再指指周围一件会变化的东西。下次路过，看看哪一句话还记得。",
+		"items": [
+			"安静的长椅",
+			"两件小事"
+		],
+		"steps": [
+			"各选一件看得见的小东西",
+			"轮流说一句给下个月的话",
+			"给这张长椅起个只有你们懂的名字"
+		],
+		"tip": "不用特地绕远，也不用录音。",
+		"photoTip": "拍两人在长椅上的影子，把选中的景物留在画面里。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "radio",
+		"referenceIds": [
+			"6960c29d000000001a02bd98",
+			"6a699f99000000000c033c01"
+		],
+		"media": {
+			"cover": {
+				"src": "images/bench.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/bench-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 62,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "聊到日落",
+		"sticker": "letter"
+	},
+	{
+		"id": "first-date",
+		"title": "复刻初见的十分钟",
+		"category": "浪漫约会",
+		"tags": [
+			"纪念日",
+			"约会",
+			"宅家"
+		],
+		"durationMin": 30,
+		"durationMax": 40,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 4000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "把第一次见面时的一个瞬间搬回家。",
+		"intro": "从一件衣服、一首歌或一杯饮料开始。两人各说一个当时没有说出口的念头，再给今天补一个新的结尾。",
+		"items": [
+			"一件与初见有关的物品"
+		],
+		"steps": [
+			"分别挑选记忆里的线索",
+			"用十分钟重演同一个片段",
+			"交换当时的想法"
+		],
+		"tip": "记忆对不上也没关系，把两个版本都留下。",
+		"photoTip": "拍下今天用的道具，旁边放一张写着年份的纸。",
+		"modules": [
+			"纪念日",
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [
+			"6b0cf06d000000001202bb14",
+			"6b212809000000000d004cd9"
+		],
+		"media": {
+			"cover": {
+				"src": "images/first-date.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/first-date-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 54,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "回到那天",
+		"sticker": "letter"
+	},
+	{
+		"id": "sound-effects",
+		"title": "给日常配一次音",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"宅家",
+			"即兴"
+		],
+		"durationMin": 10,
+		"durationMax": 20,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "一个人慢动作做家务，另一个人现场配音。",
+		"intro": "先选一个无声动作，再抽一个风格：体育解说、天气预报或深夜电台。角色一换，同一件小事就变了味。",
+		"items": [
+			"计时器",
+			"两张风格签",
+			"一个动作"
+		],
+		"steps": [
+			"约好一个动作和风格",
+			"演三十秒，配音不能停",
+			"互换角色，给这段戏起片名"
+		],
+		"tip": "双方都愿意再录像。表演用空手，不碰热锅和刀。",
+		"photoTip": "用连拍留下两人笑场的表情。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [
+			"6a92aa15000000002800697f",
+			"6a3d0659000000001702cdaa"
+		],
+		"media": {
+			"cover": {
+				"src": "images/sound-effects.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/sound-effects-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 46,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "声音开演",
+		"sticker": "radio"
+	},
+	{
+		"id": "shadow",
+		"title": "合拍一只影子怪兽",
+		"category": "拍照打卡",
+		"tags": [
+			"户外",
+			"拍照",
+			"阳光"
+		],
+		"durationMin": 15,
+		"durationMax": 25,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "你负责耳朵，我负责尾巴，让两道影子变成一只小动物。",
+		"intro": "找一面有阳光的浅色墙，先把两道影子拼起来，再轮流改变一个手势。最后让对方给最奇怪的一只命名。",
+		"items": [
+			"手机"
+		],
+		"steps": [
+			"在空地找一面亮墙",
+			"两人分工拼出轮廓",
+			"定时连拍，选出一张命名"
+		],
+		"tip": "避开车道，镜头朝墙，别拍进路人。",
+		"photoTip": "画面边缘留白，让影子像从角落钻出来。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "window",
+		"referenceIds": [
+			"69b766e400000000230122a1",
+			"69cb5c300000000023027288"
+		],
+		"media": {
+			"cover": {
+				"src": "images/shadow.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/shadow-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 38,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "影子登场",
+		"sticker": "camera"
+	},
+	{
+		"id": "window",
+		"title": "同一扇窗的两种天气",
+		"category": "拍照打卡",
+		"tags": [
+			"拍照",
+			"宅家",
+			"雨天"
+		],
+		"durationMin": 15,
+		"durationMax": 30,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"雨"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "一个人拍玻璃上的雨，一个人拍屋里的倒影。",
+		"intro": "站在同一扇窗前，看谁先找到藏在玻璃上的第二层风景。不出门，也能拍到两张完全不一样的照片。",
+		"items": [
+			"手机",
+			"干布"
+		],
+		"steps": [
+			"擦净镜头，关掉闪光灯",
+			"一人对焦水珠，另一人对焦倒影",
+			"按相同尺寸并排看两张照片"
+		],
+		"tip": "留在室内，不探出窗外。",
+		"photoTip": "把两张照片中的窗框对齐，像一页展开的书。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [
+			"6a3d0659000000001702cdaa",
+			"6960c29d000000001a02bd98"
+		],
+		"media": {
+			"cover": {
+				"src": "images/window.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/window-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 30,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "隔着玻璃拍",
+		"sticker": "camera"
+	},
+	{
+		"id": "last-stop",
+		"title": "坐三站，走一条没走过的街",
+		"category": "周末出行",
+		"tags": [
+			"旅行",
+			"周末",
+			"城市散步"
+		],
+		"durationMin": 150,
+		"durationMax": 180,
+		"budgetMinCents": 400,
+		"budgetMaxCents": 5000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "一个人选公交方向，一个人选回程路上的甜点。",
+		"intro": "从家附近坐三站，找一条不熟悉的街。先认好回程站，再各挑一家愿意停下来的小店，最后用剩下的预算分一份点心。",
+		"items": [
+			"公交卡",
+			"水",
+			"返程路线"
+		],
+		"steps": [
+			"确认车费和回程班次",
+			"坐三站下车，沿街轮流领路",
+			"各挑一个招牌合影后返程"
+		],
+		"tip": "交通包含在总预算里。车费超出预留就改为步行。",
+		"photoTip": "分别拍下各自挑中的招牌，留意避开路人。",
+		"modules": [
+			"旅行",
+			"账本"
+		],
+		"rainAlternative": "paper-exhibit",
+		"referenceIds": [
+			"6acf00b5000000001c02cbff",
+			"6b212809000000000d004cd9"
+		],
+		"media": {
+			"cover": {
+				"src": "images/last-stop.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/last-stop-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 22,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "到站就出发",
+		"sticker": "map"
+	},
+	{
+		"id": "coast",
+		"title": "海边的两段声音",
+		"category": "周末出行",
+		"tags": [
+			"旅行",
+			"周末",
+			"海边"
+		],
+		"durationMin": 300,
+		"durationMax": 420,
+		"budgetMinCents": 10000,
+		"budgetMaxCents": 28000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "找一座当天能往返的海滨小城，带回两段十秒的声音。",
+		"intro": "把抵达与离开各留给一个人。可以录海浪，也可以录防波堤后面的小风铃。回去的车上交换着听。",
+		"items": [
+			"往返车票",
+			"饮用水",
+			"防晒用品",
+			"手机"
+		],
+		"steps": [
+			"先确认往返班次和天气",
+			"抵达后在开放步道各自选点",
+			"离开前录第二段，返程互猜地点"
+		],
+		"tip": "按近郊公共交通估算，含简餐。天气不合适就改期，不走礁石。",
+		"photoTip": "用同一个取景框记录刚到和离开时的海面。",
+		"modules": [
+			"旅行",
+			"账本"
+		],
+		"rainAlternative": "living-cinema",
+		"referenceIds": [
+			"69b766e400000000230122a1",
+			"6b212809000000000d004cd9"
+		],
+		"media": {
+			"cover": {
+				"src": "images/coast.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/coast-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 14,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "把海风带回家",
+		"sticker": "shell"
+	},
+	{
+		"id": "paper-exhibit",
+		"title": "在餐桌开一场小展览",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"宅家",
+			"策展"
+		],
+		"durationMin": 40,
+		"durationMax": 60,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 2000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "每人只选三件日用品，为对方办一次六件藏品的小展。",
+		"intro": "把家里的小物件当展品。你可以按入手时间排，对方也可以按想念的程度排。最后留一张纸给来访者留言。",
+		"items": [
+			"六件小物",
+			"便签",
+			"笔"
+		],
+		"steps": [
+			"各挑三件旧物",
+			"写一句不说物名的展签",
+			"交换讲解，合写展览名"
+		],
+		"tip": "不翻对方的私人物品，用手边材料就够。",
+		"photoTip": "贴近桌面拍一排展签，再单独拍下最受欢迎的一件。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [
+			"6a3d0659000000001702cdaa",
+			"6a699f99000000000c033c01"
+		],
+		"media": {
+			"cover": {
+				"src": "images/paper-exhibit.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/paper-exhibit-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 2,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "开一场小展",
+		"sticker": "letter"
+	},
+	{
+		"id": "dumplings",
+		"title": "饺子铺今晚开张",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"手工"
+		],
+		"durationMin": 55,
+		"durationMax": 80,
+		"budgetMinCents": 2500,
+		"budgetMaxCents": 5500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "一种馅，两种包法。教会对方以后，再猜哪一只是自己包的。",
+		"intro": "一人擅长捏褶，另一人可能只会把皮对折。各自把最顺手的包法教给对方，最后把学来的那一只悄悄混进盘子。",
+		"items": [
+			"饺子皮",
+			"调好的馅",
+			"面粉",
+			"托盘"
+		],
+		"steps": [
+			"各包三只，摆成两排",
+			"轮流教对方包出同款，各自再练一只",
+			"把练习作混进对方那一排，猜完再煮"
+		],
+		"tip": "少放一点馅，捏紧开口。生熟餐具分开，饺子煮熟再尝。",
+		"photoTip": "斜着拍两排饺子的侧面，让不同的褶子排成两道小山。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/dumplings.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/dumplings-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 8,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "一起捏饺子",
+		"sticker": "dumplings"
+	},
+	{
+		"id": "blind-tea",
+		"title": "闻香猜茶小茶馆",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"宅家",
+			"美食"
+		],
+		"durationMin": 15,
+		"durationMax": 25,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 2500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "你来打乱茶杯的顺序，我来把香气配回茶罐。",
+		"intro": "挑两三种家里已经有的茶。第一轮用花、果、谷物来形容气味，换手以后只能说场景：雨后的院子，或者刚开门的面包店。",
+		"items": [
+			"干茶",
+			"同款小杯",
+			"茶罐"
+		],
+		"steps": [
+			"一人分装干茶，打乱小杯顺序",
+			"另一人闭眼闻香，说出气味和对应的茶名",
+			"核对答案后换手，再选一款泡来喝"
+		],
+		"tip": "用干茶就能玩，闭眼时别端热水。只有一种茶，也可以猜两只杯子里哪一只装过茶。",
+		"photoTip": "从上方拍三小杯深浅不同的茶叶，杯边放一张手写的气味词。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/blind-tea.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/blind-tea-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 4,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "先闻再猜",
+		"sticker": "cups"
+	},
+	{
+		"id": "market",
+		"title": "菜市场只买一种颜色",
+		"category": "兴趣体验",
+		"tags": [
+			"美食",
+			"周末",
+			"逛市场"
+		],
+		"durationMin": 30,
+		"durationMax": 50,
+		"budgetMinCents": 1500,
+		"budgetMaxCents": 4000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "抽一个颜色，你挑当季菜，我用剩下的钱找个意外搭档。",
+		"intro": "找一座有顶的菜市场，先约好今晚做几人份。比如抽到紫色，茄子旁边可能会多出一把紫苏。结账之前要一起想好怎么吃。",
+		"items": [
+			"购物袋",
+			"零钱或手机",
+			"颜色纸签"
+		],
+		"steps": [
+			"从红、绿、紫里抽一色，定好总价",
+			"一人选主菜，一人找同色配料",
+			"凑出一道能做的菜再结账"
+		],
+		"tip": "找不到合适的搭配就放宽到相近颜色，别为凑色多买。",
+		"photoTip": "打开购物袋，从袋口俯拍两种食材的纹理。",
+		"modules": [
+			"厨房",
+			"账本"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/market.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/market-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 90,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "逛一圈菜场",
+		"sticker": "market"
+	},
+	{
+		"id": "rooftop",
+		"title": "两人画完一场晚霞",
+		"category": "拍照打卡",
+		"tags": [
+			"户外",
+			"日落",
+			"手工",
+			"拍照"
+		],
+		"durationMin": 20,
+		"durationMax": 35,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 2000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "一个人画屋顶的轮廓，另一个人追着晚霞换颜色。",
+		"intro": "在开放的观景露台找个靠里的座位。把长纸折成三格，同一座屋顶画三次，等天色每变一次就给下一格上色。",
+		"items": [
+			"长纸",
+			"铅笔",
+			"彩铅",
+			"硬垫板"
+		],
+		"steps": [
+			"折好三格，一人先勾屋顶轮廓",
+			"另一人挑出和天空最接近的颜色",
+			"每隔五分钟补一格，最后交换签名"
+		],
+		"tip": "选有护栏、允许停留的区域，在座位上画。没有露台就坐在能看见西边的窗前。",
+		"photoTip": "把三格画举到窗景前，让纸上的屋顶接上真实的天际线。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "window",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/rooftop.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/rooftop-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 82,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "把晚霞画下来",
+		"sticker": "map"
+	},
+	{
+		"id": "badminton",
+		"title": "羽毛球打成接力赛",
+		"category": "户外活动",
+		"tags": [
+			"运动",
+			"户外",
+			"周末"
+		],
+		"durationMin": 35,
+		"durationMax": 60,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 4000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "放松",
+		"energy": "高",
+		"summary": "今晚你们站在同一队，目标是让球在空中多待一会儿。",
+		"intro": "在平整的户外球场先试五拍。一个人负责把球送到对方舒服的位置，另一个人数连续回合。每破一次纪录，就给自己的组合取个新队名。",
+		"items": [
+			"两支球拍",
+			"羽毛球",
+			"运动鞋",
+			"水"
+		],
+		"steps": [
+			"热身后近距离试打五拍",
+			"每局交换发球和计数的人",
+			"用最后一局挑战今天的最长回合"
+		],
+		"tip": "选风小的时候，先从轻吊球开始。场地湿滑就换室内玩法。",
+		"photoTip": "收拍后把两支球拍交叠，羽毛球放在交点上。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "sound-effects",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/badminton.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/badminton-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 74,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "上场热身",
+		"sticker": "rackets"
+	},
+	{
+		"id": "puzzle",
+		"title": "拼图换班十分钟",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"宅家",
+			"周末"
+		],
+		"durationMin": 30,
+		"durationMax": 50,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "一人找片，一人拼接，十分钟后互换工位。",
+		"intro": "拿出那盒没拼完的拼图。只选画面里的一小块，比如一扇亮着灯的窗。负责找片的人一次只能递三块，拼图的人要说清还缺哪种形状。",
+		"items": [
+			"已有拼图",
+			"计时器",
+			"小托盘"
+		],
+		"steps": [
+			"圈定今晚要拼的一小块",
+			"每次递三片，十分钟换班",
+			"给明天留好一盘最可能用到的片"
+		],
+		"tip": "不必清空整张桌子，用托盘就能把进度收起来。",
+		"photoTip": "俯拍刚拼好的小窗和周围参差不齐的边缘。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/puzzle.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/puzzle-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 66,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "从一角拼起",
+		"sticker": "puzzle"
+	},
+	{
+		"id": "letters",
+		"title": "给明年的我们留一封信",
+		"category": "浪漫约会",
+		"tags": [
+			"约会",
+			"宅家",
+			"纪念日"
+		],
+		"durationMin": 25,
+		"durationMax": 45,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 1500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "你写今天的细节，我猜一年后的答案，两页合寄给未来。",
+		"intro": "用三件小事留住今天：常点的外卖、睡前最后一句话、最近总在哼的歌。另一人写下明年此时这三件事会变成什么样。",
+		"items": [
+			"两张信纸",
+			"笔",
+			"信封"
+		],
+		"steps": [
+			"一人写下三个现在，交给对方",
+			"另一人逐条写下对明年的猜想",
+			"装进同一信封，一起写拆信日"
+		],
+		"tip": "选一个你们都会记得的拆信日，想收到提醒再去纪念日里设置。",
+		"photoTip": "只拍盖好封口的信封和拆信日期，把正文留给明年的你们。",
+		"modules": [
+			"纪念日",
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/letters.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/letters-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 58,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "写给明年",
+		"sticker": "letter"
+	},
+	{
+		"id": "bookstore",
+		"title": "书店封面寻宝",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"约会",
+			"书店"
+		],
+		"durationMin": 25,
+		"durationMax": 45,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "不许说书名，靠三条封面线索把对方带到一本书前。",
+		"intro": "先挑同一排书架，各自选一本封面有趣的书。线索从宽到窄，比如“有蓝色”“画着船”“船上没有人”。猜中后交换出题。",
+		"items": [
+			"同排书架",
+			"封面线索"
+		],
+		"steps": [
+			"商量好寻宝范围，默选一本书",
+			"一人逐条给线索，另一人每次猜一本",
+			"换手再找，最后各读一段封底简介"
+		],
+		"tip": "避开拥挤的陈列台，轻声交流。拿下来的书按原位放好。",
+		"photoTip": "店内允许拍照时，只拍你们指向同一册书的两根手指。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/bookstore.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/bookstore-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 50,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "在书架间寻宝",
+		"sticker": "books"
+	},
+	{
+		"id": "flowers",
+		"title": "在花市互送一小束",
+		"category": "浪漫约会",
+		"tags": [
+			"约会",
+			"周末",
+			"花市"
+		],
+		"durationMin": 35,
+		"durationMax": 60,
+		"budgetMinCents": 3000,
+		"budgetMaxCents": 9000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "你挑一枝喜欢的主花，剩下两枝交给我来配。",
+		"intro": "在室内花市一人挑一枝想带回家的花，再把主花交给对方。每人只准添一枝配花和一枝绿叶，想想它会摆在对方的床头、书桌还是餐桌。",
+		"items": [
+			"两条缎带",
+			"包装纸",
+			"装花的瓶子"
+		],
+		"steps": [
+			"选好两枝主花，交换给对方",
+			"按对方常用的花瓶挑两枝搭档",
+			"一高一低扎成小束，送给彼此"
+		],
+		"tip": "先问清能不能按枝买。家里没有小花瓶，就用洗净的玻璃罐。",
+		"photoTip": "两束花靠在一起，从上往下拍，留下各自打的蝴蝶结。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/flowers.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/flowers-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 42,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "一人一束",
+		"sticker": "flowers"
+	},
+	{
+		"id": "train",
+		"title": "坐火车去邻城吃午饭",
+		"category": "周末出行",
+		"tags": [
+			"旅行",
+			"周末",
+			"美食"
+		],
+		"durationMin": 300,
+		"durationMax": 480,
+		"budgetMinCents": 12000,
+		"budgetMaxCents": 40000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "一人挑一碗想吃的当地味道，另一人安排从车站到饭桌的半日行程。",
+		"intro": "选一座火车一小时内能到的邻城。点菜的人先说想吃什么，带路的人再挑一家顺路的小店。饭后各自记下一种味道，回家试着还原其中一道。",
+		"items": [
+			"乘车证件",
+			"往返车票",
+			"手机",
+			"充电宝"
+		],
+		"steps": [
+			"一人选当地小吃，一人核对营业时间和车次",
+			"订好往返票，出站后跟着带路的人吃午饭",
+			"回程各说一个想带回自家厨房的味道"
+		],
+		"tip": "给换乘和进站留足时间。遇上排队太久，换一家顺路的店也算完成。",
+		"photoTip": "从车厢座位拍并排的小桌板和车窗外掠过的近郊。",
+		"modules": [
+			"旅行",
+			"账本"
+		],
+		"rainAlternative": "dumplings",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/train.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/train-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 26,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "跟着味道走",
+		"sticker": "map"
+	},
+	{
+		"id": "aquarium",
+		"title": "给水族馆配一场解说",
+		"category": "兴趣体验",
+		"tags": [
+			"约会",
+			"周末",
+			"水族馆"
+		],
+		"durationMin": 80,
+		"durationMax": 140,
+		"budgetMinCents": 10000,
+		"budgetMaxCents": 36000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "你盯住一条鱼，我当解说员，一分钟后用展牌核对猜想。",
+		"intro": "在不挡通道的地方选一扇展窗。观察员只说看到的动作，比如“每游一圈都会回到同一块石头后面”。解说员给它起个外号，试着解释这个习惯。",
+		"items": [
+			"门票",
+			"手机"
+		],
+		"steps": [
+			"挑一条容易认出的鱼，观察一分钟",
+			"一人描述动作，一人猜原因，再读展牌",
+			"下一扇展窗交换角色，选出今天的主角"
+		],
+		"tip": "展牌没有答案也没关系，把猜想留在故事里。不开闪光灯，不敲玻璃。",
+		"photoTip": "把对方的侧影留在画面下角，等那条鱼游到视线前。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/aquarium.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/aquarium-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 34,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "轮流当解说",
+		"sticker": "shell"
+	},
+	{
+		"id": "cookie",
+		"title": "烤一盒会讲故事的饼干",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"手工"
+		],
+		"durationMin": 50,
+		"durationMax": 85,
+		"budgetMinCents": 2000,
+		"budgetMaxCents": 6000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "你压一个开头，我挑一个模具接着讲，六块饼干编完一出小戏。",
+		"intro": "把适合压模的饼干面团擀好，轮流给故事接一句话。比如小熊捡到星星，下一块是把它送上天的月亮。每人只能用一次同一种形状。",
+		"items": [
+			"压模饼干面团",
+			"擀面杖",
+			"三种以上饼干模具",
+			"烤箱和烤盘"
+		],
+		"steps": [
+			"一人擀面，一人摆好三种模具",
+			"轮流压出六块饼干，每块接一句故事",
+			"按面团配方烤好放凉，再合作排回原顺序"
+		],
+		"tip": "模具大小尽量接近，面皮擀得一样厚。没有装饰笔也能用叉子压出纹理。",
+		"photoTip": "在烘焙纸上按情节排成两行，拍下最后一块归位的瞬间。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/cookie.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/cookie-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 18,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "烤个小故事",
+		"sticker": "toast"
+	},
+	{
+		"id": "lantern",
+		"title": "把灯会拍成一条长街",
+		"category": "浪漫约会",
+		"tags": [
+			"户外",
+			"约会",
+			"灯会"
+		],
+		"durationMin": 45,
+		"durationMax": 90,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 12000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "中",
+		"summary": "你拍花灯的左半边，我拍另一盏的右半边，回家拼出一条奇妙的灯街。",
+		"intro": "找三组轮廓相近的花灯，比如一只圆滚滚的兔子和一轮满月。两人各拍一盏，约好让花灯都占满半幅。把两张照片并排看，一盏新灯就亮了。",
+		"items": [
+			"手机",
+			"舒适的鞋"
+		],
+		"steps": [
+			"一人拍左半盏，记住灯的高度",
+			"另一人找轮廓相接的花灯，拍右半盏",
+			"交换分工再拍两组，把照片两两拼在一起"
+		],
+		"tip": "约好碰头地点，靠边停下再取景。用手机相册的拼图功能选无边框布局，接缝会更自然。",
+		"photoTip": "打开取景网格，让半盏灯的顶端和底部分别贴近上下两条横线。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "bookstore",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/lantern.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/lantern-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 11,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "灯亮了就拍",
+		"sticker": "camera"
+	},
+	{
+		"id": "vinyl",
+		"title": "替一张唱片选开场曲",
+		"category": "兴趣体验",
+		"tags": [
+			"约会",
+			"音乐",
+			"周末"
+		],
+		"durationMin": 25,
+		"durationMax": 50,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "一人读曲名，一人看封面，一起猜哪一首最适合开场。",
+		"intro": "找一家有免费试听区的唱片店。挑一张两人都没听过的唱片，读曲名的人把顺序打乱，让只看过封面的人挑一首开场。再听听真正的第一首是什么感觉。",
+		"items": [
+			"试听区",
+			"一张唱片",
+			"曲目单"
+		],
+		"steps": [
+			"从可试听的唱片中挑一张陌生专辑",
+			"一人打乱念出三首曲名，另一人选开场",
+			"揭晓第一首，试听后交换选片的人"
+		],
+		"tip": "把真正的第一首放进三个选项里。请店员协助试听，不拆未开封的唱片。",
+		"photoTip": "店里允许拍照时，拍一只手托住唱片封套，另一只手指向曲目表。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/vinyl.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/vinyl-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 5,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "放一首听听",
+		"sticker": "sax"
+	},
+	{
+		"id": "kite",
+		"title": "风筝起飞，轮流领航",
+		"category": "户外活动",
+		"tags": [
+			"户外",
+			"运动",
+			"周末"
+		],
+		"durationMin": 40,
+		"durationMax": 70,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 7000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "一人托住风筝，一人掌线，等它飞稳再互换位置。",
+		"intro": "找一片允许放风筝的开阔草地，先把风筝尾巴当成小风向标。托风筝的人报告风向，掌线的人发出口令，试着让风筝稳稳停在空中十秒。",
+		"items": [
+			"风筝",
+			"线轮",
+			"手套",
+			"水"
+		],
+		"steps": [
+			"找好风向，掌线的人背对来风站好",
+			"另一人顺风走开几步，听口令松手",
+			"飞稳后慢慢收线，落地再换人"
+		],
+		"tip": "选微风天，远离人群、道路、电线和禁飞区。风大就收好线轮改天再来。",
+		"photoTip": "站在掌线人侧后方，用竖幅把手里的线轮和高处的风筝一起拍进去。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "puzzle",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/kite.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/kite-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 3,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "等一阵风",
+		"sticker": "balloons"
+	},
+	{
+		"id": "garden",
+		"title": "阳台上种一盆晚餐香草",
+		"category": "宅家日常",
+		"tags": [
+			"宅家",
+			"手工",
+			"周末"
+		],
+		"durationMin": 25,
+		"durationMax": 45,
+		"budgetMinCents": 1500,
+		"budgetMaxCents": 4500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "你替晚餐选香草，我替它在阳台找个合适的位置。",
+		"intro": "从常做的菜倒着选一株香草苗，例如想给意面添点香气，就看看罗勒。另一人观察阳台的日照，对照苗签一起决定放在哪。等新叶长出来，再兑现这顿饭。",
+		"items": [
+			"香草苗",
+			"带底孔的花盆和托盘",
+			"培养土",
+			"小标签"
+		],
+		"steps": [
+			"一人扶稳幼苗，一人沿盆边填土",
+			"按苗签养护，把花盆放到选好的位置",
+			"写下种植日期和第一道想做的菜"
+		],
+		"tip": "用小花盆就够了，放在阳台内侧的稳固台面上。约好由谁查看土壤干湿，免得重复浇水。",
+		"photoTip": "把小标签插在第一对叶子旁，从同一角度每周拍一张。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/garden.webp",
+				"width": 303,
+				"height": 303
+			},
+			"gallery": [
+				{
+					"src": "images/garden-step.webp",
+					"width": 374,
+					"height": 246
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 1,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20",
+		"heading": "种下第一株",
+		"sticker": "mint"
+	},
+	{
+		"id": "tie-dye",
+		"title": "给方巾扎一朵浪花",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"周末",
+			"约会"
+		],
+		"durationMin": 90,
+		"durationMax": 120,
+		"budgetMinCents": 12000,
+		"budgetMaxCents": 22000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "两块白方巾染进同一缸蓝，拆开来找对方留下的白纹。",
+		"intro": "出发前猜一猜，扇形折痕会变成海浪还是鱼骨？约好每人只能在对方的方巾上动一次手，把谜底留到拆线那一刻。",
+		"items": [
+			"预约信息",
+			"白棉方巾",
+			"橡皮筋",
+			"旧围裙"
+		],
+		"steps": [
+			"一人捏圆，一人叠扇形",
+			"各给对方的布添一个结",
+			"在老师指导下染蓝、漂洗",
+			"并排拆线，找出对方的记号"
+		],
+		"tip": "问清店里能否当天带走。把互相添的结扎在不同位置，免得拆开认不出。",
+		"photoTip": "两人各提两个角，让光穿过并排晾着的蓝白方巾。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "拆开浪花",
+		"sticker": "indigo",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/tie-dye.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/tie-dye-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 96,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "stamp",
+		"title": "两条小鱼碰个面",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"宅家",
+			"纸笔"
+		],
+		"durationMin": 45,
+		"durationMax": 75,
+		"budgetMinCents": 1800,
+		"budgetMaxCents": 4500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "各刻一条小鱼，轮流盖出一条相遇的航线。",
+		"intro": "把长卡纸想成一条河。你从左岸下水，对方从右岸出发。可以绕圈、掉头，甚至跟在另一条鱼的尾巴后面游。",
+		"items": [
+			"橡皮砖",
+			"刻章刀",
+			"双色印台",
+			"厚卡纸"
+		],
+		"steps": [
+			"各画一条朝向相反的鱼",
+			"沿鱼身外侧刻去空白",
+			"试印后轮流给鱼群带路",
+			"让最后两条鱼鼻尖相碰"
+		],
+		"tip": "图案印出来会左右翻转。初次刻章就用大轮廓，刀口始终朝远离手指的方向走。",
+		"photoTip": "把两枚章留在河的两端，俯拍中间两条鱼碰鼻子的地方。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "鱼群接龙",
+		"sticker": "letter",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/stamp.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/stamp-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 88,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "mosaic",
+		"title": "拼一对海浪杯垫",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"周末",
+			"约会"
+		],
+		"durationMin": 90,
+		"durationMax": 120,
+		"budgetMinCents": 10000,
+		"budgetMaxCents": 18000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "适中",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "你挑海水的蓝，我挑浪花的白，让两块杯垫上的浪尖碰头。",
+		"intro": "先在两只圆底托上各留一个接头。一个人铺深色海水，一个人拼出浅滩，最后交换几片玻璃，让两边的颜色能接起来。",
+		"items": [
+			"双人预约",
+			"杯垫底托",
+			"玻璃拼片",
+			"填缝材料"
+		],
+		"steps": [
+			"把两只底托并排靠紧",
+			"用白色拼片定好浪尖的位置",
+			"各铺一面海，互换几块蓝色",
+			"按店内指引粘贴、填缝"
+		],
+		"tip": "选磨圆边的预切拼片。问清填缝后要晾多久，再往上放杯子。",
+		"photoTip": "用两只透明水杯压住画面外角，让窗边的光点落在玻璃上。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "接上浪花",
+		"sticker": "cups",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/mosaic.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/mosaic-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 80,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "embroidery",
+		"title": "口袋边长出小雏菊",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"宅家",
+			"雨天"
+		],
+		"durationMin": 40,
+		"durationMax": 70,
+		"budgetMinCents": 800,
+		"budgetMaxCents": 2500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "找出旧牛仔裤，在磨白的袋口绣一大一小两朵花。",
+		"intro": "先让常穿这条裤子的人把手插进口袋，看看哪里还露在外面。花就开在那里，一朵探出头，另一朵藏进指缝。",
+		"items": [
+			"旧牛仔裤",
+			"绣花针",
+			"黄白绣线",
+			"硬纸片"
+		],
+		"steps": [
+			"在袋口各点一个花心",
+			"塞进纸片隔开口袋两层",
+			"你绣白花瓣，我添黄花心",
+			"换手补第二朵，收线打结"
+		],
+		"tip": "从袋口容易够到的位置起针。遇到厚接缝就往旁边挪一点，别硬顶。",
+		"photoTip": "穿好牛仔裤，一只手插兜，另一只手比出花朵的大小。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "一针换一朵",
+		"sticker": "thread",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/embroidery.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/embroidery-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 72,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "candle",
+		"title": "把初见调进香氛蜡烛",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"约会",
+			"纪念日"
+		],
+		"durationMin": 75,
+		"durationMax": 110,
+		"budgetMinCents": 15000,
+		"budgetMaxCents": 30000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "回想初见那天的空气，一人挑一种香气，合做一杯蜡烛。",
+		"intro": "也许是雨后木头的气味，也许是街角刚剥开的橘子。先别让对方看见你的答案，两张试香纸一起递过去，看谁先认出当时的地点。",
+		"items": [
+			"预约信息",
+			"试香纸",
+			"蜡烛杯",
+			"空白杯签"
+		],
+		"steps": [
+			"各写下初见时的一处气味",
+			"分头选香，合起两张试香纸",
+			"请老师指导调香和灌蜡",
+			"趁凝固时互写杯签"
+		],
+		"tip": "先确认店里能否合做一杯。闻累了就出去透口气，等鼻子歇一会儿再决定。",
+		"photoTip": "把试香纸摆成当时路口的形状，蜡烛放在你们碰面的地方。",
+		"modules": [
+			"纪念日",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "闻香选景",
+		"sticker": "candle",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/candle.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/candle-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 64,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "cyan",
+		"title": "雨过天晴晒一片蓝",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"户外",
+			"晴天"
+		],
+		"durationMin": 35,
+		"durationMax": 60,
+		"budgetMinCents": 1500,
+		"budgetMaxCents": 4000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "让两片雨后的叶子在蓝晒纸上变成一只蝴蝶。",
+		"intro": "去楼下找两片大小相近、形状不同的落叶。让两根叶柄朝上当触角，试着扇动几下，挑一个你们都喜欢的姿势留在纸上。",
+		"items": [
+			"蓝晒纸",
+			"落叶",
+			"透明压板",
+			"清水盘"
+		],
+		"steps": [
+			"各拾一片完整的落叶",
+			"擦干后在暗处把两片拼成翅膀",
+			"压平，按纸张说明晒印",
+			"用清水显影，平放晾干"
+		],
+		"tip": "先用普通纸排位置，再取出预涂好的蓝晒纸。叶片越贴紧纸面，叶脉边缘越清楚。",
+		"photoTip": "等画干透，把两片真叶子放在蓝色剪影旁边，一起拍下。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "paper-exhibit",
+		"heading": "给叶子留影",
+		"sticker": "mint",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/cyan.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/cyan-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 56,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "bead",
+		"title": "拼一对像素钥匙扣",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"约会",
+			"游戏"
+		],
+		"durationMin": 60,
+		"durationMax": 90,
+		"budgetMinCents": 6000,
+		"budgetMaxCents": 12000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "只用三种颜色，拼出对方包里最常出现的东西。",
+		"intro": "耳机盒、润唇膏，或是总在包底找不到的那把伞？每人只有十二格见方的画布。猜错了也先别解释，让对方添一颗豆补上最要紧的细节。",
+		"items": [
+			"双人预约",
+			"彩色拼豆",
+			"方形钉板",
+			"钥匙圈"
+		],
+		"steps": [
+			"各挑三色豆，背对背坐好",
+			"拼出对方天天带着的小物",
+			"猜完答案，互补一颗异色豆",
+			"请店员熨好后装上钥匙圈"
+		],
+		"tip": "开拼前问店员挂圈要留几格，先把那个位置空出来。",
+		"photoTip": "真物件和像素小挂件一左一右，拍成两张迷你对照图。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "拼豆猜物",
+		"sticker": "puzzle",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/bead.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/bead-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 48,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "bookbind",
+		"title": "缝一本口袋暗号簿",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"宅家",
+			"纸笔"
+		],
+		"durationMin": 35,
+		"durationMax": 55,
+		"budgetMinCents": 1200,
+		"budgetMaxCents": 3500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "一起缝一本小册子，一人从封面写，一人从封底写。",
+		"intro": "先给今天起个只有你们懂的代号。比如“蓝伞”代表想绕远路回家。往后每想到一条就添一页，等两边写到同一张纸，再订第二本。",
+		"items": [
+			"预打孔纸",
+			"硬纸封面",
+			"装订线",
+			"钝头针"
+		],
+		"steps": [
+			"按孔位对齐封面和内页",
+			"一人按住纸，一人穿线锁边",
+			"翻面换手，补齐空档打结",
+			"从两头各写下第一条暗号"
+		],
+		"tip": "买同尺寸、同孔距的纸和封面。线别拉得太紧，缝到一半试试能不能轻松翻开。",
+		"photoTip": "把小本子半塞进外套口袋，露出撞色书脊和手写书名。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "从两头写起",
+		"sticker": "books",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/bookbind.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/bookbind-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 40,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "origami",
+		"title": "让纸船停靠在窗边",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"宅家",
+			"纸笔"
+		],
+		"durationMin": 20,
+		"durationMax": 35,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 1200,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "在纸船肚子里藏一个地名，把两艘船吊成一座小码头。",
+		"intro": "选一张用过一面的纸当船身。折好后只能指个方向，让对方猜这条船想去哪里。把答案留在折缝里，等真要出发了再拆。",
+		"items": [
+			"长方形纸",
+			"细棉线",
+			"小木枝",
+			"彩色笔"
+		],
+		"steps": [
+			"在纸背写下想去的港口",
+			"一人念折法，一人先折纸船",
+			"再折一条，分系木枝两端",
+			"挪动中间的吊线，挂平木枝"
+		],
+		"tip": "长方形纸对折，折下两个角，把底边翻起做成纸帽。撑成菱形，两面底角上翻，再撑成菱形，拉开顶端两角。",
+		"photoTip": "从窗帘后面拍两艘船，把楼顶当作远处的堤岸。",
+		"modules": [
+			"旅行",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "纸船找平衡",
+		"sticker": "boats",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/origami.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/origami-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 32,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "terrarium",
+		"title": "在玻璃瓶里修条小路",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"周末",
+			"约会"
+		],
+		"durationMin": 45,
+		"durationMax": 75,
+		"budgetMinCents": 4500,
+		"budgetMaxCents": 10000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "一人住一座苔藓小丘，在瓶子里修一条能串门的路。",
+		"intro": "隔着玻璃指一指，各自想住在山坡上还是石头旁。铺路时不能挪对方种好的苔藓，遇到绕不过去的地方，就商量在哪里拐弯。",
+		"items": [
+			"宽口玻璃瓶",
+			"苔藓套装",
+			"小镊子",
+			"白石粒"
+		],
+		"steps": [
+			"铺好底土，各挑一边种苔藓",
+			"从两侧各铺半条白石路",
+			"在接头处立一块路标石",
+			"轻喷清水，擦净瓶壁"
+		],
+		"tip": "用套装里的人工培育苔藓。摆在明亮散光处，按品种说明补水，别把小路淹了。",
+		"photoTip": "把镜头降到瓶底的高度，从白石小路起点拍向另一座小丘。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "两边一起修",
+		"sticker": "moss",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/terrarium.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/terrarium-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 24,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "drums",
+		"title": "用鼓点聊五分钟",
+		"category": "兴趣体验",
+		"tags": [
+			"音乐",
+			"约会",
+			"即兴"
+		],
+		"durationMin": 45,
+		"durationMax": 60,
+		"budgetMinCents": 10000,
+		"budgetMaxCents": 22000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "两面非洲鼓，一句四拍，试着不用说话也能接上话。",
+		"intro": "从最短的一句“吃饭了吗”开始，每个字占一拍。问的人可以故意把最后一拍留空，看回答的人会不会也等你一下。",
+		"items": [
+			"体验课预约",
+			"非洲鼓",
+			"矮凳",
+			"饮用水"
+		],
+		"steps": [
+			"跟老师试出鼓心和鼓边的音",
+			"一人敲四拍问好",
+			"另一人照敲，只改最后一拍",
+			"轮流领奏，最后同时停手"
+		],
+		"tip": "先摘下戒指和手表。把速度放到两个人都能轻松跟上的程度，再加花样。",
+		"photoTip": "请老师从上方拍下你们的双手，一只手刚落下，另一只正要接话。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "四拍问答",
+		"sticker": "radio",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/drums.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/drums-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 16,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "potato",
+		"title": "用土豆印一袋橘子",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"宅家",
+			"周末"
+		],
+		"durationMin": 35,
+		"durationMax": 60,
+		"budgetMinCents": 1800,
+		"budgetMaxCents": 4500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "半颗土豆蘸上橙色，把白帆布袋印成一片小果园。",
+		"intro": "一个人用切面盖出大小不一的果子，另一个人用土豆边角印出叶片。给靠近提手的那颗留个缺口，背上包时，像刚被咬了一口。",
+		"items": [
+			"土豆",
+			"素帆布袋",
+			"布用颜料",
+			"垫纸"
+		],
+		"steps": [
+			"切半颗土豆，另切一块叶形",
+			"给布袋垫纸，试印一次",
+			"一人盖橙色圆，一人添绿叶",
+			"换手印背面，平放晾干"
+		],
+		"tip": "先在废纸上试印，颜料薄一点更容易看清纹理。按颜料说明晾干固色，沾过颜料的土豆别再食用。",
+		"photoTip": "把土豆印章放在桌角，和晾干的果子排成一行。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "一印接一印",
+		"sticker": "market",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/potato.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/potato-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 10,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "rolls",
+		"title": "春卷里藏一片薄荷",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"周末"
+		],
+		"durationMin": 25,
+		"durationMax": 40,
+		"budgetMinCents": 3000,
+		"budgetMaxCents": 5500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "用半透明的越南米纸，给对方出一道看得见的谜题。",
+		"intro": "把虾仁排成一行，黄瓜条搭个棚，薄荷叶就能藏在下面。做好两卷以后交换，先找找那一点深绿，再从猜中的那头吃起。",
+		"items": [
+			"越南米纸",
+			"熟虾仁",
+			"黄瓜",
+			"薄荷叶"
+		],
+		"steps": [
+			"洗净配菜，把黄瓜切条",
+			"逐张润湿米纸，铺好虾仁",
+			"一人藏薄荷，一人卷起封口",
+			"转动春卷，猜叶子在哪一口"
+		],
+		"tip": "米纸沾水后还会慢慢变软，趁有一点硬度时移到平盘上，更好铺开。",
+		"photoTip": "把两卷春卷横切，切面朝向窗边，拍出虾仁和黄瓜的层次。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "透过米纸猜",
+		"sticker": "mint",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/rolls.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/rolls-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 92,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "ramen",
+		"title": "替你调一碗汤面",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"雨天"
+		],
+		"durationMin": 20,
+		"durationMax": 30,
+		"budgetMinCents": 1200,
+		"budgetMaxCents": 3200,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "今晚的面馆只接两单，可以点“再酸一点”或“像小时候”。",
+		"intro": "一个人点单，另一个人拿小勺试着翻译。“下雨天想喝的汤”会是多一点白胡椒，还是多半勺醋？试到满意，就把这碗汤写进你们的菜单。",
+		"items": [
+			"鲜面条",
+			"清高汤",
+			"调味料",
+			"青菜"
+		],
+		"steps": [
+			"清汤煮开，分出两小碗",
+			"各说一个愿望，请对方调汤",
+			"试喝满意，照比例调两碗汤",
+			"煮熟面和青菜，分碗浇汤"
+		],
+		"tip": "留一勺没调味的清汤，咸了还能往回调。两碗汤都定好味再下面。",
+		"photoTip": "从桌边拍两只面碗，焦点放在伸过去给对方试味的那一勺。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "小勺试汤",
+		"sticker": "noodles",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/ramen.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/ramen-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 84,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "toast",
+		"title": "把你的笑画在吐司上",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"即兴"
+		],
+		"durationMin": 10,
+		"durationMax": 20,
+		"budgetMinCents": 1000,
+		"budgetMaxCents": 2500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "一片厚吐司当画纸，画一张五秒钟记住的脸。",
+		"intro": "只记三个细节就够了。比如笑起来消失的眼睛、歪向一边的刘海，还有嘴角那颗小痣。画完让对方拿着肖像照照镜子。",
+		"items": [
+			"厚吐司",
+			"浓酸奶",
+			"双色果酱",
+			"小勺"
+		],
+		"steps": [
+			"每人做个表情，保持五秒",
+			"吐司抹上薄薄一层酸奶",
+			"用勺柄蘸果酱画对方",
+			"一起亮画，再演一次原表情"
+		],
+		"tip": "吐司如果烤过，先放凉再涂酸奶。果酱太稀就挑里面的果肉点眼睛。",
+		"photoTip": "把吐司举在脸颊旁，两个人同时模仿画里的表情。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "果酱速写",
+		"sticker": "toast",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/toast.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/toast-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 76,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "soda",
+		"title": "柑橘气泡水试饮会",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"周末"
+		],
+		"durationMin": 10,
+		"durationMax": 20,
+		"budgetMinCents": 1200,
+		"budgetMaxCents": 2800,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"夏"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "三杯深浅不一的气泡水，投票选出今年的夏日特饮。",
+		"intro": "先约好三杯的果汁总量一样，再从甜到酸排成一列。要是你们选中了不同的杯子，就用两种配方的中间值加赛一轮。",
+		"items": [
+			"鲜橙",
+			"青柠",
+			"气泡水",
+			"透明杯"
+		],
+		"steps": [
+			"一人榨橙汁，一人挤青柠",
+			"调出偏橙、各半、偏柠三杯",
+			"分别沿杯壁添同量气泡水",
+			"同时指向最想续杯的那杯"
+		],
+		"tip": "气泡水先冰好，等三杯果汁都调齐再开盖，第一杯就不会提前跑光气泡。",
+		"photoTip": "借午后的斜光拍杯底投下的色块，让两只投票的手一起入镜。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "酸甜三小杯",
+		"sticker": "lemon",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/soda.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/soda-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 68,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "mochi",
+		"title": "藏一颗芒果小月亮",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"周末"
+		],
+		"durationMin": 45,
+		"durationMax": 65,
+		"budgetMinCents": 2200,
+		"budgetMaxCents": 4500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "仪式感",
+		"energy": "中",
+		"summary": "合作包一盘芒果糯米糍，切开看谁把月亮包得最圆。",
+		"intro": "把第一颗留作两个人的试验品。芒果放得太偏，下一颗就往中心挪一挪；糯米皮留得太厚，就让负责放馅的人多添一块果肉。",
+		"items": [
+			"糯米预拌粉",
+			"芒果",
+			"椰蓉",
+			"防粘手套"
+		],
+		"steps": [
+			"按预拌粉说明蒸熟糯米皮",
+			"一人切果丁，一人等皮晾温",
+			"分工压皮、放馅，捏紧收口",
+			"滚上椰蓉，切开第一颗平分"
+		],
+		"tip": "用能直接加水的预拌粉，芒果选熟而不软烂的。糯米皮黏，切成小块慢慢吃。",
+		"photoTip": "在深色盘子里放几颗完整的糯米糍，中间露出两半金黄的果心。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "包住月亮",
+		"sticker": "bento",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/mochi.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/mochi-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 60,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "pasta",
+		"title": "两人摇出一米意面",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"手工",
+			"周末"
+		],
+		"durationMin": 60,
+		"durationMax": 90,
+		"budgetMinCents": 2000,
+		"budgetMaxCents": 5000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "把餐桌腾出一米，接住从手摇面机里慢慢垂下来的面带。",
+		"intro": "摇柄的人只能看搭档的手势，手掌往下压就是慢一点，握拳就是停。等长面带平稳落下，再把它分成两段，各切一种喜欢的宽度。",
+		"items": [
+			"手摇面机",
+			"意面粉",
+			"鸡蛋",
+			"意面酱"
+		],
+		"steps": [
+			"按面粉配方揉面、醒面",
+			"一人摇柄，一人托住出面端",
+			"换手逐档压薄，分切宽窄两种",
+			"煮熟拌酱，分尝宽窄两种面"
+		],
+		"tip": "预算按已有或借到面机计算。先把面机固定好，托面时双手与滚轴留出距离。",
+		"photoTip": "沿桌面横着拍，从摇柄一直拍到另一双托起面带的手。",
+		"modules": [
+			"厨房",
+			"账本"
+		],
+		"rainAlternative": null,
+		"heading": "长面接力",
+		"sticker": "noodles",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/pasta.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/pasta-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 52,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "rice",
+		"title": "熊猫饭团起床啦",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"游戏"
+		],
+		"durationMin": 20,
+		"durationMax": 30,
+		"budgetMinCents": 800,
+		"budgetMaxCents": 1800,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "让四只熊猫饭团排排坐，演一遍你们从起床到出门的样子。",
+		"intro": "捏饭的人负责脸形，剪海苔的人负责五官。只要把眼睛转个角度，同一只熊猫就能从“再睡五分钟”变成“要迟到了”。",
+		"items": [
+			"熟糯米饭",
+			"海苔",
+			"食品剪",
+			"保鲜膜"
+		],
+		"steps": [
+			"把温糯米饭分成四小份",
+			"两人各捏两张圆脸",
+			"剪出黑眼圈和耳朵，交换摆放",
+			"猜猜哪只熊猫像刚睡醒的你"
+		],
+		"tip": "用新煮好、放到不烫手的糯米饭。饭团别压得太紧，海苔等开饭前再贴。",
+		"photoTip": "把饭团按起床顺序摆成四格漫画，俯拍时让表情都朝上。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "熊猫表情包",
+		"sticker": "bento",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/rice.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/rice-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 44,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "fondue",
+		"title": "巧克力蘸锅选搭档",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"约会",
+			"纪念日"
+		],
+		"durationMin": 20,
+		"durationMax": 35,
+		"budgetMinCents": 3000,
+		"budgetMaxCents": 6500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "草莓、橙子还是香蕉，谁最配这锅热巧克力？",
+		"intro": "一个人负责挑水果，另一个人决定蘸多厚。把最有争议的两种留到最后，换人掌勺，看看巧克力多一点会不会让你改票。",
+		"items": [
+			"巧克力",
+			"淡奶油",
+			"时令水果",
+			"水果叉"
+		],
+		"steps": [
+			"洗净擦干水果，切成小块",
+			"用温热奶油搅化巧克力",
+			"轮流递一块只蘸半边的水果",
+			"先尝原味，再评出最佳搭档"
+		],
+		"tip": "用浅口碗盛巧克力，碗底垫温水保温。水果擦干再蘸，巧克力更容易挂住。",
+		"photoTip": "在浅色桌布前举起一颗半蘸的草莓，等巧克力将落未落时拍。",
+		"modules": [
+			"厨房",
+			"纪念日"
+		],
+		"rainAlternative": null,
+		"heading": "半颗蘸一蘸",
+		"sticker": "market",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/fondue.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/fondue-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 36,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "wonton",
+		"title": "两座城的馄饨汤",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"雨天"
+		],
+		"durationMin": 20,
+		"durationMax": 35,
+		"budgetMinCents": 2000,
+		"budgetMaxCents": 4500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "同一锅小馄饨，端上桌时却连着两条不同的街。",
+		"intro": "有人先找紫菜虾皮，有人少不了一勺红油。各自复刻家门口那碗汤，再把第一口留给没去过那家店的人。",
+		"items": [
+			"小馄饨",
+			"清汤",
+			"家乡调料",
+			"两只汤碗"
+		],
+		"steps": [
+			"各说一家小时候的馄饨店",
+			"照记忆在碗底配好调料",
+			"冲入热汤，分装煮熟的馄饨",
+			"互尝一口，讲讲店外那条街"
+		],
+		"tip": "要是来自同一座城，就选校门口和家楼下两家店。调味前先尝清汤的咸淡。",
+		"photoTip": "把两只碗挨着放，拍下水面上不同颜色的油花和葱末。",
+		"modules": [
+			"厨房",
+			"旅行"
+		],
+		"rainAlternative": null,
+		"heading": "家乡汤底局",
+		"sticker": "dumplings",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/wonton.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/wonton-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 28,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "pickle",
+		"title": "给晚饭添两碟脆",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"周末"
+		],
+		"durationMin": 20,
+		"durationMax": 30,
+		"budgetMinCents": 600,
+		"budgetMaxCents": 1500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "同样的黄瓜和萝卜，切成片还是条，咬起来更痛快？",
+		"intro": "把薄片和粗条分到两个碗里，给它们同样长的入味时间。你负责听声音，对方负责挑酸甜。说不定最脆的那一口，恰好不是最入味的那一口。",
+		"items": [
+			"鲜萝卜",
+			"黄瓜",
+			"糖醋汁",
+			"两只小碗"
+		],
+		"steps": [
+			"两种菜洗好，各切片和条",
+			"片、条分碗，加等量糖醋汁",
+			"冷藏十分钟，一人试一种切法",
+			"交换尝一口，选今晚的配菜"
+		],
+		"tip": "萝卜选嫩一点的，黄瓜去掉水分多的籽瓤。只做两人一顿的分量，现拌现吃。",
+		"photoTip": "把一片透亮的萝卜和一根厚黄瓜条并排夹到镜头前。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "脆度小实验",
+		"sticker": "market",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/pickle.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/pickle-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 20,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "taco",
+		"title": "今晚摆个塔可摊",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"即兴"
+		],
+		"durationMin": 25,
+		"durationMax": 40,
+		"budgetMinCents": 3200,
+		"budgetMaxCents": 6500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "两张椅子隔着厨房台面，一边点单，一边现包塔可。",
+		"intro": "先由一人扮演挑嘴的熟客，下单时只能提两条要求，比如“番茄多一点，吃完不滴汁”。摊主要在下一张饼热好之前交出作品。",
+		"items": [
+			"玉米薄饼",
+			"熟鸡肉",
+			"番茄生菜",
+			"莎莎酱"
+		],
+		"steps": [
+			"洗切配菜，撕好熟鸡肉",
+			"热好饼皮，把配料排成一列",
+			"顾客点两样，摊主来配酱",
+			"吃完换班，给招牌款取名"
+		],
+		"tip": "薄饼温热时更容易折。酱放在鸡肉上，外面围一层生菜，别把饼皮塞得合不拢。",
+		"photoTip": "从顾客这侧取景，拍下摊主隔着一排配料递来的第一份塔可。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "轮流当摊主",
+		"sticker": "bento",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/taco.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/taco-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 13,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "pear",
+		"title": "夜里炖两只桂花梨",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"雨天"
+		],
+		"durationMin": 35,
+		"durationMax": 50,
+		"budgetMinCents": 1000,
+		"budgetMaxCents": 2500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "一人守一只炖盅，等梨香慢慢从盖缝里钻出来。",
+		"intro": "梨盖先别扔，它是今晚的谜面。两个人分别替对方挑一颗合适大小的冰糖，等梨炖软了，再猜猜谁把谁想得更爱吃甜。",
+		"items": [
+			"雪梨",
+			"干桂花",
+			"冰糖",
+			"小炖盅"
+		],
+		"steps": [
+			"各给一只梨切盖去芯",
+			"分别放入冰糖，盖回梨盖",
+			"入盅隔水炖软，关火稍晾",
+			"互撒桂花，换着尝第一勺"
+		],
+		"tip": "挑能放进炖盅的小梨，挖芯时留住底部盛汁。桂花临吃再放，开盖就能闻见。",
+		"photoTip": "请对方用小勺轻轻掀起梨盖，借侧光拍下飘出来的热气。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"heading": "开盖闻秋天",
+		"sticker": "cups",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/pear.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/pear-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 7,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "bird",
+		"title": "芦苇荡里的观鸟暗号",
+		"category": "户外活动",
+		"tags": [
+			"户外",
+			"周末",
+			"观鸟"
+		],
+		"durationMin": 45,
+		"durationMax": 90,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 5000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "共用一副望远镜，把芦苇荡里的小动静报给对方。",
+		"intro": "在湿地观鸟屋坐一会儿。先看到鸟的人把望远镜递出去，试着只用一句话帮对方找到它。比如，沿着那根歪木桩往左，水面上有一只脑袋刚钻出来。",
+		"items": [
+			"望远镜",
+			"鸟类图鉴",
+			"小本子",
+			"铅笔"
+		],
+		"heading": "轮流报位置",
+		"steps": [
+			"在观鸟窗前选个参照物",
+			"一人找鸟，说出方位",
+			"另一人接过镜子认一认",
+			"画下最有趣的一个动作"
+		],
+		"tip": "别放鸟叫录音。等水面安静下来，留意芦苇秆突然晃动的地方。",
+		"photoTip": "从身后拍一张举镜的侧影，让木窗框住整片湿地。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "aquarium",
+		"sticker": "binoculars",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/bird.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/bird-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 95,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "orchard",
+		"title": "哪棵树的橘子甜",
+		"category": "周末出行",
+		"tags": [
+			"户外",
+			"周末",
+			"美食"
+		],
+		"durationMin": 60,
+		"durationMax": 120,
+		"budgetMinCents": 4000,
+		"budgetMaxCents": 12000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "押一押谁挑的橘子更甜，再蒙住眼睛尝两瓣。",
+		"intro": "进园先问清今天能尝哪几棵树。你相信小个子的更甜，还是偏爱果皮薄的？各按自己的眼光挑一颗，让对方剥好，藏起果皮再试吃。",
+		"items": [
+			"采摘篮",
+			"果剪",
+			"纸巾",
+			"饮用水"
+		],
+		"heading": "橘子试吃会",
+		"steps": [
+			"各自挑一颗看好的橘子",
+			"洗净双手和果皮",
+			"轮流闭眼尝，给甜度打分",
+			"按两人总分挑回家的橘子"
+		],
+		"tip": "先问采摘价和最低购买量。想多尝几个品种，就拿园里最小的篮子。",
+		"photoTip": "把两颗橘子托在掌心，站到低垂的果枝下拍一张。",
+		"modules": [
+			"厨房",
+			"账本"
+		],
+		"rainAlternative": "market",
+		"sticker": "basket",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/orchard.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/orchard-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 87,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "stargaze",
+		"title": "在夏夜认三颗星",
+		"category": "浪漫约会",
+		"tags": [
+			"户外",
+			"约会",
+			"星空"
+		],
+		"durationMin": 40,
+		"durationMax": 75,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 3000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"夏"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "躺在山坡上，用三颗亮星拼出一幅私人的星图。",
+		"intro": "带一张当晚的星图去视野开阔的观星草坡。找找织女星、牛郎星和天津四。三颗星连成的大三角，在你们眼里是船帆、三明治，还是某只猫的耳朵？",
+		"items": [
+			"星图",
+			"野餐垫",
+			"薄外套",
+			"手电筒"
+		],
+		"heading": "给星星连线",
+		"steps": [
+			"趁天亮选好观星位置",
+			"按方位对好星图",
+			"接力找到三颗亮星",
+			"各自画出想象中的图案"
+		],
+		"tip": "挑允许夜间停留、有照明返程步道的观星点。星图提前存好，现场把屏幕调暗些。",
+		"photoTip": "天刚擦黑时，拍下两个人指向天空的手和山脊线。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "paper-exhibit",
+		"sticker": "binoculars",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/stargaze.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/stargaze-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 79,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "frisbee",
+		"title": "把飞盘送到手边",
+		"category": "户外活动",
+		"tags": [
+			"户外",
+			"运动",
+			"飞盘"
+		],
+		"durationMin": 25,
+		"durationMax": 45,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 4000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "今天的得分手是传盘的人，接盘的人越省力越好。",
+		"intro": "在空旷的草地上相隔几步站好。接盘的人画出一扇看不见的小窗，传盘的人试着把飞盘平稳送到窗里。只要对方不用挪脚就能接住，这一分就归你。",
+		"items": [
+			"软飞盘",
+			"运动鞋",
+			"饮用水",
+			"小毛巾"
+		],
+		"heading": "瞄准小窗",
+		"steps": [
+			"找一块没人经过的空地",
+			"用双手比出胸前的小窗",
+			"轮流传盘，原地接住得分",
+			"各得三分后拉远一步"
+		],
+		"tip": "挑风小的傍晚。场地不够宽就缩短距离，比一比谁能把盘送得更平稳。",
+		"photoTip": "把手机架在传盘路线侧面，连拍飞盘悬在两人之间的瞬间。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "sound-effects",
+		"sticker": "balloons",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/frisbee.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/frisbee-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 71,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "skate",
+		"title": "冰场上的慢动作",
+		"category": "兴趣体验",
+		"tags": [
+			"运动",
+			"约会",
+			"滑冰"
+		],
+		"durationMin": 60,
+		"durationMax": 90,
+		"budgetMinCents": 10000,
+		"budgetMaxCents": 26000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "高",
+		"summary": "约一节真冰初体验，互相留一段从挪步到滑行的短片。",
+		"intro": "第一次上冰，开场那几步也很值得留下。学完基础动作后，一个人在场边拍，另一个人在教练指定的区域滑一小段。下课前回到同一机位，再拍一次。",
+		"items": [
+			"长袜",
+			"手套",
+			"护具",
+			"入场券"
+		],
+		"heading": "拍两次起步",
+		"steps": [
+			"跟教练练习起步和停下",
+			"轮流在场外拍第一段",
+			"各练一会儿再拍第二段",
+			"并排回放开场和收尾"
+		],
+		"tip": "订课时问清租鞋和护具费用，也确认场馆是否允许在场边拍摄。",
+		"photoTip": "固定镜头对着同一段围栏，两段视频剪在一起就能看出变化。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "snowmen",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/skate.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/skate-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 23,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "boulder",
+		"title": "读一条彩色岩线",
+		"category": "兴趣体验",
+		"tags": [
+			"运动",
+			"周末",
+			"抱石"
+		],
+		"durationMin": 60,
+		"durationMax": 100,
+		"budgetMinCents": 12000,
+		"budgetMaxCents": 26000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "高",
+		"summary": "同一面岩壁，两个人会读出两条不同的路吗？",
+		"intro": "跟教练挑一条入门岩线，先在地面上用手指走一遍。你可能想先够左边的大点，对方却看中了脚边那块黄色岩点。轮流试过，再说说最意外的那一步。",
+		"items": [
+			"攀岩鞋",
+			"运动服",
+			"粉袋",
+			"饮用水"
+		],
+		"heading": "先在地面读线",
+		"steps": [
+			"听教练讲解场地规则",
+			"各自比画前三步",
+			"轮流尝试，场外观察",
+			"复盘最出乎意料的一步"
+		],
+		"tip": "先问体验课是否含租鞋。观察的人留在馆方划定的等候区，等对方下来再聊。",
+		"photoTip": "拍下两只手在空中比画路线的样子，画面里留着整条岩线。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "map",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/boulder.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/boulder-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 15,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "bowling",
+		"title": "保龄球点名赛",
+		"category": "双人游戏",
+		"tags": [
+			"运动",
+			"游戏",
+			"保龄球"
+		],
+		"durationMin": 45,
+		"durationMax": 75,
+		"budgetMinCents": 6000,
+		"budgetMaxCents": 16000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "打完第一球，下一瓶要打谁，由对方来点名。",
+		"intro": "有时候角落里孤零零站着的那一瓶，比全倒更让人惦记。每次第一球过后，请对方在屏幕上点名一瓶。第二球只看它倒没倒，倒了就给你们的小队加一颗星。",
+		"items": [
+			"球道券",
+			"球鞋",
+			"袜子",
+			"记分纸"
+		],
+		"heading": "点名击瓶",
+		"steps": [
+			"商量一个双人队名",
+			"第一球后请对方点名",
+			"第二球击倒指定瓶得星",
+			"轮流挑战，看能攒几颗星"
+		],
+		"tip": "第一球就全倒，直接记一颗星。要是同一瓶总打不倒，干脆给它起个绰号。",
+		"photoTip": "等屏幕上出现队名，把两双撞色球鞋一起拍进去。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "dice",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/bowling.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/bowling-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 63,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "pingpong",
+		"title": "乒乓球落点暗号",
+		"category": "双人游戏",
+		"tags": [
+			"运动",
+			"游戏",
+			"乒乓球"
+		],
+		"durationMin": 20,
+		"durationMax": 40,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 4000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "把球台分成左右两格，用一串落点拼出今晚的暗号。",
+		"intro": "从接球人的视角看，左半台叫柠檬，右半台叫桃子。接球人先报一串水果名，发球人依次发三球。三颗水果都送到位，就换对方来接这张订单。",
+		"items": [
+			"球拍",
+			"乒乓球",
+			"运动鞋",
+			"毛巾"
+		],
+		"heading": "按单发球",
+		"steps": [
+			"约好左右两边的水果名",
+			"接球人报出三个水果",
+			"连续发三球，对照落点",
+			"换边再试一张新订单"
+		],
+		"tip": "第一次玩可以一球一报。球落在中线上，接球人有权现场给它起个新名字。",
+		"photoTip": "两只球拍并在一起，摆出这一轮过关的三颗球。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "rackets",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/pingpong.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/pingpong-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 55,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "archery",
+		"title": "把箭靶画成星座",
+		"category": "兴趣体验",
+		"tags": [
+			"运动",
+			"周末",
+			"射箭"
+		],
+		"durationMin": 45,
+		"durationMax": 75,
+		"budgetMinCents": 10000,
+		"budgetMaxCents": 24000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "参加箭馆体验课，课后用两张靶纸画一对星座。",
+		"intro": "请教练帮忙保留各自最后一轮的纸靶。把靶纸交换，任选几个孔连成一幅小画。画完别急着解释，让对方猜猜，自己的成绩怎么变成了一条翘尾巴的鱼。",
+		"items": [
+			"体验券",
+			"运动服",
+			"画纸",
+			"彩笔"
+		],
+		"heading": "靶纸变星图",
+		"steps": [
+			"在教练带领下完成体验",
+			"领回靶纸，互换着画",
+			"沿孔连线，补上小细节",
+			"猜出图案后给星座起名"
+		],
+		"tip": "预约时确认能否带走靶纸。使用电子靶的场馆，可以课后照着成绩图在手机上画。",
+		"photoTip": "把两张纸靶卷起一角，露出各自画的小星座和题名。",
+		"modules": [
+			"日常",
+			"账本"
+		],
+		"rainAlternative": null,
+		"sticker": "map",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/archery.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/archery-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 9,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "snow",
+		"title": "堆一对迷你雪人",
+		"category": "户外活动",
+		"tags": [
+			"户外",
+			"手工",
+			"拍照"
+		],
+		"durationMin": 25,
+		"durationMax": 45,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 2000,
+		"place": "室外",
+		"weather": [
+			"晴",
+			"雪"
+		],
+		"seasons": [
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "一人堆一个巴掌大的雪人，最后替对方挑一件配饰。",
+		"intro": "在积雪的草地上做一对小邻居。雪人的脸由自己来捏，装扮交给对方。看看一片落叶能不能变成披肩，或用两截小树枝，搭出你们平时牵手的样子。",
+		"items": [
+			"防水手套",
+			"小铲子",
+			"落叶",
+			"细树枝"
+		],
+		"heading": "雪人换装",
+		"steps": [
+			"各滚两颗大小不同的雪球",
+			"叠好身体，捏出表情",
+			"给对方的雪人做件配饰",
+			"把两只小手搭到一起"
+		],
+		"tip": "先试着攥一小团雪。太松散就用小铲子压成两个雪墩，直接在上面添五官。",
+		"photoTip": "镜头降到雪人的眼睛高度，在背景里留两行并排的脚印。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "clay-mug",
+		"sticker": "snowmen",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/snow.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/snow-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 47,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "hike",
+		"title": "听着水声找瀑布",
+		"category": "周末出行",
+		"tags": [
+			"户外",
+			"旅行",
+			"徒步"
+		],
+		"durationMin": 120,
+		"durationMax": 180,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 12000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "高",
+		"summary": "沿林间步道走到瀑布，看看从听见水声到看见水花要走多远。",
+		"intro": "出发前拿一张步道图，约好一人负责看路标，一人留意耳边的变化。鸟鸣盖不住水声的地方、第一次看见白色水花的地方，在图上会隔多远？",
+		"items": [
+			"步道图",
+			"徒步鞋",
+			"饮用水",
+			"零食"
+		],
+		"heading": "标出水声",
+		"steps": [
+			"选通往观瀑台的开放步道",
+			"标出初次听到水声的位置",
+			"圈出第一次看见瀑布的弯道",
+			"到观瀑台一起补完路线"
+		],
+		"tip": "出门前查好步道开放情况和返程时间。一直以正式路标为准，不为追水声偏离步道。",
+		"photoTip": "在观瀑台让画过的地图占画面一角，远处留出整道瀑布。",
+		"modules": [
+			"旅行",
+			"日常"
+		],
+		"rainAlternative": "map-memory",
+		"sticker": "map",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/hike.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/hike-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 39,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "lake",
+		"title": "脚踏船上的寻色赛",
+		"category": "户外活动",
+		"tags": [
+			"户外",
+			"约会",
+			"游船"
+		],
+		"durationMin": 30,
+		"durationMax": 60,
+		"budgetMinCents": 4000,
+		"budgetMaxCents": 12000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "坐上双人脚踏船，从湖中央把岸边的颜色认一遍。",
+		"intro": "码头边先挑两种颜色，比如橙和蓝。船开出去以后，掌舵的人负责看航道，另一位从岸边找目标。橙色屋顶算一件，屋顶在水里的倒影算不算第二件？",
+		"items": [
+			"船票",
+			"救生衣",
+			"遮阳帽",
+			"防水袋"
+		],
+		"heading": "湖上找颜色",
+		"steps": [
+			"穿好救生衣，选两种颜色",
+			"听完讲解，分好掌舵和观察",
+			"观察员报出三处同色风景",
+			"靠岸后请舵手指出它们"
+		],
+		"tip": "看清租船计时方式，给回程留足时间。风大停航时，沿湖边走也能玩寻色赛。",
+		"photoTip": "靠岸后拍下同框的船头和岸边色块，看看哪一种颜色最抢眼。",
+		"modules": [
+			"日常",
+			"账本"
+		],
+		"rainAlternative": "market",
+		"sticker": "boats",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/lake.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/lake-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 31,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "tea-hill",
+		"title": "去茶山认一芽两叶",
+		"category": "周末出行",
+		"tags": [
+			"旅行",
+			"户外",
+			"周末"
+		],
+		"durationMin": 90,
+		"durationMax": 150,
+		"budgetMinCents": 8000,
+		"budgetMaxCents": 24000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "沿着茶垄走一小段，学会分清今天篮子里的芽和叶。",
+		"intro": "一片茶树梢上，哪一截才算一芽两叶？跟茶农认过样本后，一人试采，一人拿着样本比对。歇脚时再喝一杯园里的成茶，听听它从枝头到杯里走过哪几步。",
+		"items": [
+			"采茶篮",
+			"遮阳帽",
+			"长袖衫",
+			"饮用水"
+		],
+		"heading": "认芽试采",
+		"steps": [
+			"请茶农示范当天的采法",
+			"一人采，另一人对照样本",
+			"交换角色，再采一小把",
+			"品尝园里的成茶"
+		],
+		"tip": "不同茶园的采摘标准和开采日都不同。预约前问清是否有体验区，鲜叶能否带走。",
+		"photoTip": "在茶垄转弯处，用一只手托着鲜叶，另一只手扶住竹篮边缘。",
+		"modules": [
+			"旅行",
+			"账本"
+		],
+		"rainAlternative": "blind-tea",
+		"sticker": "mint",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/tea-hill.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/tea-hill-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 91,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "ferry",
+		"title": "渡轮两岸，轮流带路",
+		"category": "周末出行",
+		"tags": [
+			"旅行",
+			"周末",
+			"城市散步"
+		],
+		"durationMin": 90,
+		"durationMax": 150,
+		"budgetMinCents": 800,
+		"budgetMaxCents": 6000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "你安排去程码头的半小时，我负责下船后的半小时。",
+		"intro": "挑一条往返方便的城市渡轮。两个人各认领一岸，给对方准备一段从码头出发的小散步。等船开了，再从水上找一找刚才路过的楼、树或招牌。",
+		"items": [
+			"乘船码",
+			"时刻表",
+			"地图",
+			"步行鞋"
+		],
+		"heading": "分头当向导",
+		"steps": [
+			"先定返程班次和两个码头",
+			"第一位向导带路逛近岸",
+			"过江后换一位带路",
+			"返航时找刚逛过的地标"
+		],
+		"tip": "路线从码头出发再绕回码头。别把行程押在末班船上，留一班船的余量。",
+		"photoTip": "在相同焦段下各拍一张对岸，拼在一起就是一条完整的江。",
+		"modules": [
+			"旅行",
+			"日常"
+		],
+		"rainAlternative": "map-memory",
+		"sticker": "boats",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/ferry.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/ferry-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 83,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "museum",
+		"title": "青铜器上的小怪兽",
+		"category": "兴趣体验",
+		"tags": [
+			"周末",
+			"约会",
+			"博物馆"
+		],
+		"durationMin": 60,
+		"durationMax": 100,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 8000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "请对方在一整排青铜器里，找出你画的那双眼睛。",
+		"intro": "去青铜器展厅，各自挑一件纹饰有趣的展品。只画局部，不画整个器形。交换小画后，顺着卷曲的线条、大眼睛或小尖角去找原件，最后读展签揭晓纹饰的名字。",
+		"items": [
+			"预约码",
+			"身份证",
+			"小画本",
+			"铅笔"
+		],
+		"heading": "纹饰寻踪",
+		"steps": [
+			"约好在同一排展柜里选",
+			"各画一小块纹饰",
+			"交换线稿，找出对应展品",
+			"读展签，给画添上名字"
+		],
+		"tip": "出发前确认青铜器展厅开放，也看一下馆内写生规定。不能画时改用三个词出题。",
+		"photoTip": "在馆外把两张小画举到一起，背景选博物馆的外墙纹理。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "books",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/museum.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/museum-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 75,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "postcard",
+		"title": "风景背后的明信片",
+		"category": "浪漫约会",
+		"tags": [
+			"旅行",
+			"约会",
+			"纸笔"
+		],
+		"durationMin": 20,
+		"durationMax": 40,
+		"budgetMinCents": 600,
+		"budgetMaxCents": 3000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "在旅行邮局选两张风景明信片，把照片没拍到的事寄回家。",
+		"intro": "挑一张你们刚刚走过的风景。背面只写画面外的细节，比如桥下有人练萨克斯，或你把最后一颗糖留给了我。各寄给对方，等回家后再读。",
+		"items": [
+			"明信片",
+			"邮票",
+			"黑笔",
+			"收件地址"
+		],
+		"heading": "写在背面",
+		"steps": [
+			"各挑一张走过的风景",
+			"写下照片外的一件小事",
+			"核对地址，贴好邮票投递",
+			"收到后拼起两段回忆"
+		],
+		"tip": "先问柜台邮资和收寄时间。若想留纪念戳，记得给背面留一块空白。",
+		"photoTip": "只拍明信片的风景面和邮筒，让收件地址留在背面。",
+		"modules": [
+			"旅行",
+			"纪念日"
+		],
+		"rainAlternative": null,
+		"sticker": "letter",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/postcard.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/postcard-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 67,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "mill",
+		"title": "沿着石桥找水车",
+		"category": "周末出行",
+		"tags": [
+			"旅行",
+			"周末",
+			"古镇"
+		],
+		"durationMin": 75,
+		"durationMax": 120,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 10000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "去有老水车的古镇，从两座桥上找它的另一面。",
+		"intro": "拿到古镇导览图，先一起绕到水车旁边，看清它在河的哪一岸。接着每人挑一座能走到的石桥，猜猜从桥上望过去，水车会被哪一排屋檐挡住。",
+		"items": [
+			"导览图",
+			"步行鞋",
+			"相机",
+			"饮用水"
+		],
+		"heading": "换座桥看",
+		"steps": [
+			"在图上圈出老水车",
+			"各挑一座附近的石桥",
+			"出发前猜哪座桥看得全",
+			"走完两座桥，核对猜想"
+		],
+		"tip": "看不到水车也算找到了答案。用一张遮住它的屋檐照，给对方讲讲这条河怎么拐了弯。",
+		"photoTip": "从不妨碍通行的河岸取景，把石拱桥、水车和倒影排成三层。",
+		"modules": [
+			"旅行",
+			"日常"
+		],
+		"rainAlternative": "puzzle",
+		"sticker": "map",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/mill.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/mill-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 59,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "theater",
+		"title": "散场以后加一幕",
+		"category": "浪漫约会",
+		"tags": [
+			"约会",
+			"周末",
+			"话剧"
+		],
+		"durationMin": 100,
+		"durationMax": 150,
+		"budgetMinCents": 12000,
+		"budgetMaxCents": 36000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "看一场小剧场话剧，在回家路上给两位角色续一段对白。",
+		"intro": "谢幕之后，角色还会去哪里？走出剧场各挑一个人，设想他们第二天早上在早餐店相遇。第一句可以很普通，比如“你还坐昨天那个位置吗？”",
+		"items": [
+			"演出票",
+			"证件",
+			"节目单",
+			"薄外套"
+		],
+		"heading": "续一场戏",
+		"steps": [
+			"先一起看完整场演出",
+			"散场后各挑一个角色",
+			"约好次日相遇的地点",
+			"一人接一句，演到道别"
+		],
+		"tip": "若两个人都喜欢同一个角色，就分别演他做出决定之前和之后的样子。",
+		"photoTip": "在剧场外拍两张票和散场后的灯箱，避开票面二维码。",
+		"modules": [
+			"纪念日",
+			"账本"
+		],
+		"rainAlternative": null,
+		"sticker": "popcorn",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/theater.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/theater-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 51,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "camp",
+		"title": "森林里的帐篷客厅",
+		"category": "户外活动",
+		"tags": [
+			"户外",
+			"周末",
+			"露营"
+		],
+		"durationMin": 150,
+		"durationMax": 240,
+		"budgetMinCents": 8000,
+		"budgetMaxCents": 28000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"秋"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "适中",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "搭好一顶日归帐篷，再用两把椅子选出今天最好的窗景。",
+		"intro": "找一处提供装备的森林营地，借半天时间搬个家。有人想面朝林间的光斑，有人更喜欢看树枝晃动。椅子各摆各的，坐一会儿再换位，听对方介绍窗外有什么。",
+		"items": [
+			"帐篷",
+			"地垫",
+			"折叠椅",
+			"垃圾袋"
+		],
+		"heading": "布置小客厅",
+		"steps": [
+			"向营地确认帐位和收营时间",
+			"照营地示范分工搭帐",
+			"各摆一把椅子，再换位赏景",
+			"清点装备，收走垃圾"
+		],
+		"tip": "日归也要问清离场时间和撤帐流程。少带桌面摆件，收营时就能多留一会儿看树。",
+		"photoTip": "把镜头放在帐篷里，借半开的门帘框出两把椅子和树林。",
+		"modules": [
+			"旅行",
+			"账本"
+		],
+		"rainAlternative": "living-cinema",
+		"sticker": "tent",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/camp.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/camp-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 43,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "spring",
+		"title": "温泉街的歇脚站",
+		"category": "周末出行",
+		"tags": [
+			"旅行",
+			"周末",
+			"温泉"
+		],
+		"durationMin": 45,
+		"durationMax": 90,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 8000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "挑一处街边足汤坐下，把今天走过的路讲给对方听。",
+		"intro": "在温泉小镇留一段不用赶路的空当。找一处开放的足浴池，坐下来轮流回忆刚才的街景。你说一家想再去的店，我补一个认路的标志，擦干脚后就去找它。",
+		"items": [
+			"小毛巾",
+			"备用袜",
+			"水壶",
+			"手提袋"
+		],
+		"heading": "泡脚想路线",
+		"steps": [
+			"看看足汤的开放告示",
+			"按现场指引洗脚入池",
+			"轮流补齐回头路的线索",
+			"擦干穿鞋，再访那家店"
+		],
+		"tip": "一人带一条小毛巾，穿容易挽起的裤子。店铺关门早的话，先看一眼营业时间。",
+		"photoTip": "离开足汤后，在街边拍下两条搭在手臂上的毛巾和温泉招牌。",
+		"modules": [
+			"旅行",
+			"日常"
+		],
+		"rainAlternative": "blind-tea",
+		"sticker": "cups",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/spring.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/spring-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 35,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "ginkgo",
+		"title": "把秋天拍成金色",
+		"category": "拍照打卡",
+		"tags": [
+			"拍照",
+			"户外",
+			"秋天"
+		],
+		"durationMin": 30,
+		"durationMax": 50,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"秋"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "用同一片银杏叶，给彼此拍一张能拼起来的秋日肖像。",
+		"intro": "从地上捡一片扇形完整的银杏叶。你站在画面左边，把叶子往右递；对方在另一张照片里从左边接住它。两张并排，那片金黄就像穿过了画框。",
+		"items": [
+			"手机",
+			"银杏叶",
+			"纯色外套",
+			"镜头布"
+		],
+		"heading": "接住银杏叶",
+		"steps": [
+			"选一段铺满落叶的人行道",
+			"站在左边，朝右侧递叶",
+			"换人站右边，从左侧接叶",
+			"对齐手腕高度，横向拼图"
+		],
+		"tip": "先拍好第一张，记住叶柄在画面中的高度。第二张拍宽一点，拼图时更好裁。",
+		"photoTip": "把阳光留在树叶背后，轻点屏幕上的脸，金色光点就落在肩头。",
+		"modules": [
+			"日常",
+			"纪念日"
+		],
+		"rainAlternative": "window",
+		"sticker": "camera",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/ginkgo.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/ginkgo-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 27,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "reflection",
+		"title": "水洼里的倒立城市",
+		"category": "拍照打卡",
+		"tags": [
+			"拍照",
+			"户外",
+			"雨天"
+		],
+		"durationMin": 15,
+		"durationMax": 30,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室外",
+		"weather": [
+			"雨"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "雨停后轮流站进倒影里，看看谁能踩上对街的屋顶。",
+		"intro": "一块巴掌大的水洼也能装下高楼。一个人从低处看手机画面，指挥对方往左或往右挪，直到倒影恰好站上屋顶。再把照片转半圈，看看谁先发现哪里不对劲。",
+		"items": [
+			"手机",
+			"雨伞",
+			"防水鞋",
+			"镜头布"
+		],
+		"heading": "翻转水面",
+		"steps": [
+			"雨停后在步行广场找积水",
+			"一人取景，另一人按口令移动",
+			"拍下倒影和一小截实景",
+			"旋转半圈，交换角色再拍"
+		],
+		"tip": "选远离车道和人流的平地，等水面波纹散开。手机留在水面上方，不必贴到水里。",
+		"photoTip": "把伞的颜色留在倒影里，真实世界只露出一双鞋尖。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "window",
+		"sticker": "camera",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/reflection.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/reflection-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 19,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "booth",
+		"title": "四格照里的小偷",
+		"category": "拍照打卡",
+		"tags": [
+			"拍照",
+			"约会",
+			"游戏"
+		],
+		"durationMin": 10,
+		"durationMax": 25,
+		"budgetMinCents": 2000,
+		"budgetMaxCents": 6000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "自拍亭里只有四次快门，够不够演完一场偷帽子的小戏？",
+		"intro": "帘子拉上，一顶帽子就能开演。第一格两个人都看镜头，第二格有人偷偷伸手，第三格帽子换了主人。最后一格留给失主临场发挥，对方得接住这个表情。",
+		"items": [
+			"自拍亭",
+			"帽子",
+			"大眼镜",
+			"照片夹"
+		],
+		"heading": "四格小剧场",
+		"steps": [
+			"第一格，戴好帽子装正经",
+			"第二格，另一人悄悄伸手",
+			"第三格，帽子换主人",
+			"第四格，失主自由发挥"
+		],
+		"tip": "选能打印两条的套餐。先看倒计时时长，来不及换帽子就改成一副大眼镜。",
+		"photoTip": "第一格把帽子稍稍往后戴，别让帽檐挡住了接下来偷瞄的眼神。",
+		"modules": [
+			"纪念日",
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "camera",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/booth.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/booth-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 12,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "mini",
+		"title": "小人走上天际线",
+		"category": "拍照打卡",
+		"tags": [
+			"户外",
+			"拍照",
+			"游戏"
+		],
+		"durationMin": 20,
+		"durationMax": 35,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "用一只玩具小人，拍出巨人跨过城市楼顶的样子。",
+		"intro": "找一处看得见城市天际线的开阔广场。架好手机，一个人看屏幕当导演，另一个人把小人举到镜头前。让它先踩稳一栋楼，再迈开腿，一步跨到隔壁大厦。",
+		"items": [
+			"玩具小人",
+			"手机",
+			"手机架",
+			"镜头布"
+		],
+		"heading": "小人迈大步",
+		"steps": [
+			"架稳手机，框住远处楼群",
+			"一人举小人，另一人看屏幕",
+			"按口令让脚尖对准楼顶",
+			"拍下跨楼的一步，换人执导"
+		],
+		"tip": "挑楼顶轮廓分明的街区。架好手机后只移动玩具，导演说的左右都以屏幕为准。",
+		"photoTip": "把小人放在两栋楼之间的亮天空前，等脚尖和屋顶刚好碰上再按快门。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": "paper-exhibit",
+		"sticker": "camera",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/mini.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/mini-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 6,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "fort",
+		"title": "毯子帐篷故事会",
+		"category": "宅家日常",
+		"tags": [
+			"宅家",
+			"雨天",
+			"阅读"
+		],
+		"durationMin": 30,
+		"durationMax": 55,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "把毯子架在沙发边，钻进小帐篷，轮流给故事里的人配音。",
+		"intro": "挑一个谁也没读过的短篇。你负责旁白，我包下所有角色，哪怕只有一句台词的邮差也要有自己的声音。翻到下一页，两个人就换一份差事。",
+		"items": [
+			"薄毯子",
+			"靠垫",
+			"小夜灯",
+			"故事书"
+		],
+		"heading": "毯子下开讲",
+		"steps": [
+			"用沙发和椅背撑起薄毯",
+			"铺好靠垫，点亮小夜灯",
+			"分好旁白和角色，翻页换人",
+			"读到悬念处，各猜一个结局"
+		],
+		"tip": "留一侧敞着，把阅读灯放在毯子外。故事没读完，就把书签夹在两人猜得最不一样的那页。",
+		"photoTip": "从帐篷入口往里拍，让垂下的毯角框住两只翻书的手。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "books",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/fort.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/fort-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 93,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "closet",
+		"title": "今天穿什么听你的",
+		"category": "拍照打卡",
+		"tags": [
+			"宅家",
+			"造型",
+			"拍照"
+		],
+		"durationMin": 25,
+		"durationMax": 45,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "各翻出一件压箱底的衣服，交给对方搭成自己明天就想穿的一身。",
+		"intro": "那件买来只穿过一次的衬衫，兴许跟常穿的牛仔裤特别合拍。先给造型师出道题，比如下班直接去吃火锅，再看看对方会从你的衣橱里翻出什么。",
+		"items": [
+			"闲置衣物",
+			"常穿的鞋",
+			"穿衣镜",
+			"手机"
+		],
+		"heading": "造型师上班",
+		"steps": [
+			"各拿一件自己的闲置衣服",
+			"说好明天的场合，交换搭配权",
+			"穿好后，允许本人换掉一件",
+			"对镜拍下最终定妆照"
+		],
+		"tip": "只用衣橱里现成的衣服。哪一件穿着不舒服，随时换掉，不占修改名额。",
+		"photoTip": "手机固定在镜子旁，前后各拍一次，第二张两人交换站位。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "indigo",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/closet.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/closet-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 85,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "spa",
+		"title": "泡脚店只接待两位",
+		"category": "宅家日常",
+		"tags": [
+			"宅家",
+			"放松",
+			"睡前"
+		],
+		"durationMin": 20,
+		"durationMax": 35,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 1500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "两盆温水端到沙发前。今天想听我说说话，还是安安静静按会儿肩？",
+		"intro": "先给对方点一份小服务：捏捏肩、揉揉手，或者只负责递毛巾。放一首彼此熟悉的慢歌，歌结束了就轮到另一位客人。",
+		"items": [
+			"泡脚盆",
+			"温水",
+			"干毛巾",
+			"防滑垫"
+		],
+		"heading": "今晚的菜单",
+		"steps": [
+			"铺好垫子，各自试水温",
+			"选一项服务，先问喜欢的力度",
+			"一首歌后换人，擦干再起身"
+		],
+		"tip": "可以直接点“安静陪坐”。两人都不想说话的晚上，听水声也很好。",
+		"photoTip": "把两盆水、两双拖鞋拍进同一张照片，等涟漪散开再按快门。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "flowers",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/spa.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/spa-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 77,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "drawer",
+		"title": "抽屉旧物拍卖夜",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"宅家",
+			"旧物"
+		],
+		"durationMin": 20,
+		"durationMax": 35,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "一枚纽扣起拍，十枚就是全部家当。你愿意为那只旧杯子出多少？",
+		"intro": "从两人共有的抽屉里挑四样闲置小东西。轮流做拍卖师，给下一件拍品想句夸张的介绍。每人只有十枚纽扣，早早花光，最后的神秘拍品可就归对方了。",
+		"items": [
+			"四件旧物",
+			"二十枚纽扣",
+			"两只小碟",
+			"一块方巾"
+		],
+		"heading": "落槌成交",
+		"steps": [
+			"各领十枚纽扣，盖住最后一件",
+			"轮流介绍拍品，两人暗中出价",
+			"同时摊手，价高者付出纽扣",
+			"揭开方巾，用余款竞拍压轴品"
+		],
+		"tip": "平手就各说一个新用途，挑更想试的那个。拍下来的只是优先使用权，不替对方处置物品。",
+		"photoTip": "从桌面高度拍两只同时摊开的手，把压轴品留在方巾下。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "dice",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/drawer.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/drawer-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 69,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "jigsaw",
+		"title": "把从前夹成一条线",
+		"category": "浪漫约会",
+		"tags": [
+			"宅家",
+			"纪念日",
+			"照片"
+		],
+		"durationMin": 25,
+		"durationMax": 50,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 3000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "遮住日期，用发型、衣袖和路边的小店，把旧照片一张张排回那一年。",
+		"intro": "选八张时间相近的合照，先把最早和最晚两张夹在线的两端。中间每补一张，都要说出一个证据：那时你刚剪短发，或者那家面馆还没换招牌。",
+		"items": [
+			"旧照片",
+			"棉线",
+			"木夹子",
+			"便签纸"
+		],
+		"heading": "往事排排坐",
+		"steps": [
+			"各选四张照片，混在一起",
+			"找出首尾，夹在棉线两端",
+			"轮流补一张，说出时间线索",
+			"翻相册核对，把日期写在便签上"
+		],
+		"tip": "没有纸质照片，可以冲印手机里的小样。日期相同的两张，就按自己记得的先后顺序夹。",
+		"photoTip": "沿着棉线斜拍，让最近的一张合照清楚，远处的夹子慢慢虚掉。",
+		"modules": [
+			"纪念日",
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "camera",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/jigsaw.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/jigsaw-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 45,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "patch",
+		"title": "给客厅添个读书角",
+		"category": "宅家日常",
+		"tags": [
+			"宅家",
+			"周末",
+			"阅读"
+		],
+		"durationMin": 35,
+		"durationMax": 60,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 5000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "一个人先坐下试读，另一个人照着读者的习惯，改造一小块客厅。",
+		"intro": "不用买新家具，先借来床头的灯和沙发上的靠垫。读完两页再说说哪里别扭：胳膊没处搁，还是一翻页就挡住光？换人试读，调到两个人都坐得住。",
+		"items": [
+			"阅读灯",
+			"靠垫",
+			"小边几",
+			"两本书"
+		],
+		"heading": "坐下读两页",
+		"steps": [
+			"腾出一处靠墙的空位",
+			"一人读两页，一人调灯和靠垫",
+			"换人试坐，调整伸手能及的距离",
+			"各留一本书，摆在边几上"
+		],
+		"tip": "把电线收在墙边，别挡住过道。空间只够一个人，就约好谁先享受这里的半小时。",
+		"photoTip": "在同一位置拍改造前后两张照片，后一张让试读的人入镜。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "books",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/patch.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/patch-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 61,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "cat",
+		"title": "给猫开一家迷宫店",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"宅家",
+			"宠物"
+		],
+		"durationMin": 40,
+		"durationMax": 70,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 3000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "你负责开门，我负责造岔路，最后请家里的猫来挑它最喜欢的走法。",
+		"intro": "找几个干净的瓦楞纸箱，做一条没有顶的矮迷宫。左边开一扇宽门，右边留一段弯道。两人各押一条路线，猫要是直接跨墙，算它赢。",
+		"items": [
+			"瓦楞纸箱",
+			"剪刀",
+			"铅笔",
+			"直尺"
+		],
+		"heading": "请店长巡场",
+		"steps": [
+			"一人画路线，一人剪宽门洞",
+			"用纸板开槽，交叉插成矮墙",
+			"修齐边缘，留两个敞开的出口",
+			"各猜一条路，等猫自己来逛"
+		],
+		"tip": "先收走剪刀、订书钉和边角料。猫不感兴趣就留个空纸箱，别把它抱进迷宫。",
+		"photoTip": "从正上方拍迷宫，等尾巴绕过拐角，画面里就多了一支会动的箭头。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "puzzle",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/cat.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/cat-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 53,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "balloon",
+		"title": "气球不能掉地上",
+		"category": "双人游戏",
+		"tags": [
+			"运动",
+			"游戏",
+			"宅家"
+		],
+		"durationMin": 10,
+		"durationMax": 20,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 1000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "一只气球，两人轮流轻拍。每接满五下，刚才用的那只手就得休息。",
+		"intro": "把客厅一分为二，每人守一边。先用惯用手打到五，再换成另一只手。接得越来越顺的时候，试试不用手，光靠肩膀能接几下。",
+		"items": [
+			"气球",
+			"打气筒",
+			"纸胶带",
+			"计数器"
+		],
+		"heading": "换手接力",
+		"steps": [
+			"清空场地，贴一条分界线",
+			"各站一边，轮流把球送过线",
+			"每满五下同时换手",
+			"落地记下连击数，再挑战一轮"
+		],
+		"tip": "把球送高一点，给对方留出换手的时间。球飞出空地就停下重来，不必扑过去救球。",
+		"photoTip": "把手机放低开连拍，留下两人同时仰头、气球刚好停在中线上的一帧。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "balloons",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/balloon.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/balloon-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 37,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "domino",
+		"title": "多米诺拐个弯",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"宅家",
+			"动手"
+		],
+		"durationMin": 30,
+		"durationMax": 60,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 5000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "各铺一半多米诺，让你的直道转进我的弯道，最后把纸旗推倒。",
+		"intro": "先在桌子正中摆一块交接牌，约好它向哪边倒。一个人往起点倒着铺，另一个人从交接处把路线弯向终点。接得上才算两人过关。",
+		"items": [
+			"多米诺牌",
+			"硬纸片",
+			"彩笔",
+			"平整桌面"
+		],
+		"heading": "在弯道交棒",
+		"steps": [
+			"折张纸旗，画上终点线",
+			"定好交接牌的朝向，暂时抽走它",
+			"各铺半程，单独试倒再复位",
+			"补上交接牌，轻推第一块"
+		],
+		"tip": "转弯处先用五六块牌试试间距。每隔一段留一道缺口，完工再补，手抖也不会推倒整条路。",
+		"photoTip": "用慢动作对准交接处，拍一排牌倒向另一排的瞬间。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "dice",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/domino.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/domino-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 29,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "tower",
+		"title": "积木塔里的小问题",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"约会",
+			"宅家"
+		],
+		"durationMin": 20,
+		"durationMax": 35,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 3000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "抽走一根木条，回答一道对方藏在塔里的小问题。",
+		"intro": "各写三道小题，把六张题卡编上号，再把号码贴到木条的窄端。抽到谁的题，谁就负责提问；如果正好抽到自己的题，两个人都要答。",
+		"items": [
+			"叠叠乐",
+			"题卡",
+			"圆点贴",
+			"签字笔"
+		],
+		"heading": "抽一根聊聊",
+		"steps": [
+			"各写三题，统一编号一到六",
+			"给六根木条贴号，混入塔中",
+			"轮流抽条，抽到号码就翻题卡",
+			"把木条放回塔顶，倒塔就收局"
+		],
+		"tip": "从具体的小事问起，比如“家门口哪家店最像我们”。遇到不想答的题，直接换一张。",
+		"photoTip": "隔着刚抽出的空隙拍对方，焦点放在另一侧那双盯着塔的眼睛上。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "dice",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/tower.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/tower-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 21,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "chess",
+		"title": "五子棋下到一半换边",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"宅家",
+			"棋类"
+		],
+		"durationMin": 15,
+		"durationMax": 30,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "适中",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "落到第八颗子，两人交换黑白。刚才费心布下的局，现在轮到自己来破。",
+		"intro": "黑白各下四手，盘面不动，交换棋盒。刚拿到黑棋的人先走。等这一局下完，把棋盘摆回交换前的样子，看看那一步还能怎么走。",
+		"items": [
+			"棋盘",
+			"黑棋",
+			"白棋",
+			"手机"
+		],
+		"heading": "换边再落子",
+		"steps": [
+			"一人执黑先行，轮流落子",
+			"下满八颗，拍下棋局",
+			"交换棋盒，新黑方接着下",
+			"五子连线后，照相片复盘"
+		],
+		"tip": "计数只看棋盘上的总颗数，换棋盒不转棋盘。第一局太快结束，就换个开局再来。",
+		"photoTip": "从上方拍交换棋盒的两只手，八颗棋子居中，复盘时也用得上。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "dice",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/chess.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/chess-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 89,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "charades",
+		"title": "客厅动物模仿秀",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"宅家",
+			"表演"
+		],
+		"durationMin": 15,
+		"durationMax": 25,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "抽一张动物，配一张日常动作。你能认出正在刷牙的企鹅吗？",
+		"intro": "把动物和动作分两堆写，混搭才是这场演出的乐趣。台下那位要把两个词都猜出来，台上的人可以加戏，唯独不能出声。",
+		"items": [
+			"便签纸",
+			"两只碗",
+			"水笔",
+			"计时器"
+		],
+		"heading": "请演员登场",
+		"steps": [
+			"各写四种动物和四个动作",
+			"分碗打乱，演员各抽一张",
+			"限时一分钟，观众猜出两个词",
+			"交换角色，直到纸条抽完"
+		],
+		"tip": "动作写得越日常越好。系鞋带、等电梯、找眼镜，都比单纯走路好猜。",
+		"photoTip": "开定时连拍，两个人各演一次今晚最难认的那只动物。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "letter",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/charades.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/charades-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 81,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "treasure",
+		"title": "客厅里有一张藏宝图",
+		"category": "双人游戏",
+		"tags": [
+			"游戏",
+			"宅家",
+			"惊喜"
+		],
+		"durationMin": 25,
+		"durationMax": 45,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 2000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "中",
+		"summary": "用三张小纸条把家里的角落串起来，终点藏着给对方的一点甜。",
+		"intro": "先选终点，再往回写线索。例如“每天第一个醒来的是谁”可以指向闹钟。负责找的人每解开一条，就把走过的路线画在小地图上。",
+		"items": [
+			"便签纸",
+			"铅笔",
+			"白纸",
+			"小糖果"
+		],
+		"heading": "倒着藏线索",
+		"steps": [
+			"一人画户型，另一人藏糖果",
+			"从终点倒推，布置三张线索",
+			"交出第一张，寻宝人边找边画",
+			"用另一种颜色标出真正的路线"
+		],
+		"tip": "提前划掉不想被翻动的区域，只把线索留在看得见、伸手够得到的地方。卡住时可以问一个是非题。",
+		"photoTip": "把走了弯路的地图摊开，用找到的糖果压住终点。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "map",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/treasure.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/treasure-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 73,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "blindfold",
+		"title": "看着你一笔画到底",
+		"category": "兴趣体验",
+		"tags": [
+			"手工",
+			"宅家",
+			"画画"
+		],
+		"durationMin": 10,
+		"durationMax": 25,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 1000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "低",
+		"summary": "眼睛只许看对方，笔尖不许离开纸。画完之前，谁也不知道鼻子落在了哪里。",
+		"intro": "面对面坐下，各从对方的一只耳朵开始画。线条绕过眉毛和鼻尖，一路走回起点。等两张纸同时翻过来，替自己的画像起个展览名。",
+		"items": [
+			"两支笔",
+			"两张白纸",
+			"硬垫板",
+			"计时器"
+		],
+		"heading": "目光别移开",
+		"steps": [
+			"两个人同时找好落笔处",
+			"看着对方，连续画九十秒",
+			"一起亮画，认领最像的细节",
+			"请画中人给作品题名"
+		],
+		"tip": "把纸固定在垫板上。线条快走到边上时，搭档可以提醒一声，但不能指方向。",
+		"photoTip": "把画举到脸边，摆出画里那副表情，一起拍张四人合照。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "letter",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/blindfold.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/blindfold-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 65,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "dance",
+		"title": "客厅只跳一支舞",
+		"category": "浪漫约会",
+		"tags": [
+			"运动",
+			"约会",
+			"宅家"
+		],
+		"durationMin": 10,
+		"durationMax": 20,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 0,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "随时开始",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "放松",
+		"energy": "中",
+		"summary": "选一首两人都会哼的歌，主歌你带步，副歌换我领舞。",
+		"intro": "不必学整段编舞。面对面站好，先把脚步变成镜像：我往左边迈，你就往自己的右边迈。等脚下合拍了，再加一个只有你们懂的谢幕动作。",
+		"items": [
+			"慢歌",
+			"音箱",
+			"防滑鞋",
+			"手机"
+		],
+		"heading": "跟着副歌走",
+		"steps": [
+			"挪开茶几，留出两步宽的空地",
+			"牵起手，左右各走一步再并脚",
+			"唱到副歌时交换领舞",
+			"尾音落下，摆好谢幕姿势"
+		],
+		"tip": "踩不到同一个拍子，就先坐着拍两遍手，再站起来试。选一首节奏清楚、速度慢的歌。",
+		"photoTip": "把手机靠在书架上录下最后十秒，截一张两人笑场的谢幕照。",
+		"modules": [
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "radio",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/dance.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/dance-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 49,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "brunch",
+		"title": "赖床早餐送到了",
+		"category": "一起做饭",
+		"tags": [
+			"美食",
+			"宅家",
+			"周末"
+		],
+		"durationMin": 30,
+		"durationMax": 50,
+		"budgetMinCents": 1500,
+		"budgetMaxCents": 4500,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "床边早餐只卖两款可颂。你负责咸口，我负责甜口，每份对半切。",
+		"intro": "一个人往可颂里夹喜欢的水果，另一个人用芝士做咸味搭配。把两个牛角尖分开，拼出一份甜咸双拼，靠着枕头慢慢吃。",
+		"items": [
+			"可颂",
+			"水果",
+			"芝士",
+			"带边托盘"
+		],
+		"heading": "床边开餐",
+		"steps": [
+			"分好甜咸两组，分别夹馅",
+			"从中间切开，交换半份",
+			"用托盘端到床边，垫好靠枕",
+			"各给对方的口味取个菜单名"
+		],
+		"tip": "托盘放在平稳的床边桌上，热饮另放。怕弄皱床单，先铺一块干净的大餐巾。",
+		"photoTip": "把两份可颂的切面朝上，俯拍果粒、酥皮和被日光照亮的床单。",
+		"modules": [
+			"厨房",
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "toast",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/brunch.webp",
+				"width": 372,
+				"height": 244
+			},
+			"gallery": [
+				{
+					"src": "images/brunch-step.webp",
+					"width": 372,
+					"height": 244
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 57,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "swing",
+		"title": "摩天轮上的两张愿望票",
+		"category": "浪漫约会",
+		"tags": [
+			"约会",
+			"户外",
+			"周末"
+		],
+		"durationMin": 45,
+		"durationMax": 90,
+		"budgetMinCents": 6000,
+		"budgetMaxCents": 20000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "摩天轮升到最高处之前，各写下一件想在这座城里和对方做的事。",
+		"intro": "排队时就把愿望写在小卡片上，折好交换。升到最高处一起拆开，下降的半圈里，在窗外找找那件事可能发生的地方。",
+		"items": [
+			"双人票",
+			"小卡片",
+			"两支笔",
+			"手机"
+		],
+		"heading": "转一圈许愿",
+		"steps": [
+			"查好开放时间，订两张票",
+			"排队时各写一个城里的愿望",
+			"坐稳后交换，升到最高处拆开",
+			"下半圈一起找愿望的方向"
+		],
+		"tip": "把愿望缩小到一天能做完，比如去河对岸吃一笼包子。遇到停运，就找一家有街景的店交换卡片。",
+		"photoTip": "下轮后举起两张折好的愿望票，让远处的摩天轮刚好落在两张票中间。",
+		"modules": [
+			"纪念日",
+			"账本"
+		],
+		"rainAlternative": "letters",
+		"sticker": "wheel",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/swing.webp",
+				"width": 531,
+				"height": 350
+			},
+			"gallery": [
+				{
+					"src": "images/swing-step.webp",
+					"width": 531,
+					"height": 350
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 33,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "jazz",
+		"title": "去听一场爵士现场",
+		"category": "兴趣体验",
+		"tags": [
+			"音乐",
+			"约会",
+			"周末"
+		],
+		"durationMin": 75,
+		"durationMax": 130,
+		"budgetMinCents": 10000,
+		"budgetMaxCents": 40000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨",
+			"雪"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "提前预约",
+		"reservation": true,
+		"difficulty": "简单",
+		"mood": "新鲜感",
+		"energy": "低",
+		"summary": "同一首曲子，你跟着鼓点走，我追着低音听，散场再把听见的片段拼起来。",
+		"intro": "看看今晚的乐手名单，各挑一件乐器。听它什么时候从伴奏里冒出头，又在什么时候把旋律交给别人。散场后试着哼一段，看看对方认不认得。",
+		"items": [
+			"演出票",
+			"节目单",
+			"手机",
+			"随身小包"
+		],
+		"heading": "分头听一首",
+		"steps": [
+			"先看阵容，挑好一场演出",
+			"各认领一件不同的乐器",
+			"听一首完整的曲子，记住交接处",
+			"散场后，一人打拍一人哼旋律"
+		],
+		"tip": "订票前看清座位和最低消费。表演中把手机调成静音，讨论留到中场休息。",
+		"photoTip": "在允许拍照的门厅拍下两张节目单，手指各自点着今晚选的乐器。",
+		"modules": [
+			"账本",
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "sax",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/jazz.webp",
+				"width": 531,
+				"height": 350
+			},
+			"gallery": [
+				{
+					"src": "images/jazz-step.webp",
+					"width": 531,
+					"height": 350
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 41,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "sunrise",
+		"title": "去接今天第一缕光",
+		"category": "户外活动",
+		"tags": [
+			"户外",
+			"日出",
+			"拍照"
+		],
+		"durationMin": 60,
+		"durationMax": 120,
+		"budgetMinCents": 0,
+		"budgetMaxCents": 5000,
+		"place": "室外",
+		"weather": [
+			"晴"
+		],
+		"seasons": [
+			"春",
+			"夏",
+			"秋",
+			"冬"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "中",
+		"summary": "天亮前找一处朝东的长椅。我看天边，你看身后，比比谁先发现晨光。",
+		"intro": "天边可能还是一片灰，身后的楼顶已经被照成了金色。一个人负责拍天空的颜色，另一个人找街上最先亮起来的东西。回家把两张照片配成一对。",
+		"items": [
+			"保温杯",
+			"薄外套",
+			"手机",
+			"手电筒"
+		],
+		"heading": "背靠背等天亮",
+		"steps": [
+			"前晚查好日出时间和开放路线",
+			"提前二十分钟到达朝东的长椅",
+			"一人拍天色，一人找身后的光",
+			"交换照片，到附近一起吃早饭"
+		],
+		"tip": "选熟悉、有照明且清晨开放的地方。若云层很厚，就记录街灯熄灭的那一刻。",
+		"photoTip": "两人站在同一个位置，朝相反方向各拍一张，让天空的颜色在画面上沿接起来。",
+		"modules": [
+			"日常",
+			"旅行"
+		],
+		"rainAlternative": "window",
+		"sticker": "cups",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/sunrise.webp",
+				"width": 531,
+				"height": 350
+			},
+			"gallery": [
+				{
+					"src": "images/sunrise-step.webp",
+					"width": 531,
+					"height": 350
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 25,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	},
+	{
+		"id": "moon",
+		"title": "月亮和月饼各分一半",
+		"category": "浪漫约会",
+		"tags": [
+			"约会",
+			"中秋",
+			"美食"
+		],
+		"durationMin": 20,
+		"durationMax": 40,
+		"budgetMinCents": 1000,
+		"budgetMaxCents": 6000,
+		"place": "室内",
+		"weather": [
+			"晴",
+			"雨"
+		],
+		"seasons": [
+			"秋"
+		],
+		"preparation": "简单准备",
+		"reservation": false,
+		"difficulty": "简单",
+		"mood": "仪式感",
+		"energy": "低",
+		"summary": "一块月饼分成两半，一人讲一个小时候家里过中秋的规矩。",
+		"intro": "在窗边摆两只小碟。先让对方猜，你小时候最爱的是饼皮、蛋黄，还是铁盒里的那张花纸？一边吃一边商量，哪件小事值得变成两个人的新传统。",
+		"items": [
+			"一块月饼",
+			"两只小碟",
+			"小刀",
+			"茶水"
+		],
+		"heading": "月下分一半",
+		"steps": [
+			"一人切月饼，另一人先挑",
+			"各猜对方小时候最爱的部分",
+			"边喝茶边讲一件家里的老规矩",
+			"定下明年中秋还想做的小事"
+		],
+		"tip": "不必等到月亮升起来。碰上阴天，就把两半月饼合回圆形，再给家里打个电话。",
+		"photoTip": "从上面拍两只相邻的小碟，月饼切面相对，留一道细细的月光。",
+		"modules": [
+			"纪念日",
+			"日常"
+		],
+		"rainAlternative": null,
+		"sticker": "cups",
+		"referenceIds": [],
+		"media": {
+			"cover": {
+				"src": "images/moon.webp",
+				"width": 531,
+				"height": 350
+			},
+			"gallery": [
+				{
+					"src": "images/moon-step.webp",
+					"width": 531,
+					"height": 350
+				}
+			],
+			"rights": "Hako · AI 生成"
+		},
+		"source": "Hako 原创",
+		"copyReview": "AI 辅助创作",
+		"status": "published",
+		"weight": 17,
+		"createdOn": "2026-12-20",
+		"updatedOn": "2026-12-20"
+	}
+]
