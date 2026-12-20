@@ -1,0 +1,64 @@
+{
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": { "disableScroll": true }
+		}
+	],
+	"subPackages": [
+		{
+			"root": "subpackages/ideas",
+			"pages": [
+				{ "path": "detail", "style": { "disableScroll": true } },
+				{ "path": "note", "style": { "disableScroll": true } },
+				{ "path": "video", "style": { "disableScroll": true, "navigationBarTextStyle": "white", "backgroundColor": "#0a0a0b" } },
+				{ "path": "author" }
+			]
+		},
+		{ "root": "subpackages/ledger", "pages": [{ "path": "index" }] },
+		{ "root": "subpackages/dates", "pages": [{ "path": "index" }] },
+		{ "root": "subpackages/travel", "pages": [{ "path": "index" }, { "path": "note" }, { "path": "collections" }] },
+		{
+			"root": "subpackages/account",
+			"pages": [
+				{ "path": "login" },
+				{ "path": "security" },
+				{ "path": "space" },
+				{ "path": "legal" },
+				{ "path": "guide" }
+			]
+		},
+		{
+			"root": "subpackages/settings",
+			"pages": [
+				{ "path": "personal" },
+				{
+					"path": "appearance",
+					"style": { "navigationBarTitleText": "外观设置" }
+				}
+			]
+		},
+		{
+			"root": "subpackages/kitchen",
+			"pages": [
+				{ "path": "choose", "style": { "disableScroll": true } },
+				{ "path": "menu" },
+				{ "path": "shopping" },
+				{ "path": "record" },
+				{ "path": "archive" },
+				{ "path": "dish" },
+				{ "path": "search" },
+				{ "path": "recipes" },
+				{ "path": "manage" },
+				{ "path": "categories" }
+			]
+		}
+	],
+	"globalStyle": {
+		"navigationStyle": "custom",
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "Hako",
+		"navigationBarBackgroundColor": "#F5F7FB",
+		"backgroundColor": "#F5F7FB"
+	}
+}
