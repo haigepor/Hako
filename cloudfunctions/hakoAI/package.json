@@ -1,0 +1,8 @@
+{
+  "name": "hako-ai",
+  "private": true,
+  "main": "index.js",
+  "scripts": { "build": "tsc --strict --target es2022 --module commonjs --skipLibCheck index.ts" },
+  "dependencies": { "@cloudbase/node-sdk": "4.2.3" },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "~5.9.3" }
+}
