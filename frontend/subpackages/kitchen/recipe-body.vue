@@ -1,0 +1,143 @@
+<template>
+	<view class="recipe-body">
+		<view class="between headline">
+			<text class="fill">{{ name }}</text>
+			<slot name="actions" />
+		</view>
+		<view v-if="count || minutes || steps.length" class="row facts">
+			<view v-if="count" class="row"><hako-icon name="users" color="#71717a" :size="19" />{{ label }}</view>
+			<view v-if="minutes" class="row"><hako-icon name="time" color="#71717a" :size="18" />{{ minutes }}分钟</view>
+			<view v-if="steps.length" class="row"><hako-icon name="layers" color="#71717a" :size="19" />{{ steps.length }}步</view>
+		</view>
+		<slot name="meta" />
+		<view v-if="items.length || editable" class="block-portion">
+			<view class="between section-title">
+				<text>食材用量</text>
+				<view v-if="count && items.length" class="row counter">
+					<button class="touch center less" aria-label="减少用量" :disabled="count <= 1" hover-class="pressed" @click="change(-1)">
+						<hako-icon name="minus" :size="18" color="#3f3f46" />
+					</button>
+					<text>{{ label }}</text>
+					<button class="touch center plus" aria-label="增加用量" :disabled="count >= 99" hover-class="pressed" @click="change(1)">
+						<hako-icon name="add" :size="18" color="#3f3f46" />
+					</button>
+				</view>
+				<button v-else-if="editable" class="link" @click="emit('edit','ingredients')">添加食材</button>
+			</view>
+			<view v-if="items.length" class="foods">
+				<view v-for="(item,i) in shown" :key="i" class="food">
+					<view class="symbol center" :style="{ background: item.background }"><image mode="aspectFit" :src="item.image" /></view>
+					<view class="food-name">{{ item.name }}</view>
+					<text class="quantity">{{ item.quantity }}</text>
+				</view>
+			</view>
+			<view v-else class="muted">添加每份用量，买菜清单会自动汇总。</view>
+			<button v-if="items.length > 8" class="center link expand" @click="expanded = !expanded">
+				{{ expanded ? '收起食材' : '全部 ' + items.length + ' 种食材' }}<hako-icon name="down" :size="16" :color="theme.accent" :class="{ up: expanded }" />
+			</button>
+			<view v-if="count && count !== base" class="notice">{{ editable ? '仅预览用量，菜单仍为 ' + base + ' 份' : '仅预览用量，加入菜谱时保留原始两人份' }}</view>
+		</view>
+		<slot name="taste" />
+		<view v-if="steps.length || editable" class="block-portion">
+			<view class="between section-title">
+				<text>{{ linked ? '原菜谱步骤' : '烹饪步骤' }}</text>
+				<button v-if="steps.length" class="row link start" hover-class="pressed" @click="start = 0">
+					<hako-icon name="book" :size="21" :color="theme.accent" />开始跟做
+				</button>
+				<button v-else class="link" @click="emit('edit','steps')">添加步骤</button>
+			</view>
+			<button v-for="(step,i) in steps" :key="i" class="row instruction" hover-class="pressed" @click="start = i">
+				<text class="center number">{{ i + 1 }}</text>
+				<view class="fill">
+					<view v-if="step.title" class="step-title">{{ step.title }}</view>
+					<view v-if="step.text" class="text">{{ step.text }}</view>
+					<view v-if="step.minutes || step.seconds" class="row duration"><hako-icon name="time" :size="15" color="#71717a" />{{ step.seconds ? durationText(step.seconds) : step.minutes + ' 分钟' }}</view>
+				</view>
+				<view v-if="step.photo" class="media thumbnail"><hako-photo :src="step.thumbnail || step.photo" :fallback="step.thumbnail && step.photo.startsWith('https://cp1.douguo.com/') ? step.photo : ''" /></view>
+			</button>
+			<view v-if="!steps.length" class="muted">{{ linked ? '图文做法也可从上方「查看原菜谱」打开。' : '写下每一步的做法，就可以边看边做了。' }}</view>
+			<view v-if="editable" class="row shortcuts">
+				<button v-if="items.length" class="link" @click="emit('edit','ingredients')">编辑食材</button>
+				<button v-if="steps.length" class="link" @click="emit('edit','steps')">{{ linked ? '添加自己的步骤' : '编辑步骤' }}</button>
+			</view>
+		</view>
+		<slot />
+		<cook-along v-if="start >= 0" class="guide" :name="name" :start="start" :steps="steps" :visible="visible"
+			:items="foods" :label="label" :editable="editable" @close="start = -1" @finish="finish" @edit="emit('edit','ingredients')">
+			<slot name="reminder" />
+		</cook-along>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { computed, ref } from 'vue'
+	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
+	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
+	import { useTheme } from '@/composables/useTheme'
+	import type { RecipeStep } from '@/stores/dinner'
+	import type { Material } from './recipe-presentation'
+	import { foodSymbol } from './food-symbols'
+	import CookAlong from './cook-along.vue'
+
+	function durationText(seconds: number) {
+		const minutes = Math.floor(seconds / 60)
+		return (minutes ? minutes + ' 分钟' : '') + (seconds % 60 ? seconds % 60 + ' 秒' : '')
+	}
+	const props = defineProps<{
+		name: string; minutes: number; steps: RecipeStep[]; items: Material[]; visible: boolean
+		count: number; base: number; editable?: boolean; linked?: boolean
+	}>()
+	const emit = defineEmits<{ change: [count: number]; edit: [part: 'ingredients' | 'steps']; finish: [] }>()
+	const { theme } = useTheme()
+	const expanded = ref(false)
+	const start = ref(-1)
+	const foods = computed(() => props.items.map(item => ({ ...item, ...foodSymbol(item.name) })))
+	const shown = computed(() => expanded.value ? foods.value : foods.value.slice(0, 8))
+	const label = computed(() => props.count ? props.count + (props.editable ? '份' : '人份') : '')
+	function change(delta: number) {
+		const next = props.count + delta
+		if (next >= 1 && next <= 99) emit('change',next)
+	}
+	function finish() {
+		start.value = -1
+		emit('finish')
+	}
+</script>
+
+<style scoped>
+	.recipe-body { position: relative; background: white; margin-top: -24px; border-radius: 26px 26px 0 0; padding: 16px 20px 0; overflow-wrap: anywhere; }
+	.headline { gap: 10px; font-size: 28px; font-weight: 700; line-height: 1.32; }
+	.facts { flex-wrap: wrap; margin-top: 8px; gap: 8px 0; font-size: 14px; color: #3f3f46; }
+	.facts .row { gap: 6px; line-height: 18px; padding: 0 13px; border-left: 1px solid var(--line); }
+	.facts .row:first-child { padding-left: 0; border: none; }
+	.block-portion { margin-top: 20px; padding-top: 8px; border-top: 1px solid #e8e8eb; }
+	.section-title { font-size: 20px; font-weight: 700; min-height: 44px; margin-bottom: 6px; }
+	.counter { background: #f4f4f5; height: 32px; border-radius: 18px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+	.counter button[disabled] { opacity: .32; }
+	.foods { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px 4px; margin: 0 -6px; }
+	.food { text-align: center; }
+	.food .symbol { width: 48px; height: 48px; border-radius: 17px; margin: auto; }
+	.food image { width: 30px; height: 30px; }
+	.food { font-size: 14px; overflow-wrap: anywhere; }
+	.food-name { margin-top: 7px; font-weight: 600; line-height: 20px; }
+	.quantity { display: block; margin-top: 3px; font-size: 13px; line-height: 18px; color: #71717a; }
+	.recipe-body .expand { width: 100%; gap: 6px; margin: 6px auto -10px; }
+	.up { transform: rotate(180deg); }
+	.section-title .start { gap: 6px; font-weight: 600; }
+	.recipe-body .instruction { align-items: flex-start; width: 100%; text-align: left; gap: 9px; padding: 3px 0 15px; }
+	.instruction + .instruction { border-top: 1px solid var(--line); padding-top: 16px; }
+	.number { flex: none; width: 25px; height: 25px; color: var(--accent); background: var(--tint); border-radius: 50%; font-weight: 700; }
+	.step-title { font-size: 17px; font-weight: 600; line-height: 25px; }
+	.text { white-space: pre-wrap; font-size: 14px; color: #3f3f46; line-height: 1.55; }
+	.step-title + .text { margin-top: 5px; }
+	.duration { gap: 4px; color: #71717a; font-size: 13px; margin-top: 7px; }
+	.thumbnail { width: 31%; height: clamp(78px,22vw,108px); border-radius: 14px; margin-left: 3px; }
+	.shortcuts { gap: 20px; justify-content: flex-end; }
+	@media (max-width: 360px) {
+		.recipe-body { padding: 14px 16px 0; }
+		.headline { font-size: 25px; }
+		.facts .row { padding: 0 9px; gap: 4px; }
+		.block-portion { margin-top: 16px; }
+		.recipe-body .instruction { gap: 6px; }
+	}
+</style>
