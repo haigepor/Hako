@@ -22,7 +22,7 @@
 			</view>
 			<view class="notice" :class="{ error: error && !sheet }">{{ sheet ? '' : error || feedback }}</view>
 			<view class="invite-actions">
-				<button class="pill" hover-class="pressed" :disabled="busy" @click="share"><view class="badge-wx" />发给微信好友</button>
+				<button class="pill" hover-class="pressed" :disabled="busy" @click="share"><image class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" />发给微信好友</button>
 				<button class="center link" @click="inputCode">输入对方的邀请码</button>
 			</view>
 		</template>
@@ -333,7 +333,6 @@
 	.notice { height: 30px; line-height: 30px; }
 	.invite-actions { padding: 0 20px; }
 	.invite-actions .link { margin-top: 10px; font-size: 16px; }
-	.badge-wx { --dot: var(--accent); }
 	.faces { position: relative; margin: 28px 0 17px; }
 	.faces .avatar { width: 116px; height: 116px; border-width: 3px; box-shadow: 0 4px 11px #466e9821; }
 	.second { margin-left: -9px; }

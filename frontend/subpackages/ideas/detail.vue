@@ -108,7 +108,7 @@
 				<button v-if="note && item.sourceUrl" class="row option" @click="copySource"><hako-icon name="copy" />复制原文链接</button>
 				<template v-else>
 					<!-- #ifdef MP-WEIXIN -->
-					<button class="row option" open-type="share" @click="close"><hako-icon name="share" /><view class="fill">发给微信好友<view class="muted">仅分享灵感，不含两人安排和日常</view></view></button>
+					<button class="row option" open-type="share" @click="close"><image class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" /><view class="fill">发给微信好友<view class="muted">仅分享灵感，不含两人安排和日常</view></view></button>
 					<!-- #endif -->
 					<!-- #ifdef H5 -->
 					<button class="row option" @click="copyTitle"><hako-icon name="copy" />复制活动介绍</button>

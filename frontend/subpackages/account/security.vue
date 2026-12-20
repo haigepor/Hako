@@ -5,7 +5,8 @@
 		<view v-else-if="page === 'main'" class="groups">
 			<view v-for="(group,i) in groups" :key="i" class="panel">
 				<button v-for="item in group" :key="item.name" class="entry row" hover-class="pressed" @click="open(item.target)">
-					<hako-icon :name="item.icon" :color="item.color" :size="21" />
+					<image v-if="item.target === 'wechat'" class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" />
+					<hako-icon v-else :name="item.icon" :color="item.color" :size="21" />
 					<text class="fill">{{ item.name }}</text>
 					<text class="muted ellipsis value">{{ item.value }}</text>
 					<hako-icon name="next" :size="15" color="#71717a" />
@@ -61,7 +62,7 @@
 		<hako-sheet v-if="dialog" :title="reauth ? '退出并重新登录？' : sheets[dialog]" @close="close">
 			<template v-if="dialog === 'wechat'">
 				<view class="row binding">
-					<view class="badge-wx" /><text class="fill">微信</text><text class="muted">{{ bound ? '已绑定' : '未绑定' }}</text>
+					<image class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" /><text class="fill">微信</text><text class="muted">{{ bound ? '已绑定' : '未绑定' }}</text>
 				</view>
 				<template v-if="bound && !space.demo">
 					<view v-if="!email" class="message">请先绑定邮箱并设置密码，再从新微信登录此账号。</view>
@@ -129,7 +130,7 @@
 		[
 			{ name: '账号', icon: 'user', color: theme.value.accent, value: name.value || '未设置', target: 'copy' },
 			{ name: '邮箱', icon: 'mail', color: '#f5932f', value: mask(email.value) || '未绑定', target: 'email' },
-			{ name: '微信', icon: 'chat', color: '#09ad56', value: bound.value ? '已绑定' : '未绑定', target: 'wechat' }
+			{ name: '微信', value: bound.value ? '已绑定' : '未绑定', target: 'wechat' }
 		],
 		[
 			{ name: '修改密码', icon: 'lock', color: theme.value.accent, value: '', target: 'password' },
@@ -296,7 +297,7 @@
 	.groups .panel + .exit { margin-top: 34px; }
 	.feedback { width: max-content; margin: 32px auto; padding: 12px 22px; border-radius: 24px; color: white; background: #18181bd9; }
 	.binding { margin: 0 0 8px; height: 48px; gap: 10px; }
-	.binding .badge-wx { color: #08ad56; --dot: white; }
+	.groups .wx-mark { margin: 0 -2px; }
 	.device-list { padding: 25px 16px; }
 	.device-list .panel { margin: 16px 0 39px; }
 	.device-list .no-device { padding: 26px 0; gap: 10px; color: #505970; }

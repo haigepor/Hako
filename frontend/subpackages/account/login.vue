@@ -5,7 +5,7 @@
 		<template v-if="step === 'welcome'">
 			<image class="poster" src="./static/welcome.webp" mode="aspectFit" />
 			<view class="body">
-				<button class="pill wechat" hover-class="pressed" @click="intent('wechat')"><view class="badge-wx" />微信一键登录</button>
+				<button class="pill wechat" hover-class="pressed" @click="intent('wechat')"><image class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" />微信一键登录</button>
 				<button class="pill soft" hover-class="pressed" @click="go('login')">账号登录</button>
 				<button class="center switcher" @click="go('register')">还没有账号？<text class="accent">注册</text></button>
 				<agreement v-model="agreed" />
@@ -63,33 +63,38 @@
 				<button class="pill" hover-class="pressed" :disabled="busy || auth.busy" @click="intent('submit')">{{ busy ? '处理中…' : actions[step] }}</button>
 				<template v-if="step === 'login'">
 					<button class="center switcher" @click="go('register')">还没有账号？<text class="accent">注册</text></button>
-					<button class="center other" @click="intent('wechat')"><view class="badge-wx" />微信一键登录</button>
+					<button class="center other" @click="intent('wechat')"><image class="wx-mark" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" />微信一键登录</button>
 					<agreement v-model="agreed" />
 				</template>
 				<button v-if="step === 'register'" class="center switcher" @click="go('login')">已有账号？<text class="accent">登录</text></button>
 			</template>
 		</view>
 		<hako-sheet class="overlay" v-if="sheet" :title="sheets[sheet]" @close="close">
-			<template v-if="sheet === 'consent'">
-				<view class="terms">登录前，请先阅读以下协议。</view>
-				<view class="actions">
-					<button class="pill soft" @click="account('legal')">《用户协议》</button>
-					<button class="pill soft" @click="account('legal','type=privacy')">《隐私政策》</button>
+			<view v-if="sheet === 'wechat'" class="identity row">
+				<image class="wx-art" src="/static/wechat.webp" mode="aspectFit" aria-hidden="true" />
+				<view class="identity-copy">
+					<view class="identity-title">使用当前微信身份登录 Hako</view>
+					<button class="bind-link accent" hover-class="pressed" :disabled="busy" @click="go('bind')">绑定已有账号</button>
 				</view>
-			</template>
-			<view v-if="sheet === 'wechat'" class="authorization">
-				<image v-if="space.demo" class="avatar" mode="aspectFill" src="/static/life/man.webp" />
-				<view v-else class="center wechat-symbol"><view class="badge-wx" /></view>
-				<view class="heading">使用微信身份登录 Hako</view>
-				<button class="link center" @click="go('bind')">绑定已有账号</button>
+			</view>
+			<view v-if="sheet === 'consent' || sheet === 'wechat'" class="policy-list">
+				<button class="policy-link row" hover-class="pressed" :disabled="busy" @click="account('legal')">
+					<hako-icon name="book" :size="20" :color="theme.accent" />
+					<text class="fill">用户协议</text>
+					<hako-icon name="next" :size="16" color="#8b909b" />
+				</button>
+				<button class="policy-link row" hover-class="pressed" :disabled="busy" @click="account('legal','type=privacy')">
+					<hako-icon name="shield" :size="20" :color="theme.accent" />
+					<text class="fill">隐私政策</text>
+					<hako-icon name="next" :size="16" color="#8b909b" />
+				</button>
 			</view>
 			<view v-if="sheet === 'create'" class="message">当前微信尚未绑定。创建新账号，或登录已有账号后绑定微信。</view>
-			<view v-if="sheet === 'cancelled'" class="message">可以重试，或使用账号和密码登录。</view>
 			<view v-if="sheet === 'help'" class="message">确认邮箱地址正确，并检查垃圾邮件。<view>仍未收到时，可以重新发送。</view></view>
 			<view v-if="error && sheet !== 'consent'" class="error">{{ error }}</view>
 			<view class="decisions">
 				<button class="pill cancel" :disabled="busy" @click="cancel">{{ left[sheet] }}</button>
-				<button class="pill" :disabled="busy" @click="confirm">{{ right[sheet] }}</button>
+				<button class="pill" :disabled="busy" @click="confirm">{{ busy ? '处理中…' : sheet === 'wechat' && agreed ? '微信登录' : right[sheet] }}</button>
 			</view>
 		</hako-sheet>
 	</view>
@@ -118,9 +123,9 @@
 	const headings = { login: '账号登录', bind: '绑定已有账号', register: '注册账号', verify: '邮箱验证', reset: '找回密码' }
 	const pictures = { login: '/subpackages/account/static/login.webp', bind: '/subpackages/account/static/login.webp', register: '/subpackages/account/static/register.webp', verify: '/subpackages/account/static/verify.webp', reset: '/subpackages/account/static/reset.webp' }
 	const actions = { login: '登录', register: '注册', bind: '验证并绑定', reset: '重置密码' }
-	const sheets = { consent: '请阅读并同意', wechat: '微信一键登录', create: '创建 Hako 账号？', cancelled: '已取消微信登录', help: '收不到验证码？' }
-	const left = { consent: '暂不同意', wechat: '取消', create: '绑定已有账号', cancelled: '账号登录', help: '返回' }
-	const right = { consent: '同意并继续', wechat: '允许登录', create: '创建账号', cancelled: '重试', help: '重新发送' }
+	const sheets = { consent: '请阅读以下协议', wechat: '微信登录', create: '创建 Hako 账号？', help: '收不到验证码？' }
+	const left = { consent: '暂不同意', wechat: '取消', create: '绑定已有账号', help: '返回' }
+	const right = { consent: '同意并继续', wechat: '同意协议并登录', create: '创建账号', help: '重新发送' }
 	type Step = keyof typeof headings | 'welcome' | 'success' | 'done'
 	type Intent = 'wechat' | 'submit' | 'send'
 	const step = ref<Step>('welcome')
@@ -178,27 +183,29 @@
 	function intent(action: Intent) {
 		if (busy.value || auth.busy) return
 		error.value = ''
-		if (!agreed.value && step.value !== 'reset') {
+		if (action === 'wechat') {
+			sheet.value = 'wechat'
+		} else if (!agreed.value && step.value !== 'reset') {
 			pending = action
 			sheet.value = 'consent'
-		} else if (action === 'wechat') sheet.value = 'wechat'
-		else if (action === 'send') send()
+		} else if (action === 'send') send()
 		else submit()
 	}
 	function close() {
 		if (!busy.value) { sheet.value = ''; error.value = '' }
 	}
 	function cancel() {
-		if (sheet.value === 'wechat') { error.value = ''; sheet.value = 'cancelled' }
-		else if (sheet.value === 'cancelled') go('login')
-		else if (sheet.value === 'create') go('bind')
+		if (sheet.value === 'create') go('bind')
 		else close()
 	}
 	function confirm() {
 		switch (sheet.value) {
 			case 'consent': agreed.value = true; close(); intent(pending); break
-			case 'cancelled': sheet.value = 'wechat'; break
-			case 'create': case 'wechat': void wechat(); break
+			case 'wechat':
+				agreed.value = true
+				void wechat()
+				break
+			case 'create': void wechat(); break
 			case 'help': send()
 		}
 	}
@@ -344,7 +351,7 @@
 	.demo .poster { height: min(55vh,124.62vw,calc(100vh - 377px)); }
 	.body { padding: 0 20px; }
 	.welcome .pill { height: 51px; }
-	.welcome .wechat { background: #08ad56; margin-bottom: 13px; }
+	.welcome .wechat { background: #07974b; margin-bottom: 13px; gap: 8px; }
 	.body .switcher { gap: 5px; font-size: 15px; min-height: 44px; margin: 15px auto 11px; }
 	.welcome .switcher { margin: 12px auto 9px; }
 	.hero { height: 133px; margin-right: -20px; display: flex; justify-content: space-between; align-items: center; }
@@ -364,7 +371,7 @@
 	.hint { margin: 35px 0 0; }
 	.bind .warning { margin: 20px 0; }
 	.body .other { gap: 7px; margin: 60px 0 43px; height: 44px; }
-	.other .badge-wx { color: #08ad56; --dot: white; }
+	.welcome .wechat .wx-mark { width: 31px; height: 31px; filter: drop-shadow(0 1px 2px rgba(0,70,30,.32)); }
 	.other::before, .other::after { content: ""; height: 1px; background: #e4e8ee; flex: 1; border: 0; position: static; transform: none; margin: 0 8px; }
 	.lead { font-size: 17px; margin-top: 20px; font-weight: 600; }
 	.summary { margin-top: 11px; color: #535967; }
@@ -383,12 +390,14 @@
 	.result .pill { margin: clamp(32px,calc(100vh - 680px),164px) 20px 10px; }
 	.tick { margin: 134px auto 50px; }
 	.done .pill { margin-top: 98px; }
-	.terms { margin-bottom: 20px; }
-	.actions .pill { height: 43px; font-size: 15px; }
-	.authorization { text-align: center; }
-	.authorization .avatar { width: 88px; height: 88px; margin: 0 auto 13px; }
-	.wechat-symbol { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: #08ad56; }
-	.authorization .link { margin-top: 10px; }
+	.identity { gap: 14px; margin: 2px 0 14px; }
+	.wx-art { width: 64px; height: 64px; flex: none; }
+	.identity-copy { min-width: 0; padding-top: 8px; }
+	.identity-title { font-size: 16px; font-weight: 600; line-height: 23px; }
+	.identity .bind-link { min-height: 44px; margin-bottom: -6px; font-size: 14px; font-weight: 500; }
+	.policy-list { margin-top: 4px; border-radius: 18px; background: #f5f6f8; padding: 0 15px; }
+	.policy-list .policy-link { width: 100%; min-height: 53px; gap: 12px; font-size: 15px; font-weight: 500; text-align: left; }
+	.policy-link + .policy-link { border-top: 1px solid #e7e9ee; }
 	.message view { margin-top: 12px; }
 	@media (max-width: 360px) { .title { font-size: 23px; } .illustration { max-width: 47%; } }
 	@media (max-height: 740px) {
