@@ -8,6 +8,13 @@
 					<button hover-class="none" v-if="query" aria-label="清空搜索" class="center clear" @click="query = ''"><hako-icon name="x" :size="16" /></button>
 				</view>
 			</view>
+			<!-- #ifdef MP-WEIXIN -->
+			<button v-if="!term" hover-class="none" class="row touch locate" :disabled="locating" @click="emit('locate')">
+				<hako-icon name="pin" :color="theme.accent" :size="17" />
+				<text class="grow ellipsis">{{ locating ? '正在定位…' : locationHint || '使用当前位置' }}</text>
+				<text v-if="!locating" class="accent small">{{ denied ? '去设置' : '重新定位' }}</text>
+			</button>
+			<!-- #endif -->
 			<view v-if="!term" class="heading">热门城市</view>
 			<hako-skeleton v-if="pending" layout="profile" label="正在查找目的地" />
 			<button hover-class="none" v-else-if="failed" class="accent status center" @click="load">目的地加载失败，点击重试</button>
@@ -34,8 +41,8 @@
 	import { useTheme } from '@/composables/useTheme'
 	import { destinations, type Destination } from './discover'
 
-	defineProps<{ current: string }>()
-	const emit = defineEmits<{ close: []; select: [item: Destination] }>()
+	defineProps<{ current: string; locating: boolean; denied: boolean; locationHint: string }>()
+	const emit = defineEmits<{ close: []; locate: []; select: [item: Destination] }>()
 	const { theme } = useTheme()
 	const query = ref('')
 	const term = computed(() => query.value.trim())
@@ -66,6 +73,7 @@
 
 <style scoped>
 	@import './travel.css';
+	.travel .locate { width: 100%; gap: 6px; margin: 4px 0; text-align: left; font-size: 14px; }
 	.query { background: #f3f6fa; }
 	.heading { font-weight: 600; margin: 16px 0 12px; }
 	.results { max-height: 48vh; }

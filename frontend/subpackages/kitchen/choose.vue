@@ -5,7 +5,9 @@
 			<image :src="artwork + 'kitchen/dinner-banner.jpg'" mode="scaleToFill" aria-hidden="true" />
 			<view class="copy">
 				<view>{{ store.today === store.mealDate ? '今晚吃什么？' : '想吃什么？' }}</view>
-				<button hover-class="none" v-if="space.signedIn && space.pair === null" class="invite" @click="account('space')">邀请另一半　›</button>
+				<button hover-class="none" v-if="space.signedIn && space.pair === null" class="invite center" @click="account('space')">
+					<text>{{ space.waiting ? '查看邀请码' : '邀请另一半' }}</text><hako-icon name="next" :size="14" color="#88421e" />
+				</button>
 				<menu-date v-else-if="store.scope" />
 				<view v-else class="ellipsis">和{{ store.partner }}一起选菜</view>
 			</view>
@@ -106,8 +108,8 @@
 	.kitchen { --ink: #18181b; --quiet: #71717a; display: flex; height: 100vh; flex-direction: column; }
 	.banner { display: flex; align-items: center; margin: 12px 16px 0; height: clamp(108px,31vw,148px); position: relative; border-radius: 22px; overflow: hidden; background: linear-gradient(110deg, #fff0df, #ffdfbf); flex: none; }
 	.banner image { width: 100%; inset: 0; height: 100%; position: absolute; }
-	.copy { padding: 4px 0 0 18px; width: 59%; box-sizing: border-box; position: relative; font-size: 23px; font-weight: 700; color: #3b2417; }
-	.copy .invite { width: 116px; margin-top: 6px; height: 44px; color: #763b1e; background: #fff9f2; border-radius: 22px; text-align: center; font-size: 14px; }
+	.copy { padding: 4px 0 0 18px; width: 59%; box-sizing: border-box; position: relative; font-size: 22px; font-weight: 700; color: #492a19; line-height: 1.35; }
+	.copy .invite { width: 120px; height: 44px; margin-top: 8px; gap: 6px; color: #783616; background: #fffcf6; box-shadow: 0 3px 9px #90410b12; border-radius: 22px; font-size: 14px; font-weight: 600; line-height: 20px; }
 	.copy .ellipsis { margin-top: 11px; font-size: 14px; color: #704327; font-weight: 400; max-width: 85%; }
 	.tools { padding: 0 15px 0 16px; height: 66px; font-weight: 600; font-size: 19px; flex: none; }
 	.tools .pill { width: 61px; height: 44px; font-size: 14px; font-weight: 500; }

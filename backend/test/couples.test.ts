@@ -46,12 +46,19 @@ test('双人空间：两人配对、共享纪念日、私有设置、解除后�
 	const legacy = 'families/' + space.id
 	const revisions = async () => Promise.all(['records/sync', 'meal-sync'].map(async route =>
 		(await call(path + '/' + route, 200, undefined, b)).payload.revision))
-	const before = await revisions()
+	const original = await revisions()
+	await call('users/me', 200, { nickname: '小满' }, a)
+	const before = original.map(n => n + 1)
+	assert.deepEqual(await revisions(), before)
+	assert.equal((await call(current, 200, undefined, b)).payload.space.partner.nickname, '小满')
+	await call('users/me', 200, { nickname: ' 小满 ' }, a)
+	assert.deepEqual(await revisions(), before)
 	const { rows: [avatar] } = await db.query(`INSERT INTO images (user_id,purpose,visibility,mime,bytes,state,expires_at)
 		VALUES ($1,'avatar','public','image/png',200,'ready',now()) RETURNING id`, [alice.userId])
 	await call('users/me', 400, { avatarImageId: avatar.id, birthday: '2099-01-01' }, a)
 	assert.deepEqual(await revisions(), before)
-	const updated = (await call('users/me', 200, { avatarImageId: avatar.id }, a)).payload
+	const updated = (await call('users/me', 200, { avatarImageId: avatar.id, nickname: alice.nickname }, a)).payload
+	assert.equal((await call(current, 200, undefined, b)).payload.space.partner.nickname, alice.nickname)
 	assert.equal((await call(current, 200, undefined, b)).payload.space.partner.avatarUrl, updated.avatarUrl)
 	const after = before.map(n => n + 1)
 	assert.deepEqual(await revisions(), after)

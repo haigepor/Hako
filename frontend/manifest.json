@@ -54,9 +54,14 @@
     /* 小程序特有相关 */
     "mp-weixin" : {
         "lazyCodeLoading" : "requiredComponents",
-        "optimization" : { "subPackages" : true },
-        "requiredPrivateInfos" : [ "chooseLocation" ],
+        "optimization" : {
+            "subPackages" : true
+        },
+        "requiredPrivateInfos" : [ "chooseLocation", "getFuzzyLocation" ],
         "permission" : {
+            "scope.userFuzzyLocation" : {
+                "desc" : "用于在旅行页推荐附近城市，可手动更换"
+            },
             "scope.userLocation" : {
                 "desc" : "用于在地图上选择纪念日地点和旅行站点"
             }

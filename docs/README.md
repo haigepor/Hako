@@ -12,7 +12,7 @@
 | 菜品编辑、菜谱搜索、跟做 | [厨房分包](../frontend/subpackages/kitchen/) | [厨房与菜谱](kitchen.md) · [菜谱服务](../backend/src/modules/recipes/) |
 | 今晚菜单、买菜、历史菜单 | [菜单](../frontend/subpackages/kitchen/menu.vue) · [买菜](../frontend/subpackages/kitchen/shopping.vue) | [同步、口味与历史兼容](meals.md) |
 | 记录、相册、短片 | [记录](../frontend/subpackages/kitchen/record.vue) · [相册](../frontend/subpackages/kitchen/archive.vue) | [记录](records.md) · [上传与权限](images.md) |
-| 首页灵感、笔记与收藏 | [首页](../frontend/pages/index/) · [灵感分包](../frontend/subpackages/ideas/) | [内容与接口](../backend/src/modules/ideas/) |
+| 首页灵感、笔记与收藏 | [首页](../frontend/pages/index/) · [灵感分包](../frontend/subpackages/ideas/) · [评论表情代码](comment-emoji.md) | [内容与接口](../backend/src/modules/ideas/) |
 | 账本、识别、留言 | [账本](../frontend/subpackages/ledger/) | [账本](ledger.md) · [云函数](cloud-ai.md) |
 | 纪念日、行程、订阅消息 | [纪念日](../frontend/subpackages/dates/) · [旅行](../frontend/subpackages/travel/) | [日期](dates.md) · [行程](travel.md) · [提醒与跳转](life-integration.md) |
 

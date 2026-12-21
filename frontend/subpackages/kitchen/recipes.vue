@@ -81,8 +81,7 @@
 			<view v-else-if="problem && !items.length" class="panel error-panel">
 				<hako-empty :title="problem" :hint="hint" :art="artwork + 'kitchen/not-found.png'" compact action="重新加载" @action="load()" />
 				<button hover-class="none" v-if="alternative" class="pill" @click="similar">查看备用做法</button>
-				<button hover-class="none" v-if="sourceLink(id)" class="link" @click="copySource">复制原菜谱链接</button>
-				<button hover-class="none" v-else-if="id" class="link" @click="kitchen('recipes')">浏览精选菜谱</button>
+				<button hover-class="none" v-if="id" class="link" @click="kitchen('recipes')">浏览精选菜谱</button>
 				<button hover-class="none" v-else-if="!home && filter" class="link" @click="reset">回到精选</button>
 				<button hover-class="none" v-else class="link" @click="kitchen('manage','new=1')">自己写一道菜</button>
 			</view>
@@ -95,22 +94,29 @@
 					<hako-header :title="scrolled ? detail.name : ''" :glass="!scrolled" pinned :raised="scrolled" />
 				</view>
 				<recipe-body class="overview" :name="detail.name" :minutes="detail.minutes" :items="materials"
-					:count="detail.own ? people : 0" :base="2" :steps="steps" :visible="visible"
+					:attributed="!detail.own" :count="detail.own ? people : 0" :base="2" :steps="steps" :visible="visible"
 					@change="people = $event" @finish="finish">
-					<template #meta>
-						<view v-if="!detail.own" class="row attribution">
+					<template #author>
+						<view v-if="!detail.own" class="row fill attribution">
 							<image v-if="detail.portrait" class="portrait" :src="detail.portrait" mode="aspectFit" />
-							<text class="fill">{{ detail.live ? '豆果美食 · ' : '' }}{{ detail.author || '原菜谱' }}{{ detail.cached ? ' · 已缓存' : '' }}</text>
+							<text class="fill ellipsis">{{ detail.live ? '豆果美食 · ' : '' }}{{ detail.author || '原菜谱' }}{{ detail.cached ? ' · 已缓存' : '' }}</text>
+						</view>
+					</template>
+					<template #meta>
+						<view v-if="!detail.own && (detail.backup || detail.grade)" class="row attribution">
 							<text v-if="detail.backup">{{ detail.difficulty <= 2 ? '简单' : detail.difficulty <= 3 ? '适中' : '进阶' }} · {{ detail.servings }} 份</text>
 							<text v-if="detail.grade" class="score">{{ detail.grade }} 分</text>
 						</view>
 						<view v-if="detail.summary" class="intro">{{ detail.summary }}</view>
 						<button v-if="detail.overview" class="row link source" hover-class="none" @click="overview = true">查看图解长图 ›</button>
-						<button hover-class="none" v-if="detail.sourceUrl" class="row link source" @click="copySource">
-							<hako-icon name="copy" :size="16" :color="theme.accent" />复制原菜谱链接
-						</button>
 					</template>
-					<view v-if="detail.tip" class="panel pad tip"><view class="heading">小贴士</view>{{ detail.tip }}</view>
+					<view v-if="tips.length" class="tip">
+						<view class="row tip-heading"><image src="/subpackages/kitchen/static/chef-tip.png" mode="aspectFit" />烹饪小贴士</view>
+						<view v-for="(tip,i) in tips" :key="i" class="tip-line">
+							<text v-if="tips.length > 1" class="center tip-index">{{ i + 1 }}</text>
+							<text class="fill">{{ tip }}</text>
+						</view>
+					</view>
 				</recipe-body>
 				<view v-if="overview" class="chart">
 					<hako-header title="菜谱图解" intercept @back="overview = false" />
@@ -209,7 +215,7 @@
 	import { account, kitchen } from '@/utils/navigation'
 	import { ApiError } from '@/api/request'
 	import { ingredientsForDish } from './recipe-import'
-	import { categories, recipes, recipe, recipeId, sourceLink, type Recipe, type Filter } from './recipes-api'
+	import { categories, recipes, recipe, recipeId, type Recipe, type Filter } from './recipes-api'
 
 	const { theme } = useTheme()
 	const scrolled = ref(false)
@@ -346,6 +352,11 @@
 	const people = ref(2)
 	const preview = ref(false)
 	const materials = computed(() => detail.value ? recipeMaterials(detail.value, people.value) : [])
+	const tips = computed(() => (detail.value?.tip || '')
+		.replace(/([。；])\s*(?=\d{1,2}(?:[、．)）]|\.(?!\d))|[一二三四五六七八九十]+、)/g, '$1\n')
+		.split(/\r?\n+/)
+		.map(line => line.trim().replace(/^(?:[一二三四五六七八九十]+[、．]|[（(]\d{1,2}[）)]|\d{1,2}[、．)）]|\d{1,2}\.(?!\d))\s*/, ''))
+		.filter(Boolean))
 	const steps = computed(() => detail.value ? illustratedSteps(detail.value) : [])
 	function finish() {
 		uni.showToast({ title: '跟做完成，开饭啦！', icon: 'none' })
@@ -514,9 +525,6 @@
 		overview.value = false
 		uni.showToast({ title: '图解暂时无法加载', icon: 'none' })
 	}
-	function copySource() {
-		uni.setClipboardData({ data: detail.value?.sourceUrl || sourceLink(id.value) })
-	}
 	const importSteps = computed(() => {
 		const item = detail.value
 		if (!item || (!item.own && !item.backup)) return []
@@ -625,11 +633,15 @@
 	.cover { position: relative; height: clamp(212px,min(75vw,36vh),340px); background: #fff3e4; }
 	.hero { position: absolute; inset: 0; width: 100%; height: 100%; }
 	.cover .fallback { padding: 58px 16px 28px; box-sizing: border-box; }
-	.attribution { margin-top: 8px; gap: 8px; }
+	.attribution { min-width: 0; gap: 7px; }
+	.attribution:not(.fill) { margin-top: 8px; }
 	.score { color: #99520b; font-weight: 600; }
 	.cookbook .source { gap: 6px; margin-bottom: -8px; }
-	.cookbook .tip { background: #fff5e8; white-space: pre-wrap; line-height: 1.7; }
-	.tip .heading { margin-bottom: 8px; }
+	.cookbook .tip { background: #fff6e9; border-radius: 20px; margin: 20px 0; padding: 12px 17px 18px; color: #513521; }
+	.tip-heading { gap: 8px; font-size: 17px; font-weight: 700; }
+	.tip-heading image { width: 38px; height: 38px; }
+	.tip-line { display: flex; gap: 10px; margin-top: 10px; font-size: 15px; line-height: 24px; }
+	.tip-index { flex: none; width: 20px; height: 20px; border-radius: 50%; margin-top: 2px; background: #ffe5c1; color: #91470c; font-size: 12px; font-weight: 700; }
 	.cookbook .footer { padding: 9px 16px var(--safe); border-top: 1px solid var(--line); }
 	.cookbook .footer .pill { font-size: 17px; height: 46px; }
 	.message { max-height: 18vh; overflow-y: auto; }

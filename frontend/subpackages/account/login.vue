@@ -1,9 +1,10 @@
 <template>
 	<view class="life auth-page" :class="[step, { demo: space.demo }]" :style="{ '--accent': theme.accent }">
-		<hako-header :title="step === 'done' ? '重置密码' : ''" intercept @back="previous" />
+		<hako-header :title="step === 'done' ? '重置密码' : invite && step === 'welcome' ? '双人空间邀请' : ''" intercept @back="previous" />
 		<view v-if="space.demo" class="preview">交互预览 · 使用示例资料，不发送邮件</view>
 		<template v-if="step === 'welcome'">
-			<image class="poster" :src="artwork + 'account/welcome.jpg'" mode="aspectFit" />
+			<view v-if="invite" class="invited"><invitation-letter /></view>
+			<image v-else class="poster" :src="artwork + 'account/welcome.jpg'" mode="aspectFit" />
 			<view class="body">
 				<button class="pill wechat" hover-class="none" @click="intent('wechat')"><image class="wx-mark" src="/static/wechat.png" mode="aspectFit" aria-hidden="true" />微信一键登录</button>
 				<button class="pill soft" hover-class="none" @click="go('login')">账号登录</button>
@@ -109,6 +110,7 @@
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import FormField from './form-field.vue'
 	import Agreement from './agreement.vue'
+	import InvitationLetter from './invitation-letter.vue'
 	import { useTheme } from '@/composables/useTheme'
 	import { useAuthStore } from '@/stores/auth'
 	import { useSpace } from '@/stores/space'
@@ -140,19 +142,19 @@
 	const registered = ref(false)
 	const locked = computed(() => busy.value || (step.value === 'register' && registered.value))
 	let pending: Intent = 'wechat'
-	let invite = ''
+	const invite = ref('')
 	let resume = false
 	let binding = false
 
 	onLoad(q => {
-		if (q?.code && /^\d{6}$/.test(q.code)) invite = q.code
+		if (q?.code && /^\d{6}$/.test(q.code)) invite.value = q.code
 		resume = q?.resume === '1'
 		if (space.signedIn) finish()
 		else if (q?.reset === 'done') go('done')
 	})
 
 	function finish() {
-		if (invite) account('space', 'code=' + invite, true)
+		if (invite.value) account('space', 'code=' + invite.value, true)
 		else if (resume) back()
 		else home()
 	}
@@ -213,7 +215,7 @@
 	async function wechat() {
 		await run(async () => {
 			const create = sheet.value === 'create'
-			if (space.demo) space.preview('paired')
+			if (space.demo) space.preview(invite.value ? 'single' : 'paired')
 			else {
 				// #ifdef H5
 				if (!space.demo) { error.value = '请在微信小程序中使用微信登录'; return }
@@ -226,7 +228,7 @@
 				}
 				// #endif
 			}
-			if (create && !invite) go('success')
+			if (create && !invite.value) go('success')
 			else finish()
 		})
 	}
@@ -309,7 +311,7 @@
 					go('login')
 					await auth.loginPassword(name, secret)
 				}
-				if (invite) finish()
+				if (invite.value) finish()
 				else go('success')
 			} else {
 				if (!space.demo) await resetPassword(email.value, otp.value, password.value)
@@ -330,7 +332,7 @@
 		void run(async () => {
 			if (space.demo) {
 				if (otp.value !== '268315') { wrong.value = true; error.value = '验证码不正确，请重新输入'; return }
-				space.preview('paired')
+				space.preview(invite.value ? 'single' : 'paired')
 			} else {
 				try { await auth.verifyEmail(email.value, otp.value) }
 				catch (e) { wrong.value = e instanceof ApiError && e.code === 'INVALID_OTP'; throw e }
@@ -351,6 +353,7 @@
 	.poster { width: 100%; height: min(57.58vh,124.62vw,calc(100vh - 355px)); margin: 3px 0 10px; }
 	.demo .poster { height: min(55vh,124.62vw,calc(100vh - 377px)); }
 	.body { padding: 0 20px; }
+	.invited { margin-bottom: clamp(16px,3vh,32px); }
 	.welcome .pill { height: 51px; }
 	.welcome .wechat { background: #07974b; margin-bottom: 13px; gap: 8px; }
 	.body .switcher { gap: 5px; font-size: 15px; min-height: 44px; margin: 15px auto 11px; }

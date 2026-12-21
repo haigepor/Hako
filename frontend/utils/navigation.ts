@@ -39,8 +39,9 @@ export function personal(section: string) {
 	uni.navigateTo({ url: '/subpackages/settings/' + page })
 }
 
-export function choosePhoto(done: (path: string) => void) {
+export function choosePhoto(done: (path: string) => void, options: Pick<UniNamespace.ChooseImageOptions, 'sourceType' | 'fail'> = {}) {
 	uni.chooseImage({
+		...options,
 		count: 1,
 		sizeType: ['compressed'],
 		success: res => done(res.tempFilePaths[0])

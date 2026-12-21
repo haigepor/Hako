@@ -10,26 +10,29 @@
 				<view class="face" aria-hidden="true">
 					<image class="portraits" lazy-load :src="artwork + 'ideas/portraits.png'" :style="portrait(i)" />
 				</view>
-				<text class="message" selectable>{{ displayText(group.text) || '此条没有文字内容' }}</text>
+				<view class="message"><hako-comment-text :text="displayText(group.text)" /></view>
 			</view>
 			<view v-if="group.replies.length" class="nested">
 				<view v-for="(reply,j) in group.replies.slice(0,group.shown)" :key="j" class="comment-line reply">
 					<view class="face" aria-hidden="true">
 						<image class="portraits" lazy-load :src="artwork + 'ideas/portraits.png'" :style="portrait(i,j)" />
 					</view>
-					<text class="message" selectable>{{ displayText(reply) || '此条没有文字内容' }}</text>
+					<view class="message"><hako-comment-text :text="displayText(reply)" nested /></view>
 				</view>
-				<button v-if="group.replies.length > preview" class="toggle" hover-class="none"
-					:aria-expanded="group.shown > preview" @click="toggle(group)">
-					{{ group.shown < group.replies.length ? '展开更多回复（' + (group.replies.length - group.shown) + '）' : '收起回复' }}
-					<view class="chevron" :class="{ up:group.shown >= group.replies.length }">
+				<view v-if="group.replies.length > preview" class="row reply-actions">
+					<button v-if="group.shown < group.replies.length" class="toggle" hover-class="none"
+						:aria-expanded="group.shown > preview" @click="group.shown += 8">
+						{{ group.shown === preview ? '展开回复' : '更多回复' }}（{{ group.replies.length - group.shown }}）
 						<hako-icon name="down" :size="14" color="#845c17" />
-					</view>
-				</button>
+					</button>
+					<button v-if="group.shown > preview" class="toggle" hover-class="none" @click="group.shown = preview">
+						收起回复<view class="chevron up"><hako-icon name="down" :size="14" color="#845c17" /></view>
+					</button>
+				</view>
 			</view>
 		</view>
 		<hako-skeleton v-if="loading && !groups.length" layout="comment" label="正在加载评论" />
-		<view v-else-if="loading" class="hint status">正在加载评论…</view>
+		<hako-comments-loading v-else-if="loading" />
 		<button v-else-if="failed || next !== null" class="toggle more" hover-class="none" @click="load">
 			{{ failed ? '评论加载失败，点此重试' : '查看更多评论' }}
 			<hako-icon v-if="!failed" name="down" :size="15" color="#845c17" />
@@ -39,6 +42,8 @@
 </template>
 
 <script setup lang="ts">
+	import HakoCommentText from '@/components/hako-comment-text/hako-comment-text.vue'
+	import HakoCommentsLoading from '@/components/hako-comments-loading/hako-comments-loading.vue'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { artwork } from '@/utils/artwork'
 	import { displayText } from '@/utils/xhs'
@@ -48,7 +53,7 @@
 
 	const props = defineProps<{ id:string; count:number; reported:number }>()
 	type Thread = Awaited<ReturnType<typeof comments>>['items'][number] & { shown: number }
-	const preview = 2
+	const preview = 1
 	const groups = ref<Thread[]>([])
 	const next = ref<number | null>(props.count ? 0 : null)
 	const loading = ref(false)
@@ -60,10 +65,6 @@
 		const offset = reply === undefined ? 0 : reply % 11 + 1
 		const slot = (props.id.charCodeAt(props.id.length - 1) + floor * 5 + offset) % 12
 		return { left: -(slot % 4) * 100 + '%', top: -Math.floor(slot / 4) * 100 + '%' }
-	}
-
-	function toggle(group: Thread) {
-		group.shown = group.shown >= group.replies.length ? preview : Math.min(group.shown + 8, group.replies.length)
 	}
 
 	async function load() {
@@ -149,7 +150,8 @@
 		font-size: 14px;
 		font-weight: 500;
 	}
-	.nested .toggle { padding-left: 36px; box-sizing: border-box; margin-bottom: -8px; }
+	.reply-actions { gap: 12px; flex-wrap: wrap; margin: 0 0 -8px min(7vw,36px); }
+	.nested .toggle { width: auto; gap: 2px; font-size: 13px; }
 	.chevron { display: flex; }
 	.chevron.up { transform: rotate(180deg); }
 	.discussion .more { justify-content: center; background: #fff5d7; border-radius: 22px; }

@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { getToken } from '@/utils/session'
-import { apiOrigin, isRecord, request } from './request'
+import { ApiError, apiOrigin, isRecord, request } from './request'
 
 type Purpose = 'avatar' | 'cover' | 'step' | 'record' | 'receipt' | 'date'
 type Progress = (percent: number) => void
@@ -154,8 +154,9 @@ export function uploadFile(form: ReturnType<typeof parseForm>, path: string, pro
 	})
 }
 
-// 一次编辑内保留已确认的 ID。仅提交业务数据失败时重试，无须再上传成功的文件。
+// OSS 已接收文件后，网络中断或处理繁忙只重试幂等的 complete。
 export function imageBatch() {
+	const uploaded = new Map<string,string>()
 	const ready = new Map<string,string>()
 	const current = mediaGeneration.value
 	return async (path: string, purpose: Purpose, spaceId?: string, progress?: Progress) => {
@@ -165,14 +166,24 @@ export function imageBatch() {
 		const key = [purpose,spaceId,path].join(':')
 		const previous = ready.get(key)
 		if (previous) return previous
-		const form = await uploadForm(path,purpose,spaceId)
-		if (current !== mediaGeneration.value) throw new Error('空间已变化')
-		await uploadFile(form,path,progress)
-		if (current !== mediaGeneration.value) throw new Error('空间已变化')
-		const id = await request(`/images/${form.id}/complete`, value => {
-			if (!isRecord(value) || value.id !== form.id || value.state !== 'ready') throw new Error('照片处理未完成')
-			return form.id
-		}, { method: 'POST', data: {}, timeout: 60000 })
+		let id = uploaded.get(key)
+		if (!id) {
+			const form = await uploadForm(path,purpose,spaceId)
+			if (current !== mediaGeneration.value) throw new Error('空间已变化')
+			await uploadFile(form,path,progress)
+			if (current !== mediaGeneration.value) throw new Error('空间已变化')
+			id = form.id
+			uploaded.set(key,id)
+		}
+		try {
+			await request(`/images/${id}/complete`, value => {
+				if (!isRecord(value) || value.id !== id || value.state !== 'ready') throw new Error('照片处理未完成')
+			}, { method: 'POST', data: {}, timeout: 60000 })
+		} catch (error) {
+			if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.code !== 'image_busy') uploaded.delete(key)
+			throw error
+		}
+		uploaded.delete(key)
 		if (current !== mediaGeneration.value) throw new Error('空间已变化')
 		ready.set(key,id)
 		return id

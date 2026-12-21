@@ -35,11 +35,11 @@
 					<view v-else class="face center"><hako-icon name="user" color="#76849a" :size="17" /></view>
 					<view class="grow">
 						<view class="between hint"><text>{{ c.author.name }}{{ c.replyTo ? ' 回复 ' + c.replyTo : '' }}</text><text v-if="c.likes">{{ c.likes }} 赞</text></view>
-						<text class="reply-text">{{ c.content }}</text>
+						<hako-comment-text class="reply-text" :text="c.content" />
 					</view>
 				</view>
 				<hako-skeleton v-if="loading && !replies.length" layout="comment" label="正在加载评论" />
-				<view v-else-if="loading" class="hint">正在加载评论…</view>
+				<hako-comments-loading v-else-if="loading" />
 				<button hover-class="none" v-else-if="failed" class="hint touch" @click="loadComments">评论加载失败，点击重试</button>
 				<button hover-class="none" v-else-if="!replies.length" class="hint touch" @click="compose">还没有评论，分享你的旅行经验</button>
 				<button hover-class="none" v-else-if="hasMore" class="accent touch small" @click="loadComments">查看更多评论</button>
@@ -71,6 +71,8 @@
 </template>
 
 <script setup lang="ts">
+	import HakoCommentText from '@/components/hako-comment-text/hako-comment-text.vue'
+	import HakoCommentsLoading from '@/components/hako-comments-loading/hako-comments-loading.vue'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import { computed, ref, watch } from 'vue'
@@ -118,6 +120,7 @@
 	const draft = ref('')
 	const sending = ref(false)
 	let page = 1
+	let commentVersion = 0
 	let collected = false
 
 	onLoad(q => {
@@ -153,6 +156,9 @@
 			return
 		}
 		void actions.update(id.value)
+		commentVersion++
+		loading.value = false
+		total.value = 0
 		page = 1
 		replies.value = []
 		void loadComments()
@@ -183,20 +189,26 @@
 	}
 	async function loadComments() {
 		if (loading.value) return
+		const version = commentVersion
 		loading.value = true
 		failed.value = false
 		try {
 			const data = await comments(id.value, page)
-			if (page === 1) total.value = data.total
+			if (version !== commentVersion) return
+			total.value = data.total
+			const before = replies.value.length
 			const seen = new Set(replies.value.map(c => c.id))
-			const fresh = data.items.filter(c => !seen.has(c.id))
-			replies.value.push(...fresh)
-			hasMore.value = fresh.length > 0 && replies.value.length < total.value
+			for (const comment of data.items) {
+				if (seen.has(comment.id)) continue
+				seen.add(comment.id)
+				replies.value.push(comment)
+			}
+			hasMore.value = replies.value.length > before && replies.value.length < total.value
 			page++
 		} catch {
-			failed.value = true
+			if (version === commentVersion) failed.value = true
 		} finally {
-			loading.value = false
+			if (version === commentVersion) loading.value = false
 		}
 	}
 	function compose() {
@@ -231,7 +243,7 @@
 	.reading { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 	.author,.copy { background: white; padding: 12px 16px; }
 	.face { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #edf1f5; }
-	.gallery { position: relative; background: #eef1f6; }
+	.gallery { position: relative; background: #fff; }
 	.slides { height: min(124vw,55vh,580px); }
 	.frame,.gallery .retry { width: 100%; height: 100%; }
 	.position { position: absolute; bottom: 14px; right: 14px; font-size: 12px; color: white; padding: 4px 10px; border-radius: 16px; background: #121926a6; }

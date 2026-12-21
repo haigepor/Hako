@@ -154,7 +154,8 @@
 	onShow(() => {
 		store.showToday()
 		shown.value++
-		if (space.pair !== undefined || space.failed) void space.refresh()
+		// 已配对时由 useSpaceSync 在取得游标后读取资料，避免错过初始化期间的更新。
+		if (!store.scope && (space.pair !== undefined || space.failed)) void space.refresh()
 	})
 	const waiting = computed(() => store.recordsLoading || auth.busy ||
 		(space.signedIn && space.pair === undefined && !space.failed))
@@ -166,7 +167,7 @@
 	const spaceLabel = computed(() => {
 		if (space.failed) return '重新加载空间'
 		if (space.signedIn && space.pair === undefined) return '正在加载空间'
-		return space.pair ? '设置恋爱纪念日' : '邀请另一半'
+		return space.pair ? '设置恋爱纪念日' : space.waiting ? '等待对方加入' : '邀请另一半'
 	})
 	const { theme } = useTheme()
 	const tabs = [

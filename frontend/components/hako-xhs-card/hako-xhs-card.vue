@@ -1,6 +1,6 @@
 <template>
 	<button class="post" hover-class="none" @click="openXhs('note', item.id)">
-		<view class="flow-cover">
+		<view class="flow-cover" :style="{ paddingTop: (frame || 125) + '%' }">
 			<view class="flow-image">
 				<hako-photo :src="item.cover ? mediaUrl(item.cover) : artwork + 'life/flowers.jpg'" />
 			</view>
@@ -24,11 +24,10 @@
 	import { mediaUrl, type LiveCard } from '@/api/xhs'
 	import { displayText, amount, openXhs } from '@/utils/xhs'
 	import type { PropType } from 'vue'
-	defineProps({ item: { type: Object as PropType<LiveCard>, required: true } })
+	defineProps({ frame: Number, item: { type: Object as PropType<LiveCard>, required: true } })
 </script>
 <style scoped>
 	@import '../../styles/waterfall.css';
 	button.post { display: block; width: 100%; border-radius: 16px; overflow: hidden; background: white; padding-bottom: 12px; text-align: left; }
-	.post .flow-cover { padding-top: 125%; }
 	.video { position: absolute; right: 8px; top: 8px; border-radius: 50%; background: #1118; width: 28px; height: 28px; }
 </style>

@@ -2,7 +2,8 @@
 	<view class="life" :class="section" :style="{ '--accent': theme.accent }">
 		<hako-header :title="titles[section]" />
 		<view v-if="section === 'edit'" class="inset">
-			<button hover-class="none" class="center portrait" aria-label="更换头像" @click="dialog = '更换头像'"><image class="avatar" :src="avatar" mode="aspectFill" /><view class="camera center"><hako-icon name="camera" color="#fff" :size="19" /></view></button>
+			<button hover-class="none" class="center portrait" :disabled="saving" aria-label="更换头像" @click="dialog = '更换头像'"><image class="avatar" :src="avatar" mode="aspectFill" /><view class="camera center"><hako-icon name="camera" color="#fff" :size="19" /></view></button>
+			<view v-if="avatarDraft && !space.demo" class="avatar-status">{{ saving ? uploadStatus : '保存后更新头像' }}</view>
 			<view class="panel">
 				<button hover-class="none" class="row entry" @click="prompt('修改昵称', nickname)"><text>昵称</text><text class="fill nickname ellipsis">{{ nickname }}</text><hako-icon name="next" :size="15" /></button>
 				<button hover-class="none" class="row entry" @click="prompt('选择生日', birthday)"><text class="fill">生日</text>{{ birthLabel }}<hako-icon name="next" :size="15" /></button>
@@ -90,13 +91,16 @@
 			</view>
 			<view v-if="section === 'help'" class="center muted">Hako 使用小米 MiSans 字体</view>
 		</view>
-		<view v-if="section === 'edit' || section === 'taste'" class="footer save"><button hover-class="none" class="pill" :disabled="saving" @click="save">{{ saving ? '保存中…' : '保存' }}</button></view>
-		<hako-editor v-if="suggestions[dialog]" class="editor" :title="dialog" :initial="value" :suggestions="space.demo || dialog === '添加忌口' ? suggestions[dialog] : []"
+		<view v-if="section === 'edit' || section === 'taste'" class="footer save"><button hover-class="none" class="pill" :disabled="saving" @click="save">{{ saving ? '保存中…' : saveFailed ? '重新保存' : '保存' }}</button></view>
+		<hako-editor v-if="suggestions[dialog]" class="editor" :nickname="dialog === '修改昵称' && !space.demo" :title="dialog" :initial="value" :suggestions="space.demo || dialog === '添加忌口' ? suggestions[dialog] : []"
 			:date="dialog === '选择生日'" :optional="dialog === '个性签名' || dialog === '其他备注'" :limit="dialog === '个性签名' ? 60 : 32" @close="dialog = ''" @confirm="confirm" />
 		<hako-sheet v-else-if="dialog" :title="dialog" @close="dialog = ''">
 			<template v-if="dialog === '更换头像'">
+				<!-- #ifdef MP-WEIXIN -->
+				<button v-if="!space.demo" class="pill wechat-avatar" hover-class="none" open-type="chooseAvatar" @chooseavatar="wechatAvatar" @error="avatarError">使用微信头像</button>
+				<!-- #endif -->
 				<view v-if="space.demo" class="center samples">
-					<button hover-class="none" v-for="(src, i) in portraits" :key="src" :aria-label="'选择头像' + (i + 1)" @click="avatar = src; dialog = ''">
+					<button hover-class="none" v-for="(src, i) in portraits" :key="src" :aria-label="'选择头像' + (i + 1)" @click="selectAvatar(src)">
 						<image :src="src" class="avatar" mode="aspectFill" />
 					</button>
 				</view>
@@ -135,7 +139,7 @@
 	import { taste } from '@/api/kitchen'
 	import { showError } from '@/api/validation'
 	import { useAuthStore } from '@/stores/auth'
-	import { choosePhoto, kitchen, account, personal } from '@/utils/navigation'
+	import { kitchen, account, choosePhoto, personal } from '@/utils/navigation'
 
 	const { theme } = useTheme()
 	const store = useDinner()
@@ -164,7 +168,10 @@
 		if (store.failure) await store.refresh(false)
 	}
 	const nickname = ref(store.me)
-	const avatar = ref(store.avatar)
+	const avatarDraft = ref('')
+	const avatar = computed(() => avatarDraft.value || store.avatar)
+	const uploadStatus = ref('')
+	const saveFailed = ref(false)
 	const birthday = ref(store.birthday)
 	const signature = ref(store.signature)
 	const flavors = ['少糖', '少盐', '少油', '清淡', '微辣', '重辣']
@@ -236,6 +243,7 @@
 		})
 	}
 	function prompt(label: string, current: string) {
+		if (saving.value) return
 		dialog.value = label
 		value.value = current
 	}
@@ -247,8 +255,25 @@
 		if (dialog.value === '添加忌口' && !avoid.value.includes(text)) avoid.value.push(text)
 		dialog.value = ''
 	}
+	function wechatAvatar(event: { detail: { avatarUrl?: string } }) {
+		const path = event.detail.avatarUrl
+		if (path) selectAvatar(path)
+	}
+	function selectAvatar(path: string) {
+		if (saving.value || dialog.value !== '更换头像') return
+		avatarDraft.value = path
+		saveFailed.value = false
+		dialog.value = ''
+	}
+	function avatarError(event: Event | { detail: { errMsg?: string } }) {
+		if ('detail' in event && /cancel/i.test(event.detail?.errMsg || '')) return
+		uni.showToast({ title: '无法使用这张头像，请重新选择', icon: 'none' })
+	}
 	function photo() {
-		choosePhoto(path => { avatar.value = path; dialog.value = '' })
+		choosePhoto(selectAvatar, {
+			sourceType: ['album'],
+			fail: error => avatarError({ detail: error })
+		})
 	}
 	function toggle(item: string) {
 		if (tastes.value.includes(item)) tastes.value = tastes.value.filter(t => t !== item)
@@ -263,23 +288,28 @@
 	async function save() {
 		if (saving.value) return
 		saving.value = true
+		saveFailed.value = false
 		try {
 			if (section.value === 'edit') {
 				if (!nickname.value.trim()) throw new Error('请填写昵称')
 				if (!space.demo) {
-					const avatarImageId = avatar.value !== store.avatar ? await upload(avatar.value,'avatar') : undefined
-					const profile = await saveProfile({ nickname: nickname.value.trim(), bio: signature.value || null,
+					uploadStatus.value = '正在准备头像…'
+					const avatarImageId = avatarDraft.value ? await upload(avatarDraft.value, 'avatar', undefined, percent => {
+						uploadStatus.value = percent < 100 ? '正在上传头像 ' + percent + '%' : '正在处理头像…'
+					}) : undefined
+					uploadStatus.value = '正在保存资料…'
+					auth.user = await saveProfile({ nickname: nickname.value.trim(), bio: signature.value || null,
 						birthday: birthday.value || null, ...(avatarImageId ? { avatarImageId } : {}) })
-					auth.user = profile
-					store.$patch({ me: profile.nickname, avatar: profile.avatarUrl || '/static/life/man.jpg',
-						birthday: profile.birthday || '', signature: profile.bio || '' })
 				} else store.$patch({ me: nickname.value, avatar: avatar.value, birthday: birthday.value, signature: signature.value })
 			} else {
 				const values = { tastes: tastes.value, avoid: avoid.value, preference: preference.value }
 				store.$patch(space.demo ? values : await taste(values))
 			}
 			uni.navigateBack()
-		} catch (e) { showError(e) }
+		} catch (e) {
+			saveFailed.value = true
+			showError(e)
+		}
 		finally { saving.value = false }
 	}
 
@@ -290,6 +320,8 @@
 
 <style scoped>
 	.life { background: var(--page-glow); }
+	.wechat-avatar { margin-top: 12px; width: 100%; }
+	.avatar-status { margin: -20px 0 16px; color: #656977; text-align: center; font-size: 13px; }
 	.samples { gap: min(12vw,60px); margin: 15px 0 42px; }
 	.samples image { width: 106px; height: 106px; }
 	.inset .feedback { padding: 18px; margin: 10px 0 18px; }

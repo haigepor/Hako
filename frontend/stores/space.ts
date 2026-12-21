@@ -19,6 +19,14 @@ export const useSpace = defineStore('space', () => {
 	const signedIn = computed(() => demo.value ? demoLogin.value : auth.signedIn)
 	const pair = ref<Space | null>()
 	const invitation = ref<Invite>()
+	const waiting = ref(false)
+	watch(invitation, (invite, _, cleanup) => {
+		const remaining = invite ? Date.parse(invite.expiresAt) - Date.now() : 0
+		waiting.value = remaining > 0
+		if (!waiting.value) return
+		const timer = setTimeout(() => { waiting.value = false }, remaining)
+		cleanup(() => clearTimeout(timer))
+	}, { flush: 'sync' })
 	const failed = ref(false)
 	const partnerAvatar = computed(() => pair.value?.partner.avatarUrl || '/static/life/yu.jpg')
 	let revision = 0
@@ -58,13 +66,15 @@ export const useSpace = defineStore('space', () => {
 		dinner.tab = tab
 	}
 
-	watch(() => auth.user?.userId, id => {
-		clear()
-		if (!id || !auth.user) return
-		dinner.me = auth.user.nickname
-		dinner.avatar = auth.user.avatarUrl || '/static/life/man.jpg'
-		dinner.signature = auth.user.bio || ''
-		dinner.birthday = auth.user.birthday || ''
+	watch(() => auth.user, (user, previous) => {
+		if (user?.userId !== previous?.userId) clear()
+		if (!user) return
+		dinner.me = user.nickname
+		dinner.avatar = user.avatarUrl || '/static/life/man.jpg'
+		dinner.signature = user.bio || ''
+		dinner.birthday = user.birthday || ''
+		const id = user.userId
+		if (id === previous?.userId) return
 		taste().then(result => { if (id === auth.user?.userId) dinner.$patch(result) }).catch(showError)
 		dinner.partner = '另一半'
 		dinner.anniversary = ''
@@ -88,5 +98,5 @@ export const useSpace = defineStore('space', () => {
 		})
 	}
 
-	return { demo, demoEmail, demoWechat, demoTablet, preview, signedIn, pair, invitation, failed, partnerAvatar, refresh, update }
+	return { demo, demoEmail, demoWechat, demoTablet, preview, signedIn, pair, invitation, waiting, failed, partnerAvatar, refresh, update }
 })

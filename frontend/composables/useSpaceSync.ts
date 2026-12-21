@@ -53,7 +53,7 @@ export function useSpaceSync(view: SyncView, enabled = () => true) {
 				return !space.failed
 			}
 			if (view === 'records') {
-				await Promise.all([dinner.loadRecords(true), revision !== undefined || space.failed ? space.refresh() : undefined])
+				await Promise.all([dinner.loadRecords(true), space.refresh()])
 				return !dinner.recordsFailed && !space.failed
 			}
 			if (view === 'menu') {

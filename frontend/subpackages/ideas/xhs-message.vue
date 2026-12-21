@@ -15,12 +15,13 @@
 					<hako-icon name="heart" :size="15" color="#81848d" />{{ amount(entry.likes) }}
 				</view>
 			</view>
-			<text selectable class="comment-copy">{{ displayText(entry.content) || '此条没有文字内容' }}</text>
+			<hako-comment-text class="comment-copy" :text="displayText(entry.content)" :nested="nested" />
 			<view v-if="info" class="metadata">{{ info }}</view>
 		</view>
 	</view>
 </template>
 <script setup lang="ts">
+	import HakoCommentText from '@/components/hako-comment-text/hako-comment-text.vue'
 	import { artwork } from '@/utils/artwork'
 	import { computed, ref, type PropType } from 'vue'
 	import { mediaUrl, type Comment, type Reply } from '@/api/xhs'
@@ -49,7 +50,7 @@
 	.nickname { min-width: 0; font-weight: 600; }
 	.to { color: #93959e; font-size: 12px; flex: none; }
 	.appreciation { margin-left: auto; gap: 4px; color: #71717a; font-size: 12px; flex: none; }
-	.comment-copy { display: block; color: #18181b; margin-top: 4px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+	.comment-copy { display: block; margin-top: 4px; }
 	.metadata { margin-top: 5px; font-size: 12px; line-height: 18px; color: #787b85; }
 	.nested { gap: 8px; }
 	.nested .portrait { width: 26px; height: 26px; }

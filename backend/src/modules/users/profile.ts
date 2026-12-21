@@ -44,23 +44,22 @@ export async function updateProfile(userId: string, patch: ProfilePatch) {
 			if (avatar && avatar !== url) throw new ImageError(400, 'invalid_avatar')
 			avatar = url
 		}
-		if (avatar !== undefined) {
-			const [owner] = await tx.select({ image: users.image }).from(users).where(eq(users.id, userId)).for('update')
-			if (owner && owner.image !== avatar) {
+		const nickname = patch.nickname?.trim()
+		if (nickname !== undefined || avatar !== undefined) {
+			const [owner] = await tx.select({ image: users.image, name: users.name }).from(users).where(eq(users.id, userId)).for('update')
+			if (owner && ((avatar !== undefined && owner.image !== avatar) || (nickname !== undefined && owner.name !== nickname))) {
 				const active = tx.select({ id: familyMembers.familyId }).from(familyMembers).where(and(
 					eq(familyMembers.userId, userId), eq(familyMembers.isCouple, true), isNull(familyMembers.endedAt)
 				))
-				// 首页与今晚菜单都展示对方头像。只推进当前双人空间的游标，不改变菜单编辑版本。
+				// 头像和昵称共用一次通知，不改变菜单编辑版本。
 				const [space] = await tx.update(families).set({
 					recordRevision: sql`${families.recordRevision} + 1`,
 					mealRevision: sql`${families.mealRevision} + 1`
 				}).where(and(inArray(families.id, active), isNull(families.archivedAt))).returning({ id: families.id })
 				changedSpace = space?.id
 			}
-		}
-		if (patch.nickname !== undefined || avatar !== undefined) {
 			await tx.update(users).set({
-				name: patch.nickname?.trim(), image: avatar, updatedAt: new Date()
+				name: nickname, image: avatar, updatedAt: new Date()
 			}).where(eq(users.id, userId))
 		}
 		if (patch.bio !== undefined || patch.birthday !== undefined) {

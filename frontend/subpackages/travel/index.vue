@@ -13,7 +13,7 @@
 			<view v-else class="body">
 				<view v-if="tab !== 'trips'" class="row search">
 					<button hover-class="none" v-if="!personal" class="row strong touch city" @click="sheet = 'city'">
-						<text class="ellipsis">{{ destination.name }}</text><hako-icon name="down" :size="14" />
+						<text class="ellipsis">{{ findingCity ? '定位中' : destination.name }}</text><hako-icon name="down" :size="14" />
 					</button>
 					<view class="row grow query">
 						<hako-icon name="search" :size="17" color="#687381" />
@@ -67,7 +67,8 @@
 						<spot-notes v-if="wishFocus" :near="wishFocus" topic="攻略" />
 					</template>
 				</template>
-				<city-feed ref="cityFeed" v-if="agreed && !personal && tab !== 'trips'" :key="destination.id + tab"
+				<hako-skeleton v-if="findingCity" layout="grid" label="正在匹配附近城市" />
+				<city-feed ref="cityFeed" v-else-if="agreed && !personal && tab !== 'trips'" :key="destination.id + tab"
 					:city="destination" :maps="tab === 'map'" :search="search.trim()"
 					:bottom="bottom" :has-trip="!!latest" @browse="browseSearch" @reset="search = ''" @cities="sheet = 'city'" />
 				<template v-if="tab === 'trips'">
@@ -127,9 +128,13 @@
 			<hako-journey-nav v-if="!exploring && !trip && !sheet" :active="tab" @change="change" />
 		</view>
 
-		<destination-sheet v-if="sheet === 'city'" :current="destination.id" @close="close" @select="selectCity" />
+		<destination-sheet v-if="sheet === 'city'" :current="destination.id" :locating="locating" :denied="denied"
+			:location-hint="locationHint" @locate="locate(true)" @close="close" @select="selectCity" />
 		<hako-sheet v-if="!agreed || sheet === 'terms'" title="旅行使用说明" @close="agreed ? close() : back()">
 			<view class="terms">
+				<!-- #ifdef MP-WEIXIN -->
+				<view class="row"><hako-icon name="pin" :color="theme.accent" /><text class="grow">允许模糊定位后，在本机匹配附近城市。也可以拒绝定位，点左上角手动选城市。</text></view>
+				<!-- #endif -->
 				<view class="row"><hako-icon name="map" :color="theme.accent" /><text class="grow">城市地图和旅行笔记来自第三方。地图连线不能替代导航。开放时间、票务、交通和安全提示以官方信息及现场为准。</text></view>
 				<view class="row"><hako-icon name="lock" :color="theme.accent" /><text class="grow">公开评论对所有人可见。个人行程、地图草稿和备注仅自己可见，游客的草稿和备注仅存本机。双人想去清单、双人行程和带入其中的备注与另一半共享。确认查询驾车路线后，途经点坐标会发给腾讯位置服务。</text></view>
 				<view class="row"><hako-icon name="star" :color="theme.accent" /><text class="grow">选择 AI 推荐时，模型只会收到站点间距离和顺序约束。结果可能有误，请核对后采用。</text></view>
@@ -213,7 +218,7 @@
 	import { choose, confirm, failure, toast } from './actions'
 	import { defaultCity, useAtlas } from './map-directory'
 	import { acceptTravelNotice, travelNoticeAccepted as agreed } from './notice'
-	import type { Destination } from './discover'
+	import { nearbyCity, type Destination } from './discover'
 	import CityFeed from './city-feed.vue'
 	import DestinationSheet from './destination-sheet.vue'
 	import CityAtlas from './city-atlas.vue'
@@ -257,6 +262,55 @@
 	const spotId = ref(0)
 	const exploring = computed(() => !!entry.value && !trip.value)
 	const destination = ref<Destination>(defaultCity)
+	const locating = ref(false)
+	const findingCity = computed(() => locating.value && !search.value && !personal.value && tab.value === 'discover')
+	const denied = ref(false)
+	const locationHint = ref('')
+	let locationTicket = 0
+	let attempted = false
+	// #ifdef MP-WEIXIN
+	declare const wx: {
+		getFuzzyLocation(options: UniNamespace.GetFuzzyLocationOption): void
+	}
+	// #endif
+	async function locate(manual: boolean) {
+		// #ifdef MP-WEIXIN
+		if (locating.value || !agreed.value) return
+		attempted = true
+		const ticket = ++locationTicket
+		locating.value = true
+		try {
+			if (!wx.getFuzzyLocation) {
+				locationHint.value = '当前微信版本不支持定位，请手选'
+				return
+			}
+			if (manual && denied.value) {
+				const setting = await uni.openSetting()
+				if (ticket !== locationTicket || sheet.value !== 'city') return
+				if ('scope.userFuzzyLocation' in setting.authSetting && setting.authSetting['scope.userFuzzyLocation'] === false) return
+				denied.value = false
+			}
+			const point = await new Promise<{latitude: number; longitude: number}>((resolve, reject) => {
+				const timer = setTimeout(() => reject(new Error('定位超时')), 12000)
+				wx.getFuzzyLocation({ type: 'gcj02', success: resolve, fail: reject, complete: () => clearTimeout(timer) })
+			})
+			if (ticket !== locationTicket) return
+			const city = await nearbyCity(point)
+			if (ticket !== locationTicket) return
+			locationHint.value = city ? '附近城市 · ' + city.name : '未匹配到附近城市，请手选'
+			if (!city) return
+			if (manual && sheet.value === 'city') selectCity(city)
+			else if (!manual && !sheet.value && !search.value && tab.value === 'discover' && !personal.value && !trip.value) destination.value = city
+		} catch (error) {
+			if (ticket !== locationTicket) return
+			const message = error && typeof error === 'object' && 'errMsg' in error ? String(error.errMsg) : ''
+			denied.value = /auth deny|auth denied|authorize:fail|permission denied|user deny|user denied/i.test(message)
+			locationHint.value = denied.value ? '未授权模糊定位' : '定位失败，可手选城市'
+		} finally {
+			if (ticket === locationTicket) locating.value = false
+		}
+		// #endif
+	}
 	const bottom = ref(0)
 	const mapId = ref('')
 	const mapCityId = ref(defaultCity.id)
@@ -289,12 +343,18 @@
 			spotId.value = Number(q.spot) || 0
 		}
 	})
+	function autoLocate() {
+		if (attempted || !agreed.value || tab.value !== 'discover' || exploring.value || personal.value || trip.value) return
+		void locate(false)
+	}
+	watch([agreed, tab, exploring, personal, trip], autoLocate, { flush: 'pre' })
 	let refreshTimer: ReturnType<typeof setInterval> | undefined
 	function stopRefresh() {
 		clearInterval(refreshTimer)
 		refreshTimer = undefined
 	}
 	onShow(() => {
+		autoLocate()
 		if (!sheet.value) void refreshTrips()
 		stopRefresh()
 		refreshTimer = setInterval(async () => {
@@ -310,7 +370,7 @@
 		},15000)
 	})
 	onHide(stopRefresh)
-	onUnload(stopRefresh)
+	onUnload(() => { locationTicket++; stopRefresh() })
 	const userId = computed(() => auth.user?.userId)
 	watch([spaceId,userId,agreed], ([id,user],[previous,oldUser]) => {
 		if (id !== previous || user !== oldUser) {
@@ -375,6 +435,9 @@
 		top()
 	}
 	function selectCity(item: Destination) {
+		attempted = true
+		locationTicket++
+		locating.value = false
 		destination.value = item
 		change(tab.value)
 		close()

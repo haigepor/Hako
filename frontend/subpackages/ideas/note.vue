@@ -35,7 +35,7 @@
 						</button>
 						<author-notes :key="notesVersion" :author-id="item.author.id" :exclude="item.id" />
 					</view>
-					<view class="section">
+					<view class="section suggestions">
 						<view class="heading">推荐笔记</view>
 						<hako-skeleton v-if="suggesting && !picks.length" layout="grid" label="正在加载推荐笔记" />
 						<button hover-class="none" v-else-if="suggestFailed" class="touch accent" @click="recommend">推荐暂不可用，点此重试</button>
@@ -78,7 +78,7 @@
 <script setup lang="ts">
 	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import { artwork } from '@/utils/artwork'
-	import { computed, ref, nextTick } from 'vue'
+	import { computed, getCurrentInstance, ref } from 'vue'
 	import { onLoad, onShareAppMessage, onUnload } from '@dcloudio/uni-app'
 	import { useTheme } from '@/composables/useTheme'
 	import { unique } from '@/composables/useXhsDiscovery'
@@ -111,6 +111,7 @@
 	const capsule = uni.getMenuButtonBoundingClientRect()
 	top = capsule.top + capsule.height / 2 - 22
 	// #endif
+	const owner = getCurrentInstance()?.proxy
 	const anchor = ref('')
 	const avatarFailed = ref(false)
 	const initial = computed(() => Array.from(item.value?.author.name || '博')[0])
@@ -159,6 +160,7 @@
 				: code === 'xhs_note_not_found' ? '这篇笔记暂不可见' : '笔记加载失败'
 			return
 		}
+		void recommend()
 		const author = item.value.author
 		if (author.id) {
 			try {
@@ -167,7 +169,6 @@
 				profile.value = undefined
 			}
 		}
-		if (!unloaded) void recommend()
 	}
 	async function recommend() {
 		suggesting.value = true
@@ -185,8 +186,10 @@
 		else uni.reLaunch({ url: '/pages/index/index' })
 	}
 	async function jump() {
-		anchor.value = ''
-		await nextTick()
+		if (anchor.value) {
+			anchor.value = ''
+			await owner?.$nextTick()
+		}
 		anchor.value = 'discussion'
 	}
 	function copy() {
@@ -223,6 +226,7 @@
 	.info { margin-top: 6px; }
 	.reader .author { width: 100%; margin: 0 0 20px; text-align: left; }
 	.section { margin: 20px -20px 0; padding: 20px 20px 0; border-top: 8px solid var(--color-background); }
+	.section.suggestions { border: none; padding: 18px 12px 16px; margin-bottom: -28px; background: var(--color-background); }
 	.section .heading { margin-bottom: 12px; }
 	.dock { padding: 10px 20px max(10px,env(safe-area-inset-bottom)); gap: 16px; box-shadow: 0 -1px 0 #14172612,0 -8px 22px #14172605; background: white; }
 	.dock .tool { min-width: 44px; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 500; }

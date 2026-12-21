@@ -4,10 +4,11 @@
 			<text class="fill">{{ name }}</text>
 			<slot name="actions" />
 		</view>
-		<view v-if="count || minutes || steps.length" class="row facts">
+		<view v-if="count || minutes || steps.length || attributed" class="row facts" :class="{ attributed }">
+			<slot name="author" />
 			<view v-if="count" class="row"><hako-icon name="users" color="#71717a" :size="19" />{{ label }}</view>
 			<view v-if="minutes" class="row"><hako-icon name="time" color="#71717a" :size="18" />{{ minutes }}分钟</view>
-			<view v-if="steps.length" class="row"><hako-icon name="layers" color="#71717a" :size="19" />{{ steps.length }}步</view>
+			<view v-if="steps.length" class="row step-count"><hako-icon name="layers" color="#71717a" :size="16" />{{ steps.length }} 步</view>
 		</view>
 		<slot name="meta" />
 		<view v-if="items.length || editable" class="block-portion">
@@ -55,7 +56,7 @@
 				</view>
 				<view v-if="step.photo" class="media thumbnail"><hako-photo :src="step.thumbnail || step.photo" :fallback="step.thumbnail && step.photo.startsWith('https://cp1.douguo.com/') ? step.photo : ''" /></view>
 			</button>
-			<view v-if="!steps.length" class="muted">{{ linked ? '图文做法也可从上方「查看原菜谱」打开。' : '写下每一步的做法，就可以边看边做了。' }}</view>
+			<view v-if="!steps.length" class="muted">{{ attributed ? '这份菜谱暂无分步做法。' : linked ? '图文做法也可从上方「查看原菜谱」打开。' : '写下每一步的做法，就可以边看边做了。' }}</view>
 			<view v-if="editable" class="row shortcuts">
 				<button hover-class="none" v-if="items.length" class="link" @click="emit('edit','ingredients')">编辑食材</button>
 				<button hover-class="none" v-if="steps.length" class="link" @click="emit('edit','steps')">{{ linked ? '添加自己的步骤' : '编辑步骤' }}</button>
@@ -84,7 +85,7 @@
 		return (minutes ? minutes + ' 分钟' : '') + (seconds % 60 ? seconds % 60 + ' 秒' : '')
 	}
 	const props = defineProps<{
-		name: string; minutes: number; steps: RecipeStep[]; items: Material[]; visible: boolean
+		attributed?: boolean; name: string; minutes: number; steps: RecipeStep[]; items: Material[]; visible: boolean
 		count: number; base: number; editable?: boolean; linked?: boolean
 	}>()
 	const emit = defineEmits<{ change: [count: number]; edit: [part: 'ingredients' | 'steps']; finish: [] }>()
@@ -106,9 +107,12 @@
 
 <style scoped>
 	.recipe-body { position: relative; background: white; margin-top: -24px; border-radius: 26px 26px 0 0; padding: 16px 20px 0; overflow-wrap: anywhere; }
-	.headline { gap: 10px; font-size: 28px; font-weight: 700; line-height: 1.32; }
+	.headline { gap: 10px; font-size: 22px; font-weight: 700; line-height: 1.32; }
 	.facts { flex-wrap: wrap; margin-top: 8px; gap: 8px 0; font-size: 14px; color: #3f3f46; }
 	.facts .row { gap: 6px; line-height: 18px; padding: 0 13px; border-left: 1px solid var(--line); }
+	.facts.attributed { flex-wrap: nowrap; gap: 10px; font-size: 13px; color: #626877; }
+	.facts.attributed .row { padding: 0; border: none; flex-shrink: 0; gap: 4px; }
+	.attributed .step-count { margin-left: auto; }
 	.facts .row:first-child { padding-left: 0; border: none; }
 	.block-portion { margin-top: 20px; padding-top: 8px; border-top: 1px solid #e8e8eb; }
 	.section-title { font-size: 20px; font-weight: 700; min-height: 44px; margin-bottom: 6px; }
@@ -135,7 +139,7 @@
 	.shortcuts { gap: 20px; justify-content: flex-end; }
 	@media (max-width: 360px) {
 		.recipe-body { padding: 14px 16px 0; }
-		.headline { font-size: 25px; }
+		.headline { font-size: 20px; }
 		.facts .row { padding: 0 9px; gap: 4px; }
 		.block-portion { margin-top: 16px; }
 		.recipe-body .instruction { gap: 6px; }

@@ -5,14 +5,11 @@
 				<image class="avatar" :src="store.avatar" mode="aspectFill" />
 				<text class="block ellipsis">{{ store.me }}</text>
 			</button>
-			<view class="together">
+			<button class="together" hover-class="none" @click="space.failed ? space.refresh() : personal('space')">
 				<view class="center love" aria-hidden="true">
-					<image class="heart" src="/static/life/heart.png" />
-					<text class="spark glow-left">✦</text>
-					<text class="spark glow-right">✦</text>
-					<text class="spark glow-small">✦</text>
+					<image class="invitation" mode="aspectFit" :src="space.pair ? '/static/life/together.png' : space.waiting ? '/static/life/invited.png' : '/static/life/invite.png'" />
 				</view>
-				<button hover-class="none" v-if="days" class="duration" :aria-label="'在一起' + days + '天'" @click="personal('space')">
+				<view v-if="days" class="duration" :aria-label="'在一起' + days + '天'">
 					<view>在一起</view>
 					<view class="center days">
 						<view class="digits accent" :class="{ compact: days > 999 }" aria-hidden="true">
@@ -20,14 +17,14 @@
 						</view>
 						<text>天</text>
 					</view>
-				</button>
-				<button hover-class="none" v-else class="hint" @click="space.failed ? space.refresh() : personal('space')">
-					{{ !space.signedIn ? '登录 Hako' : space.failed ? '重新加载空间' : space.pair === undefined ? '正在加载' : space.pair ? '设置纪念日' : '邀请另一半' }}
-				</button>
-			</view>
+				</view>
+				<view v-else class="hint">
+					{{ !space.signedIn ? '登录 Hako' : space.failed ? '重新加载空间' : space.pair === undefined ? '正在加载' : space.pair ? '设置纪念日' : space.waiting ? '等待对方加入' : '邀请另一半' }}
+				</view>
+			</button>
 			<button class="person" hover-class="none" @click="personal('space')">
 				<image v-if="space.pair" class="avatar" :src="space.partnerAvatar" mode="aspectFill" />
-				<view v-else class="avatar center invite-face"><hako-icon name="add" :color="theme.accent" :size="28" /></view>
+				<view v-else class="avatar center invite-face"><hako-icon :name="space.waiting ? 'time' : 'add'" :color="theme.accent" :size="28" /></view>
 				<text class="block ellipsis">{{ store.partner }}</text>
 			</button>
 		</view>
@@ -103,15 +100,11 @@
 	.faces { width: min(100%, 370px); margin: 0 auto 14px; justify-content: center; gap: 6px; text-align: center; font-weight: 600; font-size: 13px; }
 	.faces .person { width: 24%; max-width: 92px; min-width: 0; text-align: center; }
 	.person .avatar { width: min(16vw, 64px); height: min(16vw, 64px); margin: 0 auto 4px; background: #eaf3ff; box-shadow: 0 3px 10px #4279b524; }
-	.together { width: 33%; min-width: 98px; }
-	.together .love { position: relative; height: 44px; overflow: visible; margin-top: -5px; z-index: 1; }
-	.heart { width: 23px; height: 19px; }
-	.spark { position: absolute; font-size: 16px; color: #ffbf36; text-shadow: 0 0 5px white; }
-	.glow-left { right: calc(50% + 18px); top: 8px; }
-	.glow-right { left: calc(50% + 18px); top: 13px; }
-	.glow-small { right: calc(50% + 31px); top: 19px; font-size: 12px; }
-	.together .duration { margin-top: -6px; text-align: center; font-size: 14px; }
-	.together .hint { font-size: 14px; min-height: 44px; text-align: center; }
+	.faces .together { width: 33%; min-width: 98px; text-align: center; }
+	.together .love { height: 44px; }
+	.invitation { width: 84px; height: 40px; }
+	.together .duration { margin-top: 2px; text-align: center; font-size: 14px; }
+	.together .hint { display: inline-block; margin: 6px 0; font-size: 13px; line-height: 28px; padding: 0 10px; border-radius: 16px; background: #ffffffb8; color: #263c60; }
 	.days { gap: 4px; white-space: nowrap; font-size: 17px; }
 	.digits { display: flex; height: 1.15em; overflow: hidden; font-size: min(9vw,36px); font-weight: 800; font-variant-numeric: tabular-nums; }
 	.digits.compact { font-size: min(6.5vw,26px); }

@@ -207,7 +207,7 @@
 	.more .rotate { margin-right: -10px; }
 	.cards { gap: 10px; margin: 4px -5px 0; }
 	.related { text-align: left; }
-	.related .thumb { width: 100%; height: min(17.5vw,84px); border-radius: 12px; }
+	.related .thumb { width: 100%; height: min(30vw,144px); border-radius: 12px; }
 	.label { font-weight: 600; margin: 4px 2px 0; font-size: 15px; }
 	.credit { margin: 1px 2px 0; font-size: 13px; color: #686560; }
 	.footnotes { margin-bottom: 16px; }
