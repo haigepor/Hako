@@ -19,7 +19,7 @@ export async function imageRoutes(app: FastifyInstance) {
 	})
 	app.post<{ Body: Upload }>('/api/images/uploads', {
 		schema: {
-			...common, summary: '申请单文件 OSS 直传表单（3 分钟有效）',
+			...common, summary: '申请单文件 OSS 直传表单（照片 3 分钟，视频 10 分钟有效）',
 			body: {
 				type: 'object', additionalProperties: false, required: ['purpose', 'mime', 'bytes'],
 				properties: {
@@ -27,7 +27,7 @@ export async function imageRoutes(app: FastifyInstance) {
 					purpose: { type: 'string', enum: ['avatar', 'cover', 'step', 'record', 'receipt', 'date'] },
 					visibility: { type: 'string', enum: ['private', 'public'] },
 					mime: { type: 'string', enum: ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime'] },
-					bytes: { type: 'integer', minimum: 1, maximum: 33554432 }
+					bytes: { type: 'integer', minimum: 1, maximum: 209715200 }
 				}
 			}
 		}

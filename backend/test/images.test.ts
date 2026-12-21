@@ -30,6 +30,16 @@ test('图片解码、格式验证、方向校正与 WebP 缩略图', async () =>
 	await assert.rejects(processImage({ ...image, bytes: 3 }, Buffer.from('bad')), /invalid_or_oversized_image/)
 })
 
+test('记录大图保留高清细节，列表使用独立缩略图', async () => {
+	const photo = await sharp({ create: { width: 4032, height: 3024, channels: 3, background: '#678' } })
+		.withMetadata({ orientation: 6 }).jpeg().toBuffer()
+	const output = await processImage({ bytes: photo.length, mime: 'image/jpeg', purpose: 'record' }, photo)
+	assert.deepEqual([output.width, output.height], [1920, 2560])
+	const thumb = await sharp(output.thumb).metadata()
+	assert.deepEqual([thumb.width, thumb.height], [480, 640])
+	assert.equal((await sharp(output.main).metadata()).exif, undefined)
+})
+
 async function upload(form: { uploadUrl: string, fields: Record<string, string> }, data: Buffer) {
 	const body = new FormData()
 	for (const [key, value] of Object.entries(form.fields)) body.append(key, value)
@@ -72,7 +82,7 @@ test('OSS 私有图片、大小约束、跨用户权限与删除', live, async t
 	const png = await sample()
 	const body = { purpose: 'cover', mime: 'image/png', bytes: png.length }
 	await call('images/uploads', 401, body)
-	await call('images/uploads', 400, { ...body, bytes: 8388609 }, user)
+	await call('images/uploads', 400, { ...body, bytes: 16777217 }, user)
 	await call('images/uploads', 400, { ...body, purpose: 'avatar', visibility: 'private' }, user)
 	const { payload: form } = await call('images/uploads', 201, body, user)
 	const path = 'images/' + form.id

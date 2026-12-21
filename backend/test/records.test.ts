@@ -276,11 +276,12 @@ test('共同相册授权、实时游标、纪念日、检索及标签地点隔�
 		values ($1,$2,'record','ready','private','image/png',55,now(),null),
 			($1,$2,'record','ready','private','video/mp4',66,now(),1000) returning id`, [alice.userId, id])
 	const ids = rows.map(row => row.id)
+	await db.query('UPDATE images SET bytes=209715200 WHERE id=$1', [ids[1]])
 	await get(c, sync, 404)
 	await send(b, root + '/anniversary', { anniversary: '2020-12-01' }, 'PUT')
 	const video = { purpose: 'record', spaceId: id, mime: 'video/mp4', bytes: 1024 }
 	await send(b,'images/uploads',{ ...video, purpose: 'cover' },'POST',400)
-	await send(b,'images/uploads',{ ...video, bytes: 33554433 },'POST',400)
+	await send(b,'images/uploads',{ ...video, bytes: 209715201 },'POST',400)
 	await send(b,'images/uploads',{ ...video, visibility:'public' },'POST',400)
 	await send(c,'images/uploads',video,'POST',404)
 	const { revision } = await get(b, sync)

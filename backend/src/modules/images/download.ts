@@ -1,6 +1,6 @@
 import type { FastifyReply } from 'fastify'
 import sharp from 'sharp'
-import { ImageError } from './process.ts'
+import { ImageError, maxPhotoPixels } from './process.ts'
 import { readOriginal, videoStream } from './storage.ts'
 import type { Image } from './keys.ts'
 
@@ -30,7 +30,7 @@ export async function highDefinition(image: Image) {
 		const input = await readOriginal(image)
 		if (input.length !== image.bytes) throw new ImageError(422, 'size_mismatch')
 		// Re-encode at original resolution without EXIF/GPS or other metadata.
-		return await sharp(input, { limitInputPixels: 20000000 }).rotate().jpeg({ quality: 95 }).toBuffer()
+		return await sharp(input, { limitInputPixels: maxPhotoPixels }).rotate().jpeg({ quality: 95 }).toBuffer()
 	} finally {
 		exporting = false
 	}

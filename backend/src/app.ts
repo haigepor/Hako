@@ -20,7 +20,7 @@ export async function buildApp() {
 	const app = Fastify({
 		loggerInstance: logger, logController: new LogController({ disableRequestLogging: true }),
 		ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
-		requestTimeout: 15000, genReqId: () => randomUUID(), exposeHeadRoutes: false
+		requestTimeout: 60000, genReqId: () => randomUUID(), exposeHeadRoutes: false
 	})
 	app.addHook('onClose', async () => {
 		closeRedis()

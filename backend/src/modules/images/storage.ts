@@ -63,17 +63,22 @@ export async function readOriginal(image: Image) {
 	return result.content as Buffer
 }
 
+export async function downloadVideo(image: Image, path: string) {
+	const { oss } = await client(config.OSS_ORIGINAL_BUCKET)
+	await oss.get(originalKey(image), path, { timeout: 90000, headers: { Range: 'bytes=0-' + image.bytes } })
+}
+
 function outputBucket(image: Image) {
 	return image.visibility === 'public' ? config.OSS_ASSETS_BUCKET : config.OSS_ORIGINAL_BUCKET
 }
 
-export async function writeVariant(image: Image, variant: Variant, data: Buffer) {
+export async function writeVariant(image: Image, variant: Variant, data: Buffer | string) {
 	const { oss } = await client(outputBucket(image))
 	const days = variant === 'thumbnail' ? 365 : image.purpose === 'avatar' ? 30 : 90
 	const cache = image.visibility === 'public'
 		? 'public, max-age=3600, s-maxage=' + 86400 * days + ', immutable'
 		: 'private, no-store'
-	await oss.put(assetKey(image, variant), data, { mime: isVideo(image) && variant === 'main' ? 'video/mp4' : 'image/webp', headers: { 'Cache-Control': cache } })
+	await oss.put(assetKey(image, variant), data, { timeout: 60000, mime: isVideo(image) && variant === 'main' ? 'video/mp4' : 'image/webp', headers: { 'Cache-Control': cache } })
 }
 
 export async function readPrivate(image: Image, variant: Variant) {

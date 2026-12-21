@@ -8,7 +8,7 @@ import { coupleDates } from '../dates/schema.ts'
 import { processVideo } from './video.ts'
 import { isVideo, metadata, type Image } from './keys.ts'
 import { ImageError, processImage } from './process.ts'
-import { readOriginal, uploadForm, writeVariant } from './storage.ts'
+import { downloadVideo, readOriginal, uploadForm, writeVariant } from './storage.ts'
 
 export type Upload = Pick<Image, 'purpose' | 'mime' | 'bytes'> & { visibility?: Image['visibility']; spaceId?: string }
 
@@ -44,7 +44,7 @@ export async function findImage(userId: string, id: string, allowShared = false)
 
 export async function authorize(userId: string, input: Upload) {
 	if (isVideo(input) && input.purpose !== 'record') throw new ImageError(400, 'video_requires_record')
-	if (!isVideo(input) && input.bytes > 8388608) throw new ImageError(400, 'image_too_large')
+	if (!isVideo(input) && input.bytes > 16 * 1024 * 1024) throw new ImageError(400, 'image_too_large')
 	const visibility = input.visibility ?? (input.purpose === 'avatar' ? 'public' : 'private')
 	if (input.purpose === 'avatar' && visibility !== 'public') throw new ImageError(400, 'avatar_requires_public')
 	if ((input.purpose === 'receipt' || input.purpose === 'date') && (!input.spaceId || visibility !== 'private')) {
@@ -60,17 +60,17 @@ export async function authorize(userId: string, input: Upload) {
 		if (input.spaceId) await lockSpace(tx, userId, input.spaceId, 'share')
 		await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('update')
 		const [usage] = await tx.select({
-			video: sql<number>`coalesce(sum(bytes) filter (where mime like 'video/%' and state <> 'deleted'),0)`.mapWith(Number),
-			hour: sql<number>`count(*) filter (where created_at > now() - interval '1 hour')`.mapWith(Number),
-			reserved: sql<number>`coalesce(sum(bytes) filter (where state <> 'deleted'), 0)`.mapWith(Number)
-		}).from(images).where(eq(images.userId, userId))
-		if (isVideo(input) && usage.video + input.bytes > 128 * 1024 * 1024) throw new ImageError(429, 'video_quota_exceeded')
-		if (usage.hour >= 30 || usage.reserved + input.bytes > 200 * 1024 * 1024) {
+			video: sql<number>`coalesce(sum(${images.bytes}) filter (where ${images.mime} like 'video/%' and ${images.state} <> 'deleted' and (${images.spaceId} is null or ${families.archivedAt} is null)), 0)`.mapWith(Number),
+			hour: sql<number>`count(*) filter (where ${images.createdAt} > now() - interval '1 hour')`.mapWith(Number),
+			photos: sql<number>`coalesce(sum(${images.bytes}) filter (where ${images.mime} like 'image/%' and ${images.state} <> 'deleted' and (${images.spaceId} is null or ${families.archivedAt} is null)), 0)`.mapWith(Number)
+		}).from(images).leftJoin(families, eq(families.id, images.spaceId)).where(eq(images.userId, userId))
+		if (isVideo(input) && usage.video + input.bytes > 512 * 1024 * 1024) throw new ImageError(429, 'video_quota_exceeded')
+		if (usage.hour >= 30 || (!isVideo(input) && usage.photos + input.bytes > 200 * 1024 * 1024)) {
 			throw new ImageError(429, 'image_quota_exceeded')
 		}
 		const [row] = await tx.insert(images).values({
 			userId, spaceId: input.spaceId, visibility, purpose: input.purpose, bytes: input.bytes, mime: input.mime,
-			expiresAt: new Date(Date.now() + 180000)
+			expiresAt: new Date(Date.now() + (isVideo(input) ? 600000 : 180000))
 		}).returning()
 		return row
 	})
@@ -83,17 +83,24 @@ export async function authorize(userId: string, input: Upload) {
 	}
 }
 
+async function encodeMain(image: Image) {
+	if (isVideo(image)) {
+		return processVideo(image.bytes, path => downloadVideo(image, path), path => writeVariant(image, 'main', path))
+	}
+	const { main, thumb, width, height } = await processImage(image, await readOriginal(image))
+	await writeVariant(image, 'main', main)
+	return { mainBytes: main.length, thumb, width, height, durationMs: null }
+}
+
 async function convert(image: Image) {
 	const { id, userId } = image
 	try {
-		const data = await readOriginal(image)
-		const output = isVideo(image) ? await processVideo(image.bytes, data) : await processImage(image, data)
-		await writeVariant(image, 'main', output.main)
+		const output = await encodeMain(image)
 		await writeVariant(image, 'thumbnail', output.thumb)
 		const [ready] = await orm.update(images).set({
-			state: 'ready', durationMs: 'durationMs' in output ? Number(output.durationMs) : null,
+			state: 'ready', durationMs: output.durationMs,
 			width: output.width, height: output.height,
-			mainBytes: output.main.length, thumbBytes: output.thumb.length, updatedAt: new Date()
+			mainBytes: output.mainBytes, thumbBytes: output.thumb.length, updatedAt: new Date()
 		}).where(and(owned(userId, id), eq(images.state, 'processing'))).returning()
 		return metadata(ready)
 	} catch (err) {

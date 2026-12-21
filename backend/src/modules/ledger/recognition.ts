@@ -2,6 +2,7 @@ import { cloudEnabled, type Flow } from '../cloud-ai.ts'
 import { z } from 'zod'
 import sharp from 'sharp'
 import { config } from '../../config.ts'
+import { maxPhotoPixels } from '../images/process.ts'
 import { readOriginal } from '../images/storage.ts'
 import type { Image } from '../images/keys.ts'
 import { fromOcr, now, reconcile, reviewReasons, type Category } from './accounting.ts'
@@ -46,7 +47,7 @@ export function compareReadings(current: Reading, previous: Pick<Reading,'amount
 
 export async function* recognize(image: Image, categories: Category[], cloud:boolean): Flow<ReturnType<typeof reconcile>> {
 	const original = await readOriginal(image)
-	const bytes = await sharp(original, { limitInputPixels: 20000000 }).rotate()
+	const bytes = await sharp(original, { limitInputPixels: maxPhotoPixels }).rotate()
 		.resize(2048,2048,{ fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer()
 	const base64 = bytes.toString('base64')
 	return yield* evaluateReceipt(base64,categories,cloud)
