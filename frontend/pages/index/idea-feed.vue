@@ -68,6 +68,17 @@
 					</view>
 				</view>
 				<hako-skeleton v-if="loading && !liveColumns[0].length" layout="feed" label="正在加载最新灵感" />
+				<view v-else-if="failed && !items.length" class="unavailable no-result">
+					<view class="muted">实时笔记暂不可用</view>
+					<view class="center retry-actions">
+						<button hover-class="none" class="center touch accent" @click="retryLive">
+							<hako-icon name="retry" :size="16" :color="theme.accent" />重新加载
+						</button>
+						<button hover-class="none" class="center touch" @click="select(journal)">
+							<hako-icon name="book" :size="16" />看看手记
+						</button>
+					</view>
+				</view>
 				<button
 					v-else-if="!loading && (failed || !items.length)"
 					hover-class="none"
@@ -258,7 +269,7 @@
 	}
 
 	async function retryLive() {
-		if (failed.value && items.value.length) await load(false, false)
+		if (failed.value) await load(!items.value.length)
 		else await refresh(true, false)
 	}
 
@@ -430,6 +441,8 @@
 	.status { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 32px); gap: 3px; border-radius: 15px; background: #fffffff2; padding: 4px 8px; font-size: 12px; font-weight: 500; }
 	.end { width: 100%; font-size: 13px; }
 	.no-result { text-align: center; padding: 32px 0; }
+	.retry-actions { gap: 24px; margin-top: 4px; }
+	.retry-actions .touch { gap: 5px; font-size: 14px; }
 	.results { min-height: 85vh; }
 	@media (max-width: 355px) {
 		.inspirations .flow-face { display: none; }

@@ -47,15 +47,15 @@
 						<button hover-class="none" class="sort-pill center" :class="{ on: sort === 'general' }" @click="run(submitted, 'general')">综合</button>
 						<button hover-class="none" class="sort-pill center" :class="{ on: sort === 'latest' }" @click="run(submitted, 'latest')">最新</button>
 					</view>
-					<text class="result-hint ellipsis">{{ source === 'archive' && items.length ? '已收录笔记' : '实时结果' }}</text>
+					<text v-if="source" class="result-hint ellipsis">{{ source === 'archive' ? '已收录笔记' : '实时结果' }}</text>
 				</view>
 				<hako-skeleton v-if="busy" layout="feed" label="正在搜索笔记" />
 				<hako-empty
 					v-else-if="failed"
 					compact
 					failed
-					title="搜索暂时失败"
-					hint="网络波动或服务繁忙，请稍后再试。"
+					title="实时搜索暂不可用"
+					hint="请稍后重试，或切换到 Hako 灵感。"
 					action="重新搜索"
 					@action="run(submitted, sort)"
 				/>
@@ -63,7 +63,7 @@
 					v-else-if="!items.length"
 					compact
 					title="没有找到相关笔记"
-					:hint="source === 'archive' ? '实时内容暂不可用，换个词或切到 Hako 灵感试试。' : '换个关键词，或者切换到 Hako 灵感看看。'"
+					hint="换个关键词，或者切换到 Hako 灵感看看。"
 					action="重新搜索"
 					@action="run(submitted, sort)"
 				/>

@@ -55,8 +55,15 @@ function card(raw: unknown) {
 export type LiveCard = ReturnType<typeof card>
 
 export function search(q: string, sort: Sort = 'general', limit = 20) {
-	return read('/search?q=' + encodeURIComponent(q) + '&sort=' + sort + '&limit=' + limit,
-		v => ({ query: str(v.query), items: list(v.items, card) }))
+	return read('/search?q=' + encodeURIComponent(q) + '&sort=' + sort + '&limit=' + limit, v => {
+		const query = str(v.query)
+		const items = list(v.items, card)
+		// 只有实时搜索能判定没有匹配项。空回退不能作为成功结果缓存两分钟。
+		if (v.source === 'archive' && !items.length) {
+			throw new ApiError(503, 'xhs_unavailable', '实时笔记暂不可用')
+		}
+		return { query, items }
+	})
 }
 export function suggest(q: string) {
 	return read('/search/suggest?q=' + encodeURIComponent(q), v => ({
