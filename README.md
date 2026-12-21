@@ -70,7 +70,7 @@ npm --prefix frontend run size:mp-weixin
 | [frontend](frontend/) | uni-app、Vue 3、TypeScript、Pinia、Tailwind CSS 4。主包入口和七个业务分包见 [pages.json](frontend/pages.json)。 |
 | [backend](backend/) | Fastify 5、Better Auth、Drizzle ORM、PostgreSQL。由 [app.ts](backend/src/app.ts) 装配接口。 |
 | [cloudfunctions/hakoAI](cloudfunctions/hakoAI/) | 可选的 CloudBase 云函数，使用前核对[额度及调用限制](docs/cloud-ai.md)。 |
-| [artwork/cdn/v2](artwork/cdn/v2/) · [ops/redis](ops/redis/) | 公开插画与独立 Redis 缓存配置。私人照片不放在公开素材目录。 |
+| [图片与 CDN](docs/images.md) · [ops/redis](ops/redis/) | 公开插画、H5 画布素材与独立 Redis 缓存配置。私人照片不放在公开素材目录。 |
 
 更多入口见 **[目录与文档索引](docs/README.md)**，包括修改一个功能要看哪些文件、各模块的联调方法，以及可选服务的配置。
 

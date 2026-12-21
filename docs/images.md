@@ -4,35 +4,39 @@
 
 | 页面 | 图片来源 | 读取方式 |
 | --- | --- | --- |
-| 首页、记录页空状态 | 共用透明插画 `static/life/diary.png` | 仅在没有记录时显示；加载中和失败时分别显示进度、重试入口 |
+| 首页、记录页空状态 | 共用透明插画 `life/diary.webp` | 仅在没有记录时显示；加载中和失败时分别显示进度、重试入口 |
 | 个人资料 | 用户选择的头像，未设置时用本地默认头像 | 绑定 `avatarImageId` 后使用公开头像 URL |
-| 微信邀请卡 | [一起买菜](../frontend/subpackages/account/static/invite-market.jpg) | 微信分享、邀请登录和接收页共用账号分包内的 5:4 插画。分享路径携带邀请码，点击卡片可查看邀请；发起邀请与等待加入仍使用 CDN 上的蓝屋顶小屋 |
-| 邀请海报 | [绘制模板](../frontend/subpackages/account/poster.ts) | 用买菜插画、信封和当次邀请码在本地合成 750 × 1000 JPEG。弹窗预览与保存到相册使用同一份临时文件。对方收到图片后，在 Hako 的「邀请另一半 → 输入对方的邀请码」中填写六位数字。海报含有效邀请码，不上传到公共素材库 |
-| 配对成功、我们的空间 | [一起做饭](../frontend/subpackages/account/static/paired-dinner.jpg) | 账号分包内的 2:1 手绘横幅，头像、称呼和在一起的天数由页面单独展示 |
+| 微信邀请卡 | [一起买菜](../artwork/cdn/v3/account/invite-market.jpg) | 微信分享、邀请登录和接收页共用 CDN 上的 1402 × 1122 插画。分享路径携带邀请码，点击卡片可查看邀请；发起邀请与等待加入仍使用 CDN 上的蓝屋顶小屋 |
+| 邀请海报 | [绘制模板](../frontend/subpackages/account/poster.ts) | 先用 getImageInfo 获取买菜插画的本地路径，再用插画、信封和当次邀请码在本地合成 750 × 1000 JPEG。弹窗预览与保存到相册使用同一份临时文件。对方收到图片后，在 Hako 的「邀请另一半 → 输入对方的邀请码」中填写六位数字。海报含有效邀请码，不上传到公共素材库 |
+| 配对成功、我们的空间 | [一起做饭](../artwork/source/account/paired-dinner.webp) | CDN 上的 1774 × 887 手绘横幅，头像、称呼和在一起的天数由页面单独展示 |
 | 菜品列表、详情与步骤 | 空间成员上传的封面和步骤照片 | 菜品和步骤列表使用缩略图，详情大图和跟做使用私有主图 |
 | 我们的日常 | 成员发布的记录照片 | 首屏至多 2 条，记录页按 20 条分页；纯文字记录显示书本图标 |
 | 菜品分类、买菜清单 | CDN 上的 16 个透明食物图标 | 按分类标识读取 kitchen/category-*.png |
 | 菜谱灵感的食材和用量 | CDN 上的 89 个食物图标 | 按食材名称匹配 kitchen/food-icons/*.png |
-| 公开装饰图和自有菜谱示例 | [版本目录](../artwork/cdn/v2/) | 通过 `https://img.haioup.top/hako/ui/v2/` 访问，和登录态无关 |
+| 公开装饰图和自有菜谱示例 | CDN v3 | 通过 `https://img.haioup.top/hako/ui/v3/` 访问，和登录态无关 |
 
 操作按钮使用 `hako-icon`。示例菜谱和日常照片仅用于交互预览，不会写入用户空间。更换账号或空间时清空私有图下载任务的共享引用，过期响应不再显示。头像地址或昵称变更后，当前双人空间的日常和菜单同步游标各推进一次；接收端从 `GET /api/couples/current` 重读资料，优先显示自己设置的对方称呼。跟做页更新当前步骤配图，记录大图跟随原记录更新；原记录不再含照片时关闭预览。微信开发者工具的交互预览用于检查界面，验证直传需登录启用了 OSS 的测试环境。
 
 ## 静态图放在哪里
 
-首页的天空、云、[邀请状态插画](../artwork/source/invitation-kitchen.md)、快捷入口、日记插画、默认头像与空态锅具保留在主包，使用 PNG 和 JPEG；厨房示例裁剪用的三张 JPEG 和地图定位锚点保留在各自分包。首屏这些图片缺失时，先检查编译包内路径、文件格式和预览版本。下载公开插画时检查微信的 `downloadFile` 域名是否包含 `https://img.haioup.top`。
+主包只保留默认头像、微信标志、双燕和海报信封。厨房分包保留厨师帽，旅行分包保留地图锚点。首页天空、快捷入口、记录页插画、邀请卡、双人空间横幅和厨房示例照片使用 CDN。微信需要把 `https://img.haioup.top` 加到 downloadFile 合法域名。海报与裁剪先取本地图片路径，不把网络 URL 直接交给微信画布。
 
-[公开素材目录](../artwork/cdn/v2/)与 OSS 的 hako-images-assets/hako/ui/v2/ 一一对应。客户端入口为 [artwork.ts](../frontend/utils/artwork.ts)，例如[账本插画](https://img.haioup.top/hako/ui/v2/ledger/book.png)。v2 共 203 个文件，其中 `account/share.jpg` 保留给旧版邀请卡，`travel/anchor.png` 为本地地图锚点的同版副本。源图在 [artwork/source](../artwork/source/) 或 v1 目录中。
+公开素材位于 OSS 的 `hako-images-assets/hako/ui/v3/`，共 227 个文件。微信端由 [artwork.ts](../frontend/utils/artwork.ts) 指向 CDN，例如[账本插画](https://img.haioup.top/hako/ui/v3/ledger/book.png)。
+
+[仓库中的 v3 目录](../artwork/cdn/v3/)只保留 H5 画布构建所需的 `account/invite-market.jpg` 和 `kitchen/{cover,closeup,table}.jpg`。无需下载整套素材即可构建。[H5 预览服务](../frontend/scripts/preview-h5.mts) 优先读取本地同版文件，缺少时向 CDN 请求。切换版本时同步修改客户端、预览服务及邀请海报和裁剪示例的画布路径。
+
+源图优先取自 [artwork/source](../artwork/source/) 和 v1 目录。记录页三张入口插画保留 724 × 724 的透明 WebP；工具箱图集使用 1254 × 1254 的原图。食材 SVG 栅格化到 144 × 144，不放大位图。示例日常中的花、咖啡和灯会在列表使用小图，点开后加载 `life/full/` 下按设计图原尺寸导出的 WebP。
 
 | 目录 | 数量 | 用途 |
 | --- | ---: | --- |
-| kitchen | 168 | 菜谱封面、步骤、作者插画、分类、食材和空状态 |
-| life | 12 | 工具箱、个人页背景和示例日常 |
-| account | 10 | 登录、注册、配对、隐私说明 |
+| kitchen | 172 | 菜谱封面、步骤、作者插画、分类、食材和空状态 |
+| life | 29 | 天空、工具箱、记录页插画、示例日常及大图 |
+| account | 12 | 登录、注册、配对、隐私说明 |
 | travel | 6 | 旅行横幅、提示插图和锚点 |
 | ideas | 4 | 手记贴纸、野餐篮和头像占位图 |
-| dates、ledger、settings | 各 1 | 日历、账本、收藏空状态 |
+| dates、ledger、settings、根目录 | 各 1 | 日历、账本、收藏空状态、微信标志 |
 
-v1 的 34 个文件保持原路径。v2 中原有的厨房 JPG 继续使用相同文件名；手记贴纸改用 PNG，旧版其他 WebP 采用同名 JPG。缓存一年且不可变。换图时建立新的完整版本目录，用 ECS 角色禁止覆盖上传，按相对路径逐项通过 CDN GET 检查内容、类型与解码，最后修改客户端版本。旧版客户端仍需读取旧路径。这里只放自有或获许可的公开素材，不放用户照片、票据、私人头像或抓取内容。
+v1 的 34 个文件和 v2 的 203 个文件保持原路径。版本化素材缓存一年且不可变。换图时建立新的完整版本目录，用 ECS 角色禁止覆盖上传，按相对路径逐项通过 CDN GET 检查内容、类型与解码，最后修改客户端版本。旧版客户端仍需读取旧路径。这里只放自有或获许可的公开素材，不放用户照片、票据、私人头像或抓取内容。
 
 列表中的私有照片进入视口附近才发起鉴权下载。相册、菜谱、笔记预览仅挂载当前和相邻大图，私有图片缩略栏请求 thumbnail。首屏用 `eager` 跳过等待，切换账号或空间时原下载结果失效。上线前在微信开发者工具中滚动相册，确认远端缩略图未提前下载，切换空间后旧图不再可见。
 
@@ -48,7 +52,7 @@ v1 的 34 个文件保持原路径。v2 中原有的厨房 JPG 继续使用相�
    { "purpose": "avatar", "mime": "image/png", "bytes": 2364329 }
    ```
 
-2. 从 201 响应取出 `id`、`uploadUrl`、`fields`、`expiresAt`。3 分钟内向 `uploadUrl` 发起 multipart/form-data POST。完整保留表单字段，不记录签名和临时凭据，最后附上名为 `file` 的文件。小程序使用 `wx.uploadFile`，分别设置 `url: uploadUrl`、`formData: fields`、`name: 'file'` 和 `filePath`。不要自行设置 multipart 边界。上传域名为 `https://upload.haioup.top`。
+2. 从 201 响应取出 `id`、`uploadUrl`、`fields`、`expiresAt`。照片在 3 分钟内、视频在 10 分钟内向 `uploadUrl` 发起 multipart/form-data POST。完整保留表单字段，不记录签名和临时凭据，最后附上名为 `file` 的文件。小程序使用 `wx.uploadFile`，分别设置 `url: uploadUrl`、`formData: fields`、`name: 'file'` 和 `filePath`。不要自行设置 multipart 边界。上传域名为 `https://upload.haioup.top`。
 3. OSS 返回 200 后，在 10 分钟内请求 `POST /api/images/{id}/complete`，正文为 `{}`。返回 `state: ready` 后使用 `url` 和 `thumbnailUrl`。同一 ID 完成后可以重复确认，不会重复转码。若 OSS 已禁止覆盖并返回 409，可先确认现有文件。
 4. 小程序向 `POST /api/users/me`（同样支持 `PATCH`）提交 `{"avatarImageId":"上一步的资源 UUID"}`。返回的 `avatarUrl` 是新头像，后续 `GET /api/auth/get-session` 中的 `user.image` 与其一致。换图请用新 ID，不要给旧 URL 添加随机参数。
 
@@ -61,20 +65,26 @@ v1 的 34 个文件保持原路径。v2 中原有的厨房 JPG 继续使用相�
 | avatar | 公开，不支持私有 | 正方形，最大 512 px | 最大 128 px |
 | cover | 私有 | 保持比例，长边不超过 1600 px | 长边不超过 320 px |
 | step | 私有 | 同封面 | 同封面 |
-| record（图片） | 仅私有，必传 spaceId | 同封面 | 同封面 |
+| record（图片） | 仅私有，必传 spaceId | 长边不超过 2560 px，质量 90 | 长边不超过 640 px，质量 82 |
 
-- 支持静态 JPEG、PNG、WebP，单张最多 8 MiB、解码不超过 2,000 万像素。按实际类型解码、纠正方向、移除元数据，不放大小图。每名用户每小时最多申请 30 次，未删除的原图及预留容量合计最多 200 MiB。
+- 支持静态 JPEG、PNG、WebP，单张最多 16 MiB、解码不超过 2,500 万像素。按实际类型解码、纠正方向、移除元数据，不放大小图。每名用户每小时最多申请 30 次，未删除的图片原图及预留容量合计最多 200 MiB。归档空间不占用图片和视频容量额度；每小时申请次数仍按用户统计。
 - 双人厨房申请直传时另传 `spaceId`，必须是当前有效空间。仅支持私有封面和步骤图。图片保存到菜品后，当前另一半可读取元数据、主图与缩略图，不能代替上传者确认或删除文件。见[厨房换图流程](kitchen.md#上传换图和取消)。
 - [双人回忆](records.md)逐个申请记录媒体，上传者可使用自己的文件。另一人可以复用当前空间已发布的照片和短片。草稿本身不授予读取权限。删除前先移除全部记录及草稿中的引用。
 - 不传 `spaceId` 时，封面和步骤图只有显式传 `visibility: "public"` 才会进入公开桶。公开 URL 可以被转发。私有 URL 是相对 API 路径，使用签名令牌请求 `GET /api/images/{id}/content/main` 或 `.../thumbnail`，仅上传者能读。私有响应为 `private, no-store`，不会因为同属一个家庭而共享。
 
 ## 短片播放和高清下载
 
-1. 仅在双人记录中使用视频。复用 `POST /api/images/uploads`，传 purpose=record、spaceId、mime（video/mp4 或 video/quicktime）、bytes。MP4/MOV 支持 H.264、HEVC 视频轨，最长 60 秒，最大 32 MiB，像素数不超过 4096 × 2160。视频原文件和预留合计上限 128 MiB，计入现有个人总额度。表单和直传方式同图片。
+1. 仅在双人记录中使用视频。复用 `POST /api/images/uploads`，传 purpose=record、spaceId、mime（video/mp4 或 video/quicktime）、bytes。MP4/MOV 支持 H.264、HEVC 视频轨，最长 60 秒，最大 200 MiB，像素数不超过 4096 × 2160。视频原文件和预留合计上限 512 MiB，和照片的 200 MiB 分开计算。表单和直传方式同图片。
 2. 上传成功后向 `POST /api/images/:id/complete` 提交空对象。视频首次确认返回 202 processing，轮询 `GET /api/images/:id`，直到 ready 才能写入记录。重复确认已完成项返回 200。若另一文件正在处理，409 image_busy 时稍后重试；pending 可在期限内再次确认，deleting 或 404 需更换文件重新申请。
-3. 视频的 kind 为 video，durationMs 单位为毫秒。主文件 url 是 H.264 MP4，保留首个音轨并转 AAC，长边不超过 1280、短边不超过 720；thumbnailUrl 是 WebP 封面。播放支持单个 HTTP Range，例如 `bytes=0-65535`，返回 206 和 Content-Range，越界返回 416。
-4. 保存媒体时带 Bearer 令牌读取 downloadUrl，即 `GET /api/images/:id/download`。视频返回转码后的 MP4；图片从私有原图重新按原分辨率生成 JPEG，校正方向并去掉 EXIF，不返回原文件。播放、封面、下载均不走公开 CDN，不要把令牌拼进 URL。若播放器不能传请求头，先用带鉴权的下载请求取得本地临时文件。
+3. 视频的 kind 为 video，durationMs 单位为毫秒。主文件 url 是 H.264 MP4，保留首个音轨并转 AAC，长边不超过 1920、短边不超过 1080，不放大小视频。最高 30 fps，CRF 20，视频码率上限 6 Mbps，音频 128 kbps；thumbnailUrl 是 WebP 封面。播放支持单个 HTTP Range，例如 `bytes=0-65535`，返回 206 和 Content-Range，越界返回 416。
+4. 点「查看原图」可缩放查看上传分辨率的照片，「高清保存」使用同一份去元数据的 JPEG。取原图和保存媒体时带 Bearer 令牌读取 downloadUrl，即 `GET /api/images/:id/download`。视频返回转码后的 MP4；图片从私有原图重新按原分辨率生成 JPEG，校正方向并去掉 EXIF，不返回原文件。播放、封面、下载均不走公开 CDN，不要把令牌拼进 URL。若播放器不能传请求头，先用带鉴权的下载请求取得本地临时文件。
 5. Docker 镜像包含 FFmpeg 和 ffprobe。非容器开发需把两个可执行程序放进 PATH，设置 TEST_VIDEO=1 后在 backend 目录运行 `node --test test/video.test.ts` 检查实际转码、音轨、竖屏和时长限制。
+
+微信从手机相册选择日常照片和视频时请求原始文件。相册网格使用缩略图，滑动预览只加载当前照片的大图；点播放才下载视频。保存时如当前预览已有高清文件，先复核资源访问权限，再复用临时文件。旧记录可按上传分辨率查看照片；旧视频不会自动重新转码。
+
+在「记录 → ＋记录 → 添加照片或视频」点「从微信聊天选择」，通过 [wx.chooseMessageFile](https://developers.weixin.qq.com/miniprogram/dev/api/media/image/wx.chooseMessageFile.html) 接收用户选中的照片与视频，合计最多 9 项。其他文件跳过并提示。聊天文字、会话列表和合并转发的对话不在导入范围内。提审前核对小程序后台的用户隐私保护指引，选中文件的用途为「添加用户从微信聊天中选择的照片和视频，用于保存日常草稿或发布双人记录」。
+
+上线前先运行迁移 `027_hd_media.sql`，再部署后端和小程序。视频转码单任务、单线程运行，原视频和播放文件经过临时目录中转，结束后清理。部署时保留足够的临时磁盘空间，避免使用内存盘存放这两份文件。
 
 ## 删除与缓存
 

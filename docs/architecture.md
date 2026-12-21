@@ -44,7 +44,7 @@ HBuilderX 从 `frontend/` 构建微信小程序。前后端各自管理依赖和
 
 [读取缓存](../frontend/api/read-cache.ts)合并同一地址的并发读取。匿名公开列表可短暂落盘；账本、空间、收藏等账号数据仅保存在内存。写入成功、会话或空间切换、同步游标变化及下拉刷新会清理缓存，旧请求不能回填。认证、当前配对、邀请、媒体授权和长轮询直接走网络。页面滚动用原生下拉，独立滚动容器绑定 [usePullRefresh](../frontend/composables/usePullRefresh.ts) 的 refreshing 和 pull。
 
-请求不显示全局进度条。页面按需展示骨架屏、空态和错误提示，提交按钮仍需防止重复点击。图片下载、媒体上传和字体加载保留各自的进度或占位状态。
+请求不显示全局进度条。页面按需展示骨架屏、空态和错误提示，提交按钮仍需防止重复点击。图片下载和媒体上传保留各自的进度或占位状态。
 
 按钮和导航使用 `hover-class="none"`，选中和禁用状态直接切换，不添加点击缩放或页面入场放大效果。
 
@@ -55,7 +55,7 @@ HBuilderX 从 `frontend/` 构建微信小程序。前后端各自管理依赖和
 - `GET /api/health` 只检查进程是否可访问。排查登录失败先看 `GET /api/ready`：未配置认证或缺少业务表时返回 503。
 - 本地设置 `API_DOCS=1` 后重启，打开 [Scalar](http://127.0.0.1:3100/api/docs/) 或 [OpenAPI JSON](http://127.0.0.1:3100/api/docs/openapi.json)。只在开发环境开启。
 - 小程序在编译时读取 `HAKO_LOCAL_API`，仅接受带端口的 HTTP 回环地址，测试会话与其他环境分开保存。模拟器本地调试需要允许本地请求，手机上的回环地址指向手机本身。自有环境还需配置 HTTPS 域名与微信的请求、上传、下载白名单。
-- 可选字体：取得 [MiSans Regular](https://hyperos.mi.com/font/download) 使用许可后，将 WOFF 放到 `backend/src/assets/MiSans-Regular.woff`。缺少文件时接口返回 404，前端使用系统字体。替换版本时一并更新[文件长度与缓存版本](../frontend/utils/font.ts)。
+- 微信小程序和 H5 默认使用系统字体，无需部署字体文件。旧版客户端仍可能请求 `/api/fonts/MiSans-Regular.woff`，如需兼容，请保留已获授权的原版文件 `backend/src/assets/MiSans-Regular.woff`。
 
 ## 菜谱缓存
 

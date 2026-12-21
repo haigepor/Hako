@@ -62,6 +62,8 @@
 
 ## 按日期、菜品和照片回看
 
+时光轴按记录发生时的北京时间分月，月内按时间从新到旧依次放入较短的一列。每条记录只显示一张卡片，取双方视角中的首个媒体作为封面，按原始宽高比显示；纯文字记录显示为便签。点卡片查看完整内容和回应，点爱心切换喜欢，长按卡片打开管理菜单。
+
 - `GET R` 按记录时间倒序返回 `{total, items}`。支持 date、month、from 和 to（含首尾两日）、q、tag、person=me|partner、favorite=true、media=image|video|text、withPhotos=true、withOrder=true、orderId、dishId。条件取交集。筛照片优先用 media=image；旧版 withPhotos=true 在没有 media 参数时等效。纯文字用 media=text；相册不展示纯文字。混合记录可同时命中图片和视频，在相册里只返回匹配的文件。移除筛选条件时仅省略该参数。关键词查双方正文、地点、标签和菜单菜名。
 - 从菜品详情查 `GET R?dishId=…`，用 total 显示匹配的记录数。mealCount 按菜单 ID 去重，统计本空间已发布记录快照含该菜品的共享菜单，以及原有包含该菜品的已完成菜单。单独的计划、草稿、份数、补充照片及记录筛选不改变计数。菜品筛选、关键词和搜索建议均按记录保存的菜品查找。
 - `GET R/calendar?month=2025-11` 返回 month 和 days，每个有记录的日期包含 date 和 total。选日再查 `GET R?date=2025-11-10`；空白日补记要保留所选日期。日期均按北京时间计算。
