@@ -1,5 +1,5 @@
 <template>
-	<view class="life editor" :style="{ '--accent': theme.accent }">
+	<view class="life editor" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header :title="(row ? '编辑' : '新增') + names[draft.kind]" intercept @back="leave" />
 		<view class="inset">
 			<date-banner :item="preview" :photo="photo" compact />
@@ -11,7 +11,7 @@
 						<hako-icon v-if="titleError" name="edit" :size="16" color="#d03048" />
 					</label>
 					<view class="between line">类型
-						<view class="row segmented">
+						<view class="row segmented" role="tablist">
 							<button hover-class="none" v-for="type in kinds" :key="type" :aria-selected="draft.kind === type" :class="{ on: draft.kind === type }" @click="selectKind(type)">{{ names[type] }}</button>
 						</view>
 					</view>
@@ -38,7 +38,7 @@
 				<button hover-class="none" v-if="preview.days >= 0 && row?.enabled !== false" class="between line" @click="sheet = 'reminder'">
 					提醒我<text class="quiet fill">{{ describe(reminder) }}{{ reminder.advance !== null ? ' · ' + reminder.time : '' }}</text><hako-icon name="next" :size="15" color="#8591a7" />
 				</button>
-				<view class="between line">置顶<date-toggle label="置顶" :checked="draft.pinned" @toggle="draft.pinned = !draft.pinned" /></view>
+				<view v-if="preview.days >= 0 && row?.enabled !== false" class="between line">置顶<date-toggle label="置顶" :checked="draft.pinned" @toggle="draft.pinned = !draft.pinned" /></view>
 			</view>
 			<view class="hint">{{ resets ? '类型、日期或重复规则修改后，双方需要重新订阅提醒。' : '日期与地点两人共享，提醒只发给自己。' }}</view>
 			<view v-if="row && !automatic" class="panel">
@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-	import { computed, ref, type PropType } from 'vue'
+	import { computed, ref, watch, type PropType } from 'vue'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
@@ -141,6 +141,13 @@
 		}
 		return { title: title.trim() || names[kind], cover, eventDate, days: (Date.parse(eventDate) - Date.parse(props.today)) / 86400000 }
 	})
+	watch(() => preview.value.eventDate, () => {
+		if (!chosen.value || chosen.value.advance === null) return
+		const day = new Date(Date.parse(preview.value.eventDate) - chosen.value.advance * 86400000).toISOString().slice(0, 10)
+		if (preview.value.days < 0 || Date.parse(day + 'T' + chosen.value.time + ':00+08:00') <= Date.now()) {
+			chosen.value = undefined
+		}
+	})
 
 	function leave() {
 		if (busy.value) return
@@ -165,14 +172,40 @@
 		})
 	}
 	function choosePlace() {
+		// #ifdef H5
+		uni.showToast({ title: '地图选点请在微信小程序中使用', icon: 'none' })
+		// #endif
+		// #ifndef H5
+		const current = draft.value.location
 		uni.chooseLocation({
+			...(current ? { latitude: current.latitude, longitude: current.longitude } : {}),
 			success({ name, address, latitude, longitude }) {
-				draft.value.location = { name: name || address || '地图选点', address: address || '', latitude, longitude }
+				if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return
+				draft.value.location = { name: (name || address || '地图选点').trim(), address: (address || '').trim(), latitude, longitude }
 			},
-			fail({ errMsg }) {
-				if (!errMsg.includes('cancel')) uni.showToast({ title: '请在微信中允许地图选点', icon: 'none' })
+			fail(err) {
+				const msg = String(err?.errMsg || '')
+				if (msg.includes('cancel')) return
+				if (/auth deny|authorize:fail|permission/i.test(msg)) {
+					uni.showModal({
+						title: '需要位置权限',
+						content: '开启位置权限后，就能在微信地图中精准选点。',
+						confirmText: '去设置',
+						success(res) {
+							if (!res.confirm) return
+							uni.openSetting({
+								success({ authSetting }) {
+									if (authSetting['scope.userLocation']) choosePlace()
+								}
+							})
+						}
+					})
+					return
+				}
+				uni.showToast({ title: '地图选点暂时不可用，请稍后重试', icon: 'none' })
 			}
 		})
+		// #endif
 	}
 	const uploadImage = imageBatch()
 	async function save() {
@@ -197,14 +230,26 @@
 	.editor .inset { padding: 14px 16px calc(104px + env(safe-area-inset-bottom)); }
 	.editor .panel { margin-top: 14px; padding: 0 16px; border-radius: 24px; }
 	.line { min-height: 56px; gap: 8px; border-bottom: 1px solid var(--line); }
-	.panel > .line:last-child { border-bottom: none; }
+	.panel > .line:last-child, .panel > :last-child > .line { border-bottom: none; }
 	.quiet, input { font-size: 14px; color: #485a77; text-align: right; }
 	.row.quiet, .place { gap: 8px; }
 	.line input { height: 44px; font-size: 15px; color: #1a253a; }
 	.invalid { border-color: #f6a8b4; }
-	.segmented { border-radius: 14px; background: #eff2f8; }
-	.segmented button { padding: 0 11px; height: 44px; color: #485a77; font-size: 14px; border: 4px solid transparent; }
-	.segmented button.on { color: var(--accent); font-weight: 600; background: white; border-color: #eff2f8; border-radius: 14px; }
+	.segmented {
+		display: inline-flex; align-items: center; gap: 2px;
+		padding: 3px; border-radius: 14px; background: #eef1f6;
+	}
+	.segmented button {
+		display: inline-flex; align-items: center; justify-content: center;
+		min-width: 60px; height: 36px; padding: 0 12px;
+		border: 0; border-radius: 11px;
+		color: #526078; font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap;
+		transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+	}
+	.segmented button.on {
+		color: var(--accent); font-weight: 650; background: #ffffff;
+		box-shadow: 0 1px 4px rgba(17, 30, 60, 0.08);
+	}
 	.place text { word-break: break-all; padding: 10px 0; line-height: 1.5; }
 	.editor .clear { margin-left: -6px; margin-right: -10px; }
 	.small { width: 34px; height: 34px; }
@@ -212,13 +257,13 @@
 	.editor .save { padding: 12px 16px max(18px,env(safe-area-inset-bottom)); }
 	.line.red { color: #ee414e; }
 	.grid-art { display: flex; flex-wrap: wrap; gap: 8px; }
-	.grid-art button { width: calc((100% - 16px) / 3); border-radius: 16px; background: #f4f6fb; border: 2px solid transparent; }
+	.grid-art button { position: relative; width: calc((100% - 16px) / 3); border-radius: 16px; background: #f4f4f6; border: 2px solid transparent; transition: border-color 160ms ease, background-color 160ms ease; }
 	.grid-art button.picked { border-color: var(--accent); background: var(--tint); }
 	.grid-art button.album { width: calc((200% - 8px) / 3); color: var(--accent); font-size: 15px; gap: 8px; }
 	.picture { width: min(22vw,86px); height: min(22vw,86px); margin: 3px auto; }
 	.mark { position: absolute; right: 5px; top: 6px; }
 	@media (max-width: 360px) {
-		.segmented button { font-size: 13px; padding: 0 8px; }
+		.segmented button { font-size: 13px; min-width: 52px; padding: 0 9px; }
 		.editor .panel { padding: 0 14px; }
 	}
 </style>

@@ -1,5 +1,5 @@
 <template>
-	<view class="life" :class="section" :style="{ '--accent': theme.accent }">
+	<view class="life" :class="section" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header :title="titles[section]" />
 		<view v-if="section === 'edit'" class="inset">
 			<button hover-class="none" class="center portrait" :disabled="saving" aria-label="更换头像" @click="dialog = '更换头像'"><image class="avatar" :src="avatar" mode="aspectFill" /><view class="camera center"><hako-icon name="camera" color="#fff" :size="19" /></view></button>
@@ -43,7 +43,7 @@
 				<view v-for="dish in favorites" :key="dish.id" class="row favorite">
 					<button hover-class="none" class="row fill" @click="kitchen('dish','id=' + dish.id)">
 						<view class="media" ><hako-photo :src="dish.photo" /></view>
-						<view class="heading ellipsis fill">{{ dish.name }}<view class="muted">{{ dish.minutes ? dish.minutes + ' 分钟' : dish.category }}</view></view>
+						<view class="heading fill"><view class="ellipsis">{{ dish.name }}</view><view class="muted">{{ dish.minutes ? dish.minutes + ' 分钟' : dish.category }}</view></view>
 					</button>
 					<button hover-class="none" class="touch center" aria-label="取消收藏" @click="unmark(dish)"><hako-icon name="heartOn" color="#ef4058" /></button>
 				</view>
@@ -56,7 +56,7 @@
 			<view v-if="favorites.length" class="footer save"><button hover-class="none" class="pill" @click="kitchen('choose')">去双人厨房</button></view>
 		</view>
 		<view v-else-if="section === 'feedback'" class="inset">
-			<hako-empty v-if="receipt" art="/static/life/diary.png" title="谢谢你的反馈"
+			<hako-empty v-if="receipt" :art="artwork + 'life/diary.webp'" title="谢谢你的反馈"
 				:hint="'反馈编号 · ' + receipt" action="再写一条" @action="receipt = ''" />
 			<template v-else>
 				<view class="panel feedback">
@@ -73,7 +73,7 @@
 		<view v-else-if="section === 'tutorial'" class="inset">
 			<view class="row lesson">
 				<view class="fill">今晚吃什么？<view class="muted">从选菜到上桌，一起安排。</view></view>
-				<image src="/static/life/pan.png" mode="aspectFit" />
+				<image :src="artwork + 'life/pan.webp'" mode="aspectFit" />
 			</view>
 			<view class="panel">
 				<button hover-class="none" v-for="item in lessons" :key="item.name" class="entry row" @click="kitchen(item.target)">
@@ -89,11 +89,10 @@
 					<text class="fill">{{ item.label }}</text><text class="muted">{{ item.value }}</text><hako-icon name="next" :size="15" />
 				</button>
 			</view>
-			<view v-if="section === 'help'" class="center muted">Hako 使用小米 MiSans 字体</view>
 		</view>
 		<view v-if="section === 'edit' || section === 'taste'" class="footer save"><button hover-class="none" class="pill" :disabled="saving" @click="save">{{ saving ? '保存中…' : saveFailed ? '重新保存' : '保存' }}</button></view>
 		<hako-editor v-if="suggestions[dialog]" class="editor" :nickname="dialog === '修改昵称' && !space.demo" :title="dialog" :initial="value" :suggestions="space.demo || dialog === '添加忌口' ? suggestions[dialog] : []"
-			:date="dialog === '选择生日'" :optional="dialog === '个性签名' || dialog === '其他备注'" :limit="dialog === '个性签名' ? 60 : 32" @close="dialog = ''" @confirm="confirm" />
+			:date="dialog === '选择生日'" :optional="dialog === '个性签名' || dialog === '其他备注'" :limit="dialog === '个性签名' ? 60 : dialog === '添加忌口' ? 24 : 32" @close="dialog = ''" @confirm="confirm" />
 		<hako-sheet v-else-if="dialog" :title="dialog" @close="dialog = ''">
 			<template v-if="dialog === '更换头像'">
 				<!-- #ifdef MP-WEIXIN -->
@@ -123,7 +122,7 @@
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
-	import { computed, ref } from 'vue'
+	import { computed, ref, watch } from 'vue'
 	import { onLoad, onShow } from '@dcloudio/uni-app'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
@@ -178,6 +177,16 @@
 	const tastes = ref([...store.tastes])
 	const avoid = ref([...store.avoid])
 	const preference = ref(store.preference)
+	let dirty = false
+	watch(() => [store.me, store.birthday, store.signature, store.tastes, store.avoid, store.preference], () => {
+		if (dirty || saving.value) return
+		nickname.value = store.me
+		birthday.value = store.birthday
+		signature.value = store.signature
+		tastes.value = [...store.tastes]
+		avoid.value = [...store.avoid]
+		preference.value = store.preference
+	})
 	const birthLabel = computed(() => {
 		if (!birthday.value) return '未设置'
 		const [, month, day] = birthday.value.split('-').map(Number)
@@ -248,11 +257,15 @@
 		value.value = current
 	}
 	function confirm(text: string) {
+		dirty = true
 		if (dialog.value === '修改昵称') nickname.value = text
 		if (dialog.value === '个性签名') signature.value = text
 		if (dialog.value === '选择生日') birthday.value = text
 		if (dialog.value === '其他备注') preference.value = text
-		if (dialog.value === '添加忌口' && !avoid.value.includes(text)) avoid.value.push(text)
+		if (dialog.value === '添加忌口') {
+			const norm = text.trim().normalize('NFKC').toLowerCase()
+			if (norm && !avoid.value.some(v => v.normalize('NFKC').toLowerCase() === norm)) avoid.value.push(text.trim())
+		}
 		dialog.value = ''
 	}
 	function wechatAvatar(event: { detail: { avatarUrl?: string } }) {
@@ -276,6 +289,7 @@
 		})
 	}
 	function toggle(item: string) {
+		dirty = true
 		if (tastes.value.includes(item)) tastes.value = tastes.value.filter(t => t !== item)
 		else tastes.value.push(item)
 	}
@@ -305,7 +319,8 @@
 				const values = { tastes: tastes.value, avoid: avoid.value, preference: preference.value }
 				store.$patch(space.demo ? values : await taste(values))
 			}
-			uni.navigateBack()
+			if (getCurrentPages().length > 1) uni.navigateBack()
+			else uni.reLaunch({ url: '/pages/index/index' })
 		} catch (e) {
 			saveFailed.value = true
 			showError(e)
@@ -332,7 +347,7 @@
 	.inset .lesson { font-size: 21px; font-weight: bold; margin-bottom: 20px; background: linear-gradient(110deg,#fff4e2,#ffddbc); border-radius: 22px; padding: 10px 0 10px 18px; }
 	.lesson image { width: 41%; height: 105px; }
 	.lesson .muted { margin-top: 6px; font-size: 13px; color: #74513a; }
-	.inset .undo { position: fixed; z-index: 6; bottom: calc(96px + var(--safe)); left: 16px; right: 16px; margin: auto; max-width: 420px; padding: 4px 2px 4px 16px; color: #fff; border-radius: 16px; background: #232a3b; }
+	.inset .undo { position: fixed; z-index: 6; bottom: calc(96px + var(--safe)); left: 16px; right: 16px; margin: auto; max-width: 420px; padding: 4px 2px 4px 16px; color: #fff; border-radius: 16px; background: #232a3b; animation: hako-toast-up 180ms var(--out); }
 	.undo button { color: #abd3ff; font-weight: 600; }
 	.inset .portrait { position: relative; width: 156px; height: 156px; margin: 14px auto 30px; }
 	.portrait .camera { position: absolute; bottom: 4px; right: 5px; width: 36px; height: 36px; border: 3px solid white; border-radius: 50%; background: var(--accent); }
@@ -342,9 +357,9 @@
 	.bio .muted { margin-top: 14px; }
 	.group { margin: 6px 0 22px; }
 	.taste-name { gap: 16px; margin-bottom: 22px; }
-	.taste-name image { width: 64px; height: 64px; }
+	.taste-name image { width: 64px; height: 64px; flex: none; }
 	.padded { padding: 16px; margin: 22px 0 30px; }
-	.padded .chip { width: 31%; padding: 0; height: 48px; }
+	.padded .chip { width: calc((100% - 16px) / 3); box-sizing: border-box; padding: 0; height: 48px; }
 	.avoid { margin-left: 5px; }
 	.chips { margin: 16px 0; }
 	.padded .field { margin-top: 16px; }

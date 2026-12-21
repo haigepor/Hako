@@ -5,6 +5,7 @@ import { timeline, type Story } from '@/api/records'
 import { ApiError } from '@/api/request'
 import { message as errorMessage, showError } from '@/api/validation'
 import { resetMedia } from '@/api/images'
+import { useSpace } from './space'
 
 export type Ingredient = { name: string; amount: number; unit: string; icon?: string }
 export type RecipeStep = { title: string; text: string; minutes: number; seconds?: number; note?: string; photo: string; thumbnail?: string }
@@ -82,6 +83,7 @@ export const useDinner = defineStore('dinner', {
 		editingMenu: false,
 		joining: [] as string[],
 		epoch: 0,
+		scopeEpoch: 0,
 		mealDate: api.today(),
 		today: api.today(),
 		menuId: '',
@@ -146,7 +148,7 @@ export const useDinner = defineStore('dinner', {
 			}).filter(item => !item.removed)
 		},
 		missing(): number {
-			return this.groceries.filter(item => !item.bought).length
+			return this.groceries.filter(item => !item.bought && item.amount > 0).length
 		}
 	},
 	actions: {
@@ -166,9 +168,9 @@ export const useDinner = defineStore('dinner', {
 		switchSpace(scope: string) {
 			if (scope === this.scope) return
 			resetMedia()
-			const { me, avatar, signature, birthday, tastes, avoid, preference, tab } = this
+			const { me, avatar, signature, birthday, tastes, avoid, preference, tab, scopeEpoch } = this
 			this.$reset()
-			this.$patch({ scope, me, avatar, signature, birthday, tastes, avoid, preference, tab })
+			this.$patch({ scope, me, avatar, signature, birthday, tastes, avoid, preference, tab, scopeEpoch: scopeEpoch + 1 })
 			if (scope) {
 				this.categories = []
 				void this.refresh(false)
@@ -280,7 +282,11 @@ export const useDinner = defineStore('dinner', {
 				if (menu && (!menuId || menuId === this.menuId)) this.applyMenu(menu)
 			} catch (e) {
 				if (id !== this.scope || version !== this.epoch) return
-				if (e instanceof ApiError && e.code === 'couple_not_found') this.switchSpace('')
+				if (e instanceof ApiError && e.code === 'couple_not_found') {
+					useSpace().update(null)
+					showError(e)
+					return
+				}
 				this.failure = errorMessage(e)
 				showError(e)
 			} finally {
@@ -308,6 +314,7 @@ export const useDinner = defineStore('dinner', {
 		async writeMenu(change: (space: string, menu: string, version: number) => Promise<api.Menu | undefined>,
 			options: { adding?: string; canRetry?: () => boolean } = {}) {
 			const id = this.scope
+			const spaceGen = this.scopeEpoch
 			const { adding, canRetry } = options
 			if (adding && this.joining.includes(adding)) return false
 			if (this.editingMenu || (!adding && this.joining.length)) {
@@ -356,7 +363,7 @@ export const useDinner = defineStore('dinner', {
 				showError(e)
 				return false
 			} finally {
-				if (id === this.scope) {
+				if (spaceGen === this.scopeEpoch) {
 					if (adding) this.joining = this.joining.filter(key => key !== adding)
 					else this.editingMenu = false
 				}

@@ -1,5 +1,5 @@
 <template>
-	<view class="travel feed" :style="{ '--accent': theme.accent }">
+	<view class="travel feed" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<template v-if="showLead">
 			<button v-if="lead" class="row hero" hover-class="none" @click="openAtlas(lead)">
 				<image v-if="lead.coverUrl && failedCover !== lead.coverUrl" class="cover" :src="lead.coverUrl"
@@ -11,8 +11,8 @@
 					<view class="row launch" :style="{ color: theme.accent }">打开地图<hako-icon name="next" :size="13" :color="theme.accent" /></view>
 				</view>
 			</button>
-			<view v-if="mapBusy" class="skeleton banner" />
-			<button hover-class="none" v-if="mapError" class="hint touch" @click="loadMaps">地图加载失败，点击重试</button>
+			<view v-else-if="mapBusy" class="skeleton banner" />
+			<button hover-class="none" v-else-if="mapError" class="hint touch" @click="loadMaps">地图加载失败，点击重试</button>
 		</template>
 
 		<spot-matches v-if="search" :city-id="city.id" :query="search" :preview="preview" />

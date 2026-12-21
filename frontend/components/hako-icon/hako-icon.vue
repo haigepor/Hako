@@ -7,6 +7,10 @@
 	import swatch from 'heroicons/24/outline/swatch.svg?raw'
 	import microphone from 'heroicons/24/outline/microphone.svg?raw'
 	import filter from 'heroicons/24/outline/adjustments-horizontal.svg?raw'
+	import swap from 'heroicons/24/outline/arrows-right-left.svg?raw'
+	import glints from './glints.svg?raw'
+	import inkStroke from './ink-stroke.svg?raw'
+	import journalHeart from './journal-heart.svg?raw'
 	import share from 'heroicons/24/outline/share.svg?raw'
 	import sun from 'heroicons/24/outline/sun.svg?raw'
 	import check from 'heroicons/20/solid/check.svg?raw'
@@ -78,12 +82,16 @@
 	import download from 'heroicons/24/outline/arrow-down-tray.svg?raw'
 	import bookmarkOn from 'heroicons/20/solid/bookmark.svg?raw'
 	import overview from 'heroicons/24/outline/arrows-pointing-out.svg?raw'
+	import fullScreen from './full-screen.svg?raw'
+	import shareVideo from './share-video.svg?raw'
+	import relatedVideo from './related-video.svg?raw'
 
 	const icons = {
+		fullScreen, shareVideo, relatedVideo,
 		tag, play, pause, muted, sound, video, download, bookmarkOn, overview, filter, share, sun,
 		wallet, map, pin, bell, globe, case: briefcase, bars, receipt, gift, bookmark, plane,
 		eye, eyeOff, copy, tablet, photo, key, retry,
-		swatch, check, checkCircle,
+		swatch, check, checkCircle, swap, glints, inkStroke, journalHeart,
 		home, homeOn, tools, toolsOn, history, historyOn, user, userOn, calendar, next,
 		back, arrow, add, minus, heart, heartOn, star, pot, menu, cart, edit, shield, chat,
 		search, more, camera, microphone, x, trash, flame, book, users, layers, time, settings, lock,

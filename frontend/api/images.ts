@@ -114,11 +114,11 @@ async function fileInfo(path: string, video: boolean) {
 		throw new Error('无法读取文件，请重新选择')
 	}
 	if (video) {
-		if (bytes > 32 * 1024 * 1024) throw new Error('视频超过 32 MB，请剪短后重试')
+		if (bytes > 200 * 1024 * 1024) throw new Error('视频超过 200 MB，请剪短后重试')
 		if (mime !== 'video/mp4' && mime !== 'video/quicktime') throw new Error('请选择 MP4 或 MOV 视频')
 		return { bytes, mime }
 	}
-	if (bytes > 8 * 1024 * 1024) throw new Error('照片不能超过 8 MB')
+	if (bytes > 16 * 1024 * 1024) throw new Error('照片不能超过 16 MB')
 	const image = await uni.getImageInfo({ src: path }).catch(() => {
 		throw new Error('无法识别照片，请重新选择')
 	})
@@ -127,7 +127,7 @@ async function fileInfo(path: string, video: boolean) {
 		mime = 'image/' + type
 	}
 	if (!['image/jpeg','image/png','image/webp'].includes(mime)) throw new Error('请选择 JPG、PNG 或 WebP 照片')
-	if (image.width * image.height > 20000000) throw new Error('照片不能超过 2000 万像素')
+	if (image.width * image.height > 25000000) throw new Error('照片不能超过 2500 万像素')
 	return { bytes, mime }
 }
 
@@ -141,7 +141,7 @@ export async function uploadForm(path: string, purpose: Purpose, spaceId?: strin
 export function uploadFile(form: ReturnType<typeof parseForm>, path: string, progress?: Progress) {
 	return new Promise<void>((resolve,reject) => {
 		const task = uni.uploadFile({
-			url: form.url, formData: form.fields, filePath: path, name: 'file', timeout: 120000,
+			url: form.url, formData: form.fields, filePath: path, name: 'file', timeout: form.fields['Content-Type']?.startsWith('video/') ? 540000 : 120000,
 			success({ statusCode }) {
 				if (statusCode === 200 || statusCode === 409) resolve()
 				else reject(new Error('上传失败，请重试'))

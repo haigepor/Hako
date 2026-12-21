@@ -23,9 +23,10 @@
 		</view>
 		<button hover-class="none" class="link center subscribe" :disabled="subscribing || (status !== 'idle' && status !== 'failed')" @click="subscribe">
 			<hako-icon :name="status === 'waiting' ? 'checkCircle' : 'bell'" :size="16" :color="theme.accent" />
-			{{ subscribing ? '正在订阅…' : labels[status] }}
+			{{ subscribing && !prompt ? '正在订阅…' : labels[status] }}
 		</button>
 	</view>
+	<hako-subscription v-if="prompt" :state="prompt" @close="cancel" @confirm="confirm" />
 </template>
 <script setup lang="ts">
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
@@ -34,7 +35,9 @@
 	import { useTheme } from '@/composables/useTheme'
 	import { ledger,ledgerError } from './api'
 	import { submissionId } from '@/api/records'
-	import { messageSubscription,prepareSubscriptions,subscribeActivity,type MessageStatus } from '@/api/notifications'
+	import { messageSubscription, prepareSubscriptions, subscriptionTemplate, saveActivitySubscription, type MessageStatus } from '@/api/notifications'
+	import HakoSubscription from '@/components/hako-subscription/hako-subscription.vue'
+	import { useSubscription } from '@/composables/useSubscription'
 
 	const props = defineProps<{ space: string; billId: string; userId: string; partner: string }>()
 	const api = ledger(props.space)
@@ -45,10 +48,11 @@
 	const error = ref(false)
 	const sending = ref(false)
 	const subscribing = ref(false)
+	const { prompt, requestSubscription, confirm, cancel } = useSubscription()
 	const status = ref<MessageStatus|'loading'|'unknown'>('loading')
 	const labels = {
-		idle:'有新留言时提醒我', waiting:'已订阅下一条留言（一次）', delivering:'提醒发送中，稍后点刷新',
-		failed:'上次提醒未确认送达，订阅下一条', loading:'正在读取提醒状态…', unknown:'提醒状态读取失败，请点刷新'
+		idle:'有新留言时用微信提醒我', waiting:'已开启下一条留言提醒', delivering:'提醒发送中，稍后点刷新',
+		failed:'上次未确认送达，提醒我下一条', loading:'正在读取提醒状态…', unknown:'提醒状态读取失败，请点刷新'
 	}
 	let statusRevision = 0
 	let pending: { clientId: string;content: string } | undefined
@@ -94,9 +98,13 @@
 		if (subscribing.value || (status.value !== 'idle' && status.value !== 'failed')) return
 		subscribing.value = true
 		try {
-			const subscribed = await subscribeActivity(props.space,'message',props.billId)
+			if (!await requestSubscription({
+				template: () => subscriptionTemplate('message'), subject: '账单留言',
+				timing: (props.partner || '对方') + '下次在这笔账单留言时'
+			})) return
+			const subscribed = await saveActivitySubscription(props.space,'message',props.billId)
 			if (subscribed) status.value = 'waiting'
-			else uni.showToast({ title: '未订阅，请在微信小程序授权',icon:'none' })
+			else await readStatus()
 		} catch (e) {
 			ledgerError(e)
 			await readStatus()
@@ -106,7 +114,7 @@
 <style scoped>
 	.discussion { padding: 8px 16px 12px; border-radius: 24px; }
 	.quiet { min-height: 54px; gap: 8px; line-height: 22px; }
-	.discussion .subscribe { width: 100%; min-height: 44px; background: #f5f8fc; border-radius: 15px; margin-top: 12px; }
+	.discussion .subscribe { width: 100%; min-height: 46px; background: var(--tint); border-radius: 16px; margin-top: 12px; }
 	.line .muted { font-size: 13px; gap: 8px; }
 	.mine .muted .fill { color: var(--accent); }
 	.send input { min-height: 22px; font-size: 15px; }

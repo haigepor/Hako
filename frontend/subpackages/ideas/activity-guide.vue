@@ -107,12 +107,12 @@
 	// 每行四枚，按水彩贴纸图集从左到右排列。
 	const sheets = [
 		{
-			src: artwork + 'ideas/journal.png',
+			src: artwork + 'ideas/journal.webp',
 			keys: ['cups','bike','popcorn','map','pizza','bento','radio','camera',
 				'letter','shell','market','rackets','puzzle','flowers','dumplings','mint']
 		},
 		{
-			src: artwork + 'ideas/journal-more.png',
+			src: artwork + 'ideas/journal-more.webp',
 			keys: ['indigo','thread','candle','boats','noodles','toast','lemon','moss',
 				'binoculars','snowmen','tent','wheel','dice','books','sax','balloons']
 		}

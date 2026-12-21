@@ -3,7 +3,7 @@ page {
 	background: var(--color-background);
 	color: var(--color-foreground);
 	font-size: 30rpx;
-	font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+	font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 button, input, textarea, picker { font-family: inherit; }
@@ -30,6 +30,7 @@ button, input, textarea, picker { font-family: inherit; }
 
 /* 390px 画板：固定触控高度，内容随可用宽度伸缩。 */
 .life {
+	--accent: var(--color-accent, #006fee);
 	--ink: #111e3c;
 	--quiet: #656e7e;
 	--line: #eceef3;
@@ -56,6 +57,22 @@ button, input, textarea, picker { font-family: inherit; }
 	line-height: inherit;
 }
 .life button::after { border: none; }
+/* 小程序和 H5 会给未指定 type 的禁用按钮补浅色底。工具按钮沿用所在表面，实色按钮由各自的变体处理。 */
+button[disabled]:not([type]) { background-color: transparent; color: inherit; }
+button[disabled] { opacity: .6; }
+.life button.chip[disabled] { background-color: #f5f6fa; }
+.life button.soft[disabled], .life button.chosen[disabled] { color: var(--accent); background-color: var(--tint); }
+.media-tool[disabled] { background: transparent; color: inherit; opacity: .8; }
+.media-tool .saving-ring {
+	width: 16px;
+	height: 16px;
+	box-sizing: border-box;
+	border-radius: 50%;
+	border: 2px solid #ffffff4d;
+	border-top-color: currentColor;
+	animation: hako-saving .8s linear infinite;
+}
+@keyframes hako-saving { to { transform: rotate(360deg); } }
 .life image { display: block; }
 .life .media { display: block; overflow: hidden; flex-shrink: 0; background: #eff2f6; }
 .life .panel {
@@ -97,7 +114,9 @@ button, input, textarea, picker { font-family: inherit; }
 	font-weight: 500;
 	line-height: 1.2;
 	border-radius: 28px;
+	transition: background-color 180ms ease, color 180ms ease, transform 140ms var(--out);
 }
+.life .floating-nav .tab:active { transform: scale(.94); }
 .life .floating-nav .tab.chosen { color: var(--accent); background: var(--tint); font-weight: 600; }
 .life .row, .life .between, .life .center, .life .pill {
 	display: flex;
@@ -114,7 +133,9 @@ button, input, textarea, picker { font-family: inherit; }
 	height: 50px;
 	gap: 6px;
 	text-align: center;
+	transition: opacity 140ms ease, transform 140ms var(--out), background-color 160ms ease;
 }
+.life .pill:active:not([disabled]) { opacity: .88; transform: scale(.985); }
 .life .soft { color: var(--accent); background: var(--tint); }
 .life .muted { color: var(--quiet); font-size: 14px; font-weight: 400; }
 .life .accent { color: var(--accent); }
@@ -139,13 +160,15 @@ button, input, textarea, picker { font-family: inherit; }
 .life .entry + .entry { border-top: 1px solid var(--line); }
 .life .fill { flex: 1; min-width: 0; }
 .life .empty { padding: 66px 16px; color: var(--quiet); text-align: center; }
-.life .chip { display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; height: 38px; background: #f5f6fa; border-radius: 20px; font-size: 14px; }
+.life .chip { display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; height: 38px; background: #f5f6fa; border-radius: 20px; font-size: 14px; transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--out); }
+.life .chip:active:not([disabled]) { transform: scale(.96); }
 .life .chosen { color: var(--accent); background: var(--tint); font-weight: 600; }
 .life .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .life .field { padding: 12px 16px; border-radius: 14px; background: #f5f6fa; }
 .life .actions { display: flex; gap: 12px; }
 .life .actions .pill { flex: 1; }
-.life .danger { background: #ffedf1; color: #ef444e; }
+.life .danger { color: #ef444e; }
+.life .pill.danger, .life .chip.danger { background: #ffedf1; color: #ef444e; }
 .life .ellipsis { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 
 .life .decisions { display: flex; gap: 10px; margin-top: 20px; }
@@ -154,22 +177,25 @@ button, input, textarea, picker { font-family: inherit; }
 .life .decisions .destructive { background: #ef444e; }
 .life .message { font-size: 15px; line-height: 24px; color: #535967; padding: 2px 0 6px; overflow-wrap: anywhere; }
 .life .error { color: #e63646; font-size: 13px; line-height: 20px; }
-.life .link { font-size: 14px; min-height: 44px; color: var(--accent); }
+.life .link { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 14px; line-height: 1.4; font-weight: 500; min-height: 44px; color: var(--accent); }
 .life .notice { margin: 8px 0; text-align: center; font-size: 13px; color: #535967; }
 .life .wx-mark { width: 25px; height: 25px; flex: none; }
 
 .life { --out: cubic-bezier(.215,.61,.355,1); }
 .life .reorder-a { animation: hako-sort-a var(--sort-time,250ms) var(--out); }
 .life .reorder-b { animation: hako-sort-b var(--sort-time,250ms) var(--out); }
-.life button.pill[disabled] { color: #667286; background: #e6ebf2; }
-.life button.link[disabled] { color: #788397; background: transparent; }
+.life button.pill[disabled] { color: #667286; background: #e6ebf2; opacity: 1; }
+.life button.link[disabled] { color: #788397; background: transparent; opacity: 1; }
 @keyframes hako-sort-a { from { transform: translateY(var(--shift)); } to { transform: translateY(0); } }
 @keyframes hako-sort-b { from { transform: translateY(var(--shift)); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
 	.life view, .life image, .life button, .life text, .life scroll-view { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
 
-.life .confirm { position: fixed; inset: 0; background: rgba(0,0,0,.43); z-index: 30; text-align: center; }
-.life .confirm .panel { box-sizing: border-box; width: min(86%,342px); max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; padding: 24px 18px 18px; }
+.life .confirm { position: fixed; inset: 0; background: rgba(0,0,0,.43); z-index: 30; text-align: center; animation: hako-fade-in 150ms ease-out; }
+.life .confirm .panel { box-sizing: border-box; width: min(86%,342px); max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; padding: 24px 18px 18px; animation: hako-pop-in 180ms var(--out); }
 .life .confirm .heading { font-size: 18px; line-height: 26px; margin-bottom: 8px; }
 .life .confirm .muted { line-height: 22px; color: #606574; }
+@keyframes hako-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hako-pop-in { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes hako-toast-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }

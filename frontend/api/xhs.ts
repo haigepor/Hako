@@ -124,7 +124,10 @@ function readNote(id: string) {
 			id: hex(v.id), type: kind(v.type), author: author(v.author), title: str(v.title), desc: str(v.desc),
 			images: list(v.images, raw => {
 				const image = object(raw)
-				return { url: media(image.url), width: count(image.width), height: count(image.height) }
+				return {
+					url: media(image.url), width: count(image.width), height: count(image.height),
+					motionUrl: image.motionUrl ? media(image.motionUrl) : undefined
+				}
 			}),
 			stats: s && { likes: count(s.likes), collects: count(s.collects), comments: count(s.comments), shares: count(s.shares) },
 			tags: list(v.tags, str), publishedAt: typeof v.publishedAt === 'string' ? v.publishedAt : count(v.publishedAt),

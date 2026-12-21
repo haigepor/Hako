@@ -9,6 +9,7 @@
 		{
 			"root": "subpackages/ideas",
 			"pages": [
+				{ "path": "search", "style": { "backgroundTextStyle": "dark" } },
 				{ "path": "detail", "style": { "disableScroll": true } },
 				{ "path": "note", "style": { "disableScroll": true } },
 				{ "path": "video", "style": { "disableScroll": true, "navigationBarTextStyle": "white", "backgroundColor": "#0a0a0b" } },

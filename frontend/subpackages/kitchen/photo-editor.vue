@@ -31,7 +31,7 @@
 					<button hover-class="none" v-for="(item,i) in items" :key="item" :aria-label="'第' + (i+1) + '张照片'" :aria-checked="selected === i" @click="selected = i">
 						<view class="media"><hako-photo :src="thumbnailPath(item)" /></view>
 						<text v-if="!i" class="badge">封面</text>
-						<view v-if="selected === i" class="outline"><view class="tick center"><hako-icon name="check" color="#fff" :size="15" /></view></view>
+						<view v-if="selected === i" class="selected-frame"><view class="tick center"><hako-icon name="check" color="#fff" :size="15" /></view></view>
 					</button>
 					<button v-if="items.length < 9" class="add" hover-class="none" aria-label="添加照片" @click="open(false)">
 						<view class="center media"><hako-icon name="add" :color="theme.accent" :size="24" /><text>添加照片</text></view>
@@ -58,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-	import { artwork } from '@/utils/artwork'
+	import { artwork, kitchenArt } from '@/utils/artwork'
 	import { thumbnailPath } from '@/api/images'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
 	import { getCurrentInstance, ref, onUnmounted, type PropType } from 'vue'
@@ -128,7 +128,19 @@
 		if (busy.value) return
 		choose.value = false
 		if (demo) {
-			src.value = '/subpackages/kitchen/static/' + ['cover','closeup','table'][items.value.length % 3] + '.jpg'
+			const name = ['cover', 'closeup', 'table'][items.value.length % 3]
+			src.value = kitchenArt + name + '.jpg'
+			// #ifdef H5
+			// 未使用本地预览代理时，用同源文件避免跨域图片污染画布。
+			if (!__HAKO_LOCAL_API__) {
+				const samples: Record<string, string> = {
+					cover: new URL('../../../artwork/cdn/v3/kitchen/cover.jpg', import.meta.url).href,
+					closeup: new URL('../../../artwork/cdn/v3/kitchen/closeup.jpg', import.meta.url).href,
+					table: new URL('../../../artwork/cdn/v3/kitchen/table.jpg', import.meta.url).href
+				}
+				src.value = samples[name]
+			}
+			// #endif
 			return
 		}
 		busy.value = true
@@ -161,7 +173,7 @@
 			const ctx = uni.createCanvasContext('output',owner)
 			ctx.translate(300,300)
 			ctx.rotate(angle.value * Math.PI / 180)
-			ctx.drawImage(src.value,-w/2,-h/2,w,h)
+			ctx.drawImage(info.path,-w/2,-h/2,w,h)
 			ctx.draw(false, () => uni.canvasToTempFilePath({
 				canvasId: 'output', destWidth: 600, destHeight: 600, fail,
 				success(result) {
@@ -198,7 +210,7 @@
 	.order { margin: 10px 0 -8px; }
 	.order .link { min-width: 56px; text-align: center; }
 	.badge { position: absolute; left: 0; top: 0; color: #fff; font-size: 12px; background: var(--accent); padding: 3px 8px; border-radius: 0 0 12px; }
-	.outline { position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: inherit; pointer-events: none; }
+	.selected-frame { position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: inherit; pointer-events: none; }
 	.tick { position: absolute; bottom: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); }
 	.crop { text-align: center; padding: 24px 16px 0; }
 	.box { margin: 16px auto; overflow: hidden; position: relative; padding-top: 100%; border-radius: 20px; background: #fff; }

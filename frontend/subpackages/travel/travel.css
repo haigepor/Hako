@@ -20,9 +20,9 @@ button[disabled] { opacity: .45; }
 .query input { height: 100%; font-size: 14px; background: transparent; }
 .query .clear { flex: none; width: 44px; height: 44px; margin: 0 -12px 0 -8px; }
 .journey .chip,.travel .chip { border-radius: 40px; padding: 0 13px; height: 36px; font-size: 14px; flex: none; }
-.journey .blue,.travel .blue { background: #e6f1ff; color: var(--accent); font-weight: 550; }
+.journey .blue,.travel .blue { background: var(--tint); color: var(--accent); font-weight: 550; }
 .journey .pill,.travel .pill { border-radius: 30px; height: 48px; color: white; background: var(--accent); font-weight: 600; }
-.journey .soft,.travel .soft { background: #e6f1ff; color: var(--accent); }
+.journey .soft,.travel .soft { background: var(--tint); color: var(--accent); }
 .journey .danger,.travel .danger { color: #b92944; }
 .journey .field,.travel .field { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; min-height: 48px; border-radius: 14px; padding: 12px; background: #f3f6fa; margin: 10px 0; }
 .journey textarea.field,.travel textarea.field { height: 88px; }

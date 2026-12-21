@@ -1,0 +1,8 @@
+.journal-sky {
+	position: absolute; top: 0; width: 100%; height: clamp(330px, 95vw, 425px);
+	pointer-events: none;
+	-webkit-mask-image: linear-gradient(#000 0%, #000b 36%, transparent);
+	mask-image: linear-gradient(#000 0%, #000b 36%, transparent);
+}
+.themed-top .journal-sky { filter: grayscale(1); mix-blend-mode: screen; opacity: .36; }
+.journal-heart { display: flex; margin-left: 6px; opacity: .62; }

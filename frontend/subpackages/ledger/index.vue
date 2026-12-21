@@ -1,6 +1,6 @@
 <template>
-	<view class="life ledger" :style="{ '--accent': theme.accent }">
-		<template v-if="book && space.pair?.id === spaceId">
+	<view class="life ledger" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
+		<template v-if="book && activeSpaceId && activeSpaceId === spaceId">
 			<composer v-if="screen === 'edit'" :book="book" :space="spaceId" :names="names" :avatars="avatars" :bill="chosen" :refund="refund" @close="back" @saved="saved" @refresh="reload" />
 			<voice v-else-if="screen === 'voice'" :recording="book.recording" :space="spaceId" :visible="visible" :hidden-amounts="hidden"
 				@close="home" @review="detail" @refresh="reload" />
@@ -273,10 +273,11 @@
 	const totals = computed(() => [0,1].map(i => book.value?.bills.filter(b => b.payerId === idAt(i)).reduce((sum,b) => sum+net(b),0) ?? 0))
 	const groups = computed(() => {
 		const result: { date: string; bills: Bill[]; sum: number }[] = []
+		const q = query.value.trim().toLowerCase()
 		for (const b of book.value?.bills ?? []) {
 			if (person.value && b.payerId !== person.value) continue
 			if (filter.value && b.category !== filter.value && !b.items.some(i => i.category === filter.value)) continue
-			if (![b.merchant,b.note,b.category,...b.items.map(i => i.name + i.category)].join(' ').includes(query.value.trim())) continue
+			if (q && ![b.merchant,b.note,b.category,...b.items.map(i => i.name + i.category)].join(' ').toLowerCase().includes(q)) continue
 			const date = b.spentAt.slice(0,10)
 			if (date !== result[result.length-1]?.date) result.push({ date,bills: [],sum: 0 })
 			const group = result[result.length-1]
@@ -290,9 +291,10 @@
 		return days === 0 ? '今天' : days === 1 ? '昨天' : '周' + '日一二三四五六'[new Date(date).getUTCDay()]
 	}
 
+	const activeSpaceId = computed(() => space.demo ? '' : space.pair?.id || '')
 	let revision = 0
 	async function reload(silent = false) {
-		if (!spaceId.value || spaceId.value !== space.pair?.id) { loading.value = false; return }
+		if (!spaceId.value || spaceId.value !== activeSpaceId.value) { loading.value = false; return }
 		const request = ++revision
 		loading.value = true
 		try {
@@ -303,7 +305,7 @@
 			if (request === revision && !silent) { month.value = book.value?.month || month.value; ledgerError(err) }
 		} finally { if (request === revision) loading.value = false }
 	}
-	watch(() => space.pair?.id,id => {
+	watch(activeSpaceId, id => {
 		if (spaceId.value && spaceId.value !== id) {
 			revision++
 			book.value = undefined
@@ -315,7 +317,7 @@
 			resetFilters()
 			loading.value = false
 		}
-		spaceId.value = id ?? ''
+		spaceId.value = id
 		if (id) void reload()
 	},{ immediate:true })
 	const incoming = ref('')
@@ -465,7 +467,8 @@
 	.people { margin: 16px 0 0; justify-content: space-between; }
 	.person { font-size: 14px; gap: 6px; font-weight: 600; }
 	.person + .person { border-left: 1px solid #93dbcc; padding-left: 12px; margin-left: 10px; }
-	.person-info { display: flex; align-items: center; gap: 5px; }
+	.person-info { display: flex; align-items: center; gap: 5px; min-width: 0; }
+	.person-info .ellipsis { min-width: 0; }
 	.stacked .person-info { display: block; }
 	.person-info text { display: block; }
 	.paid { white-space: nowrap; }
@@ -482,8 +485,8 @@
 	.budget-hint { color: #516070; font-size: 14px; margin: 12px 4px 20px; }
 	.budget-hint.error { color: #c62e3a; }
 	.track { height: 7px; background: #ffffffab; margin: 12px 0 6px; border-radius: 8px; }
-	.track view { background: #24c8a4; height: 100%; border-radius: inherit; }
-	.ledger .queue { width: 100%; background: #e3efff; color: var(--accent); padding: 12px; border-radius: 14px; margin-top: 12px; }
+	.track view { background: #24c8a4; height: 100%; border-radius: inherit; transition: width 240ms ease-out, background-color 180ms ease; }
+	.ledger .queue { width: 100%; background: var(--tint); color: var(--accent); padding: 12px; border-radius: 14px; margin-top: 12px; }
 	.queue .row,.report { gap: 5px; }
 	.tools { margin: 16px 0 4px; }
 	.chart { display: flex; align-items: flex-end; height: 18px; gap: 3px; }
@@ -497,14 +500,14 @@
 	.ledger .bill { width: 100%; gap: 10px; padding: 14px; min-height: 72px; }
 	.bill + .bill,.line + .line { border-top: 1px solid #f0f2f5; }
 	.symbol { width: 46px; height: 46px; flex: none; background: #f9f6f2; border-radius: 50%; font-size: 29px; }
-	.bill .heading { font-size: 16px; margin-right: 5px; }
+	.bill .heading { font-size: 16px; margin-right: 5px; min-width: 0; }
 	.sub { color: #6c7382; font-size: 13px; margin-top: 3px; }
 	.price { font-size: 18px; font-weight: 650; white-space: nowrap; }
 	.ledger .primary { flex: 1.5; }
 	.ledger .methods { gap: 8px; }
 	.ledger .methods .pill { gap: 4px; font-size: 15px; }
 	.ledger .speech { background: #dff8f0; color: #087661; }
-	.ledger .footer { padding: 12px 16px max(20px,env(safe-area-inset-bottom)); background: #f8fbfffa; border-top: 1px solid #e9eef6; }
+	.ledger .footer { padding: 12px 16px max(20px,env(safe-area-inset-bottom)); background: #fffffff7; border-top: 1px solid #e4e4e7; }
 	.ledger .field,.chips,.summary { margin-bottom: 14px; }
 	.body .search { background: white; padding-left: 14px; gap: 8px; border-radius: 16px; margin: 8px 0; }
 	.summary { padding: 16px; overflow-wrap: anywhere; }
@@ -513,7 +516,7 @@
 	.stat-value { min-width: 80px; font-weight: 650; text-align: right; }
 	.percent { color: #6a7584; font-size: 13px; }
 	.product { gap: 8px; font-variant-numeric: tabular-nums; }
-	.kind { background: #f3f6fb; color: #46576a; padding: 4px 8px; font-size: 13px; border-radius: 12px; }
+	.kind { flex-shrink: 0; white-space: nowrap; background: #f3f6fb; color: #46576a; padding: 4px 8px; font-size: 13px; border-radius: 12px; }
 	.subtotal { border-top: 1px dashed #d3deeb; margin-top: 8px; }
 	.summary .payer { max-width: 54%; }
 	.summary .line { padding: 4px 0; }
@@ -532,7 +535,7 @@
 	.thumb { width: 56px; height: 56px; border-radius: 12px; }
 	.gallery { gap: 8px; margin-top: 10px; }
 	.picture { height: 160px; border-radius: 12px; }
-	.ledger .toast { gap: 8px; color: white; background: #1f2d43; padding: 4px 12px; border-radius: 14px; margin-bottom: 10px; }
+	.ledger .toast { gap: 8px; color: white; background: #1f2d43; padding: 4px 12px; border-radius: 14px; margin-bottom: 10px; animation: hako-toast-up 180ms var(--out); }
 	.toast button { color: #99caff; }
 	@media (max-width: 375px) {
 		.person-info { display: block; }

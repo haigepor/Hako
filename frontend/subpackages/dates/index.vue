@@ -1,13 +1,10 @@
 <template>
-	<view class="life dates" :style="{ '--accent': theme.accent }">
+	<view class="life dates" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<date-editor v-if="editing && data" :space="spaceId" :today="data.today" :row="editing.row" :kind="editing.kind"
 			@close="editing = undefined" @saved="saved" @archive="sheet = 'archive'" @remove="sheet = 'remove'" />
 		<template v-else>
-			<view class="header" :class="{ 'with-add': showHeaderAdd }">
+			<view class="header">
 				<hako-header :title="heading" intercept @back="goBack" />
-				<button v-if="showHeaderAdd" class="add center touch" aria-label="添加日子" hover-class="none" @click="sheet = 'add'">
-					<view class="center"><hako-icon name="add" color="#fff" :size="22" /></view>
-				</button>
 			</view>
 			<view v-if="!data" class="inset">
 				<view v-if="!spaceId && !auth.busy && (!space.signedIn || space.pair === null || space.demo)" class="welcome guest">
@@ -26,7 +23,7 @@
 				</view>
 				<hako-skeleton v-else layout="dates" label="正在加载纪念日" />
 			</view>
-			<view v-else class="inset">
+			<view v-else class="inset" :class="{ compact: !current && !(home && !firstDay) }">
 				<button hover-class="none" v-if="error" class="error touch" @click="retry">{{ error }} · 重试</button>
 				<template v-if="current">
 					<date-banner :item="current" :photo="photoPath(current.coverImageId)" full />
@@ -69,7 +66,7 @@
 						<button hover-class="none" v-if="current.days >= 0 && current.enabled" class="between line" @click="sheet = 'reminder'">
 							提醒我<text class="fill quiet">{{ describe(settings(current)) }}{{ current.dueAt ? ' · ' + settings(current).time : '' }}</text><hako-icon name="next" :size="15" color="#8591a7" />
 						</button>
-						<view class="between line">置顶<date-toggle label="置顶" :checked="current.pinned" :disabled="busy" @toggle="patch(current, { pinned: !current.pinned })" /></view>
+						<view v-if="current.days >= 0 && current.enabled" class="between line">置顶<date-toggle label="置顶" :checked="current.pinned" :disabled="busy" @toggle="patch(current, { pinned: !current.pinned })" /></view>
 						<button hover-class="none" v-if="current.id === 'love'" class="between line" @click="selected = ''; mode = 'miles'">
 							恋爱里程碑<text class="fill quiet">{{ nextMile || '设置' }}</text><hako-icon name="next" :size="15" color="#8591a7" />
 						</button>
@@ -80,7 +77,7 @@
 					</button>
 					<view class="footer save actions">
 						<button hover-class="none" class="pill" :class="{ soft: current.days === 0 || current.tripId }" @click="edit(current)">
-							<hako-icon name="edit" :size="17" :color="current.days === 0 || current.tripId ? theme.accent : '#fff'" />编辑纪念日
+							<hako-icon name="edit" :size="17" :color="current.days === 0 || current.tripId ? theme.accent : '#fff'" />编辑{{ names[current.kind] }}
 						</button>
 						<button hover-class="none" v-if="current.days === 0" class="pill" @click="journal()">记录这一天</button>
 						<button hover-class="none" v-else-if="current.tripId" class="pill" @click="visitTrip">查看行程</button>
@@ -93,16 +90,32 @@
 						<view class="strong">{{ hasUpcomingMile ? '还没开启里程碑' : '这些里程碑都走过了' }}</view>
 						<view class="muted">{{ hasUpcomingMile ? '选一个想一起庆祝的日子吧。' : '点开下面的日期，回顾一起走过的日子。' }}</view>
 					</view>
-					<view class="section heading">显示在首页</view>
+					<view class="section heading">{{ hasUpcomingMile ? '显示在首页' : '走过的里程碑' }}</view>
 					<view class="panel">
-						<view v-for="item in data.milestones" :key="item.id" class="row line">
-							<button hover-class="none" class="between touch fill" @click="selected = item.id">
-								{{ item.id.slice(5) }} 天<text class="fill quiet">{{ format(item.eventDate) }}</text><hako-icon name="next" :size="15" color="#8591a7" />
+						<template v-for="item in data.milestones" :key="item.id">
+							<button v-if="item.days < 0" hover-class="none" class="between line milestone-item" @click="selected = item.id">
+								<view class="row milestone-label">
+									<text class="strong">{{ item.id.slice(5) }} 天</text>
+									<text class="milestone-tag">已走过</text>
+								</view>
+								<view class="row milestone-date">
+									<text class="quiet">{{ format(item.eventDate) }}</text>
+									<hako-icon name="next" :size="15" color="#8591a7" />
+								</view>
 							</button>
-							<date-toggle :label="item.title" :checked="item.enabled" :disabled="busy || item.days < 0" @toggle="patch(item, { enabled: !item.enabled })" />
-						</view>
+							<view v-else class="row line">
+								<button hover-class="none" class="between touch fill milestone-link" @click="selected = item.id">
+									<text class="strong">{{ item.id.slice(5) }} 天</text>
+									<view class="row milestone-date">
+										<text class="quiet">{{ format(item.eventDate) }}</text>
+										<hako-icon name="next" :size="15" color="#8591a7" />
+									</view>
+								</button>
+								<date-toggle :label="item.title" :checked="item.enabled" :disabled="busy" @toggle="patch(item, { enabled: !item.enabled })" />
+							</view>
+						</template>
 					</view>
-					<view v-if="hasUpcomingMile" class="hint">首页只显示最近一个已开启的里程碑。开启后，点日期设置提醒。</view>
+					<view class="hint">{{ hasUpcomingMile ? '首页只显示最近一个已开启的里程碑。开启后，点日期可设置提醒或地点。' : '点开任意一个里程碑，可以查看详情、添加地点封面或关联当年的旅行。' }}</view>
 				</template>
 				<template v-else-if="firstDay">
 					<view class="welcome">
@@ -175,7 +188,7 @@
 						</template>
 						<template v-else-if="home">
 							<view class="strong">{{ lead ? '还有什么值得期待？' : '还没有接下来的日子' }}</view>
-							<button class="pill soft" hover-class="none" @click="sheet = 'add'"><hako-icon name="add" :size="16" :color="theme.accent" />添加日子</button>
+							<view class="muted">点击下方按钮，记下生日、纪念日或新的倒数计划。</view>
 						</template>
 						<template v-else>
 							<view class="heading">{{ mode === 'archive' ? '还没有归档的日子' : '还没有过去的日子' }}</view>
@@ -189,7 +202,11 @@
 					</view>
 				</template>
 			</view>
-			<hako-journey-nav v-if="home" active="dates" @change="change" />
+			<view v-if="home && data && !firstDay" class="footer save">
+				<button hover-class="none" class="pill" @click="sheet = 'add'">
+					<hako-icon name="add" color="#fff" :size="18" />添加日子
+				</button>
+			</view>
 		</template>
 		<hako-sheet v-if="sheet === 'add'" title="添加日子" @close="sheet = ''">
 			<button hover-class="none" v-for="type in kinds" :key="type" class="line row" @click="editing = { kind: type }; sheet = ''">
@@ -203,7 +220,7 @@
 				<view class="field between">{{ format(start) }}<hako-icon name="calendar" :color="theme.accent" /></view>
 			</picker>
 			<view class="hint">同步至两个人的空间。改期后，双方需要重新订阅周年和里程碑提醒。</view>
-			<button hover-class="none" class="pill submit" :disabled="busy" @click="applyLove">保存日期</button>
+			<button hover-class="none" class="pill submit" :disabled="busy || (hasLove && start === space.pair?.anniversary)" @click="applyLove">{{ hasLove && start === space.pair?.anniversary ? '当前已是此日期' : '保存日期' }}</button>
 		</hako-sheet>
 		<hako-sheet v-if="sheet === 'link' && current" title="关联旅行" @close="sheet = ''">
 			<view v-if="!trips.length" class="no-days">
@@ -213,29 +230,22 @@
 				<button class="pill" hover-class="none" @click="newTrip">前往我的行程</button>
 			</view>
 			<view v-else class="field accent">仅可关联双人行程。行程改期不影响纪念日。</view>
-			<button hover-class="none" v-for="trip in trips" :key="trip.id" class="line row" @click="tripId = trip.id">
-				<view class="thumb"><date-art name="case" /></view>
-				<view class="fill"><view class="ellipsis strong">{{ trip.title }}</view><text class="muted">{{ format(trip.startDate) }}</text></view>
-				<hako-icon :name="tripId === trip.id ? 'checkCircle' : 'next'" :color="tripId === trip.id ? theme.accent : '#8995a9'" />
-			</button>
+			<scroll-view v-if="trips.length" scroll-y class="link-list">
+				<button hover-class="none" v-for="trip in trips" :key="trip.id" class="line row" @click="tripId = trip.id">
+					<view class="thumb"><date-art name="case" /></view>
+					<view class="fill"><view class="ellipsis strong">{{ trip.title }}</view><text class="muted">{{ format(trip.startDate) }}</text></view>
+					<hako-icon :name="tripId === trip.id ? 'checkCircle' : 'next'" :color="tripId === trip.id ? theme.accent : '#8995a9'" />
+				</button>
+			</scroll-view>
 			<view class="between">
 				<button hover-class="none" v-if="trips.length" class="link" @click="newTrip">＋ 新建行程</button>
 				<button hover-class="none" v-if="current.tripId" class="link" @click="patch(current, { tripId: null })">解除关联</button>
 			</view>
-			<button hover-class="none" v-if="trips.length" class="pill submit" :disabled="!tripId || busy" @click="patch(current, { tripId })">确认关联</button>
+			<button hover-class="none" v-if="trips.length" class="pill submit" :disabled="!tripId || tripId === current.tripId || busy" @click="patch(current, { tripId })">{{ tripId && tripId === current.tripId ? '已关联此行程' : '确认关联' }}</button>
 		</hako-sheet>
-		<reminder-sheet v-if="sheet === 'reminder' && current" :title="current.title" :initial="settings(current)" :event-date="current.eventDate"
-			@close="sheet = ''" @confirm="confirmReminder" />
-		<hako-sheet v-if="(sheet === 'ask' || sheet === 'denied') && current" :title="sheet === 'ask' ? '接收微信提醒' : '微信提醒未开启'" @close="sheet = ''">
-			<view class="bell"><date-art name="bell" /></view>
-			<view v-if="sheet === 'ask'" class="notice"><view class="strong">{{ current.title }}</view>{{ describe(pending) }} · {{ pending.time }}，仅向你发送本次提醒。</view>
-			<view v-else class="notice">{{ reason }}<view>纪念日仍保留在小程序中。</view></view>
-			<view class="decisions">
-				<button hover-class="none" class="pill cancel" @click="sheet = ''">{{ sheet === 'ask' ? '暂不开启' : '知道了' }}</button>
-				<button hover-class="none" v-if="sheet === 'denied' && !auth.user?.wechatBound" class="pill" @click="sheet = ''; account('security')">去绑定微信</button>
-				<button hover-class="none" v-else class="pill" :disabled="busy" @click="authorize">{{ sheet === 'ask' ? '去授权' : '重新授权' }}</button>
-			</view>
-		</hako-sheet>
+		<reminder-sheet v-if="sheet === 'reminder' && current" subscribe :title="current.title" :initial="settings(current)" :event-date="current.eventDate"
+			@close="sheet = ''" @confirm="confirmReminder($event, true)" />
+		<hako-subscription v-if="prompt" :state="prompt" @close="cancel" @confirm="confirm" />
 		<hako-sheet v-if="action && target" :title="action.label + '这个日子？'" @close="sheet = ''">
 			<view class="bell"><date-art :name="target.cover" :photo="photoPath(target.coverImageId)" /></view>
 			<view class="notice"><view class="strong">{{ target.title }}</view>{{ action.text }}</view>
@@ -244,7 +254,7 @@
 			</view>
 			<view class="decisions">
 				<button hover-class="none" class="pill cancel" @click="sheet = ''">取消</button>
-				<button hover-class="none" class="pill" :class="{ danger: sheet === 'remove' }" :disabled="busy" @click="applyAction">确认{{ action.label }}</button>
+				<button hover-class="none" class="pill" :class="{ destructive: sheet === 'remove' }" :disabled="busy" @click="applyAction">确认{{ action.label }}</button>
 			</view>
 		</hako-sheet>
 	</view>
@@ -257,11 +267,12 @@
 	import { onLoad, onShow } from '@dcloudio/uni-app'
 	import { anniversary } from '@/api/couples'
 	import { dateRecords, kinds, removeDate, saveReminder, upcomingDates, updateDate, type Change, type Day, type Kind, type Reminder } from './api'
-	import { prepareSubscriptions, subscribeDate } from '@/api/notifications'
+	import { prepareSubscriptions, subscriptionTemplate } from '@/api/notifications'
+	import { useSubscription } from '@/composables/useSubscription'
+	import HakoSubscription from '@/components/hako-subscription/hako-subscription.vue'
 	import { linkableTrips } from './api'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
-	import HakoJourneyNav from '@/components/hako-journey-nav/hako-journey-nav.vue'
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import { useTheme } from '@/composables/useTheme'
 	import { useAuthStore } from '@/stores/auth'
@@ -306,8 +317,7 @@
 	})
 	const home = computed(() => mode.value === 'home' && !current.value)
 	const firstDay = computed(() => home.value && !lead.value && !data.value?.past.length)
-	const showHeaderAdd = computed(() => home.value && !!data.value && !firstDay.value)
-	const heading = computed(() => current.value ? '纪念日详情' : ({
+	const heading = computed(() => current.value ? names[current.value.kind] + '详情' : ({
 		home: '纪念日', archive: '已归档', past: '已过去的日子', miles: '恋爱里程碑'
 	})[mode.value])
 	const start = ref('')
@@ -318,8 +328,7 @@
 	const recordError = ref('')
 	const trips = ref<Awaited<ReturnType<typeof linkableTrips>>>([])
 	const tripId = ref('')
-	const pending = ref<Reminder>({ advance: null, time: '09:00' })
-	const reason = ref('')
+	const { prompt, requestSubscription, confirm, cancel } = useSubscription()
 	const restoring = ref<Day>()
 	const restoreReminder = ref(false)
 	const actions = {
@@ -379,7 +388,9 @@
 		if (row) void readRecords()
 	})
 	watch([mode, selected, editing], () => uni.pageScrollTo({ scrollTop: 0, duration: 0 }))
+	watch(selected, cancel, { flush: 'sync' })
 	watch(spaceId, (id, before) => {
+		cancel()
 		revision++
 		data.value = undefined
 		if (before) {
@@ -407,9 +418,6 @@
 		else if (!home.value) { mode.value = 'home'; filter.value = '' }
 		else back()
 	}
-	function change(tab: string) {
-		if (tab !== 'dates') uni.redirectTo({ url: '/subpackages/travel/index?tab=' + tab })
-	}
 	function open(item: Day) {
 		if (!item.archived) {
 			selected.value = item.id
@@ -421,8 +429,9 @@
 	}
 	function edit(row: Day) { editing.value = { row, kind: row.kind } }
 	async function saved(id: string, reminder?: Reminder) {
+		const created = !editing.value?.row
 		editing.value = undefined
-		mode.value = 'home'
+		if (created || mode.value === 'archive') mode.value = 'home'
 		if (!await reload()) return
 		selected.value = id
 		if (reminder && current.value?.enabled) confirmReminder(reminder)
@@ -490,7 +499,17 @@
 	}
 	function openMap() {
 		const location = current.value?.location
-		if (location) uni.openLocation({ ...location, fail: () => toast('地图暂时不可用') })
+		if (!location) return
+		// #ifdef H5
+		toast('请在微信小程序中查看地图位置')
+		// #endif
+		// #ifndef H5
+		uni.openLocation({
+			latitude: location.latitude, longitude: location.longitude,
+			name: location.name, address: location.address || '',
+			fail: () => toast('地图暂时不可用')
+		})
+		// #endif
 	}
 	function journal(record?: string, date?: string) {
 		const day = current.value || lead.value
@@ -502,37 +521,28 @@
 		selected.value = lead.value.id
 		sheet.value = 'reminder'
 	}
-	function confirmReminder(reminder: Reminder) {
+	async function confirmReminder(reminder: Reminder, fromTap = false) {
 		const day = current.value
-		if (!day) return
+		if (!day || busy.value) return
+		sheet.value = ''
 		if (reminder.advance === null) {
-			sheet.value = ''
 			if (day.dueAt) void mutate(async () => { await saveReminder(spaceId.value, day, reminder) })
 			return
 		}
-		pending.value = reminder
-		sheet.value = 'ask'
-	}
-	async function authorize() {
-		const day = current.value
 		const id = spaceId.value
-		if (!day || busy.value) return
 		busy.value = true
 		try {
-			const allowed = await subscribeDate(day.kind)
+			const allowed = await requestSubscription({
+				template: () => subscriptionTemplate(day.kind), fromTap,
+				subject: day.title, timing: describe(reminder) + ' · ' + reminder.time + '（北京时间）'
+			})
+			if (!allowed || spaceId.value !== id || current.value?.id !== day.id) return
+			await saveReminder(id, day, reminder)
 			if (spaceId.value !== id) return
-			if (!allowed) {
-				reason.value = auth.user?.wechatBound ? '未获得本次微信订阅授权。' : '请先在账号设置绑定微信。'
-				sheet.value = 'denied'
-				return
-			}
-			await saveReminder(id, day, pending.value)
-			sheet.value = ''
 			await reload()
-			toast('已设置本次提醒')
+			toast('已开启本次微信提醒')
 		} catch (e) {
-			reason.value = dateError(e)
-			sheet.value = 'denied'
+			toast(dateError(e))
 		} finally {
 			busy.value = false
 		}
@@ -548,18 +558,20 @@
 <style scoped>
 	.dates { color: #161c30; background: var(--page-glow); }
 	.dates .inset { padding: 14px 16px calc(100px + env(safe-area-inset-bottom)); }
+	.dates .inset.compact { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 	.header { position: relative; }
-	.header .add { position: absolute; z-index: 3; bottom: 1px; right: 9px; }
-	/* #ifdef MP-WEIXIN */
-	.header .add { right: 97px; }
-	@media (max-width: 350px) {
-		.header.with-add { padding-right: 32px; }
-	}
-	/* #endif */
-	.add view { width: 31px; height: 31px; background: var(--accent); border-radius: 50%; box-shadow: 0 3px 9px #1739671c; }
 	.dates .panel { padding: 0 16px; border-radius: 24px; box-shadow: 0 2px 5px #20335503, 0 6px 18px #20335507; }
 	.dates .line { min-height: 56px; gap: 10px; border-bottom: 1px solid #edf1f7; font-size: 15px; }
 	.dates .line:last-child { border-bottom: 0; }
+	.milestone-item { width: 100%; }
+	.milestone-link { gap: 8px; padding: 6px 0; }
+	.milestone-label { gap: 8px; min-width: 0; }
+	.milestone-tag {
+		padding: 2px 8px; border-radius: 999px; background: #f1f4f9;
+		color: #6b7890; font-size: 11px; font-weight: 500; line-height: 16px;
+	}
+	.milestone-date { gap: 4px; flex: none; }
+	.link-list { max-height: 44vh; }
 	.dates .thumb { width: 44px; height: 44px; flex-shrink: 0; margin: 15px 0; }
 	.strong { font-weight: 600; font-size: 16px; }
 	.dates .muted { margin-top: 3px; font-size: 13px; line-height: 1.5; color: #68758c; }
@@ -576,7 +588,7 @@
 	.dates .section .muted { margin-top: 0; gap: 3px; }
 	.dates .tabs { gap: 6px; margin-bottom: 8px; }
 	.dates .tabs button { height: 44px; text-align: center; font-size: 14px; color: #415070; }
-	.tabs text { display: block; width: 100%; line-height: 35px; border-radius: 20px; }
+	.tabs text { display: block; width: 100%; line-height: 35px; border-radius: 20px; transition: background-color 180ms ease, color 180ms ease; }
 	.dates .tabs .chosen { color: var(--accent); background: var(--tint); font-weight: 650; }
 	.dates button.remind { min-height: 44px; margin: 7px 0 -5px; }
 	.remind .row { background: #ffffffea; padding: 0 10px; min-height: 32px; border-radius: 20px; color: #cf284f; font-size: 13px; gap: 4px; }
@@ -599,11 +611,12 @@
 	.guest { margin-top: min(13vh,125px); }
 	.illustration { height: min(18vh,135px); width: min(18vh,135px); margin: auto; }
 	.dates .archived { margin: 12px auto 0; gap: 3px; }
-	.bell { width: 92px; height: 92px; margin: auto; }
 	.dates .notice { overflow-wrap: anywhere; font-size: 14px; line-height: 1.65; }
 	.notice .strong { color: #181827; margin-bottom: 4px; word-break: break-all; }
 	.dates .submit { margin-top: 24px; }
 	.dates .save { padding-bottom: max(18px,env(safe-area-inset-bottom)); }
+	.dates .save .pill { width: 100%; }
+	.dates .save.actions .pill { width: auto; flex: 1; }
 	@media (max-width: 360px) {
 		.dates .line { gap: 7px; }
 		.dates .thumb { width: 40px; height: 40px; }

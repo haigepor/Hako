@@ -31,15 +31,15 @@
 		<hako-sheet v-if="panel === 'time'" title="记录时间" @close="close">
 			<view class="between row clock">
 				<picker class="fill" mode="date" :disabled="!!fixedDay" start="1900-01-01" :end="today" :value="day" @change="setDay($event.detail.value)">
-					<view class="field center">{{ day }}<hako-icon v-if="!fixedDay" name="down" :size="14" /></view>
+					<view class="field center time-cell">{{ day }}<hako-icon v-if="!fixedDay" name="down" :size="14" color="#71717a" /></view>
 				</picker>
 				<picker class="fill" mode="time" :value="hour" :end="day === today ? now : '23:59'" @change="hour = $event.detail.value">
-					<view class="field center">{{ hour }}<hako-icon name="down" :size="14" /></view>
+					<view class="field center time-cell">{{ hour }}<hako-icon name="down" :size="14" color="#71717a" /></view>
 				</picker>
 			</view>
-			<view class="between">
+			<view class="between time-meta">
 				<text class="muted">{{ fixedDay ? '纪念日当天 · 北京时间' : '北京时间' }}</text>
-				<button hover-class="none" v-if="!fixedDay || fixedDay === today" class="link" @click="resetTime">{{ day === today ? '恢复当前时间' : '回到今天此刻' }}</button>
+				<button hover-class="none" v-if="!fixedDay || fixedDay === today" class="link reset-time" @click="resetTime">{{ day === today ? '恢复当前时间' : '回到今天此刻' }}</button>
 			</view>
 			<button hover-class="none" class="pill apply" @click="confirmTime">确定</button>
 		</hako-sheet>
@@ -57,7 +57,7 @@
 					<hako-icon :name="name ? 'pin' : 'eyeOff'" />
 					<text class="fill wrap">{{ name || '不显示地点' }}</text>
 					<hako-icon v-if="name === text.trim()" name="checkCircle" :color="theme.accent" :size="22" />
-					<view v-else class="ring" />
+					<view v-else class="radio-ring" />
 				</button>
 				<view v-if="labelLoading" class="notice">正在读取常用地点…</view>
 				<view v-else-if="labelError" class="notice">常用地点加载失败，可以手动填写。</view>
@@ -95,7 +95,7 @@
 						<view class="muted">{{ order.mealDate }} · {{ slot(order) }}{{ initialOrder?.id === order.id ? ' · 记录时的菜单' : '' }}</view>
 					</view>
 					<hako-icon v-if="pendingOrder === order.id" name="checkCircle" :color="theme.accent" :size="22" />
-					<view v-else class="ring" />
+					<view v-else class="radio-ring" />
 				</button>
 				<hako-skeleton v-if="loading && !orders.length" :rows="2" label="正在读取菜单" />
 				<view v-else-if="loading" class="notice">正在读取菜单…</view>
@@ -318,9 +318,12 @@
 	.older { width: 100%; }
 	.selected-tags { justify-content: flex-end; gap: 5px; }
 	.selected-tags .chosen { padding: 4px 12px; border-radius: 18px; font-size: 13px; min-width: 0; }
-	.clock { gap: 10px; margin-top: 18px; }
-	.clock .field { min-height: 52px; font-size: 17px; font-weight: 600; gap: 8px; padding: 0 6px; }
-	.metadata .apply { margin-top: 18px; }
+	.clock { gap: 10px; margin-top: 10px; }
+	.clock .field { min-height: 52px; font-size: 16px; font-weight: 600; gap: 6px; padding: 0 12px; border: 1px solid #eceef2; }
+	.time-meta { min-height: 44px; margin-top: 6px; padding: 0 2px; gap: 12px; }
+	.time-meta .muted { line-height: 1.4; }
+	.reset-time { padding: 0 4px; flex: none; }
+	.metadata .apply { margin-top: 14px; }
 	.metadata .query { padding: 0 12px; height: 46px; gap: 8px; }
 	.query input { height: 44px; }
 	.locate { gap: 6px; }
@@ -328,9 +331,9 @@
 	.tag-list .chips { margin-top: 14px; gap: 10px; }
 	.chips .chip { height: auto; min-height: 44px; max-width: 100%; gap: 6px; padding: 8px 16px; }
 	.wrap { white-space: normal; word-break: break-all; }
-	.ring { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #94a1b6; }
+	.radio-ring { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #94a1b6; flex: none; }
 	.metadata .meal { padding: 10px 0; min-height: 76px; }
-	.meal-photo { width: 52px; height: 52px; border-radius: 12px; overflow: hidden; }
+	.meal-photo { width: 52px; height: 52px; flex: none; border-radius: 12px; overflow: hidden; }
 	.meal .muted { margin-top: 4px; font-size: 13px; }
 	@media (max-width: 345px) {
 		.metadata.panel { padding-inline: 12px; }

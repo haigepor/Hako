@@ -1,6 +1,6 @@
 <template>
-	<view class="life" :style="{ '--accent': theme.accent }">
-		<hako-header title="搜索菜品" />
+	<view class="life" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
+		<hako-header title="搜索菜品" :intercept="clearing" @back="clearing = false" />
 		<view class="inset">
 			<view class="row query">
 				<view class="row fill panel">
@@ -40,10 +40,12 @@
 			<template v-else>
 				<view class="heading">{{ submitted ? '搜索结果' : '相关菜品' }}</view>
 				<view v-if="results.length" class="panel"><dish-list :dishes="results" compact /></view>
-				<hako-skeleton v-if="waiting" layout="dish" label="正在搜索菜品" />
+				<hako-skeleton v-if="waiting && !results.length" layout="dish" label="正在搜索菜品" />
+				<view v-else-if="waiting" class="notice">正在补充更多结果…</view>
+				<button hover-class="none" v-else-if="failed && results.length" class="center link" @click="search">部分结果未拉取，点此重试</button>
 				<hako-empty class="empty-state" v-else-if="failed" compact failed title="搜索未完成" hint="未能获取完整结果。" action="重新搜索" @action="search" />
 				<hako-empty class="empty-state" v-else-if="!results.length" :art="artwork + 'kitchen/not-found.png'"
-					title="未找到菜品" hint="换个菜名，或试试其他食材。" action="清空搜索" @action="term = ''" />
+					title="未找到菜品" hint="换个菜名，或试试其他食材。" action="清空搜索" @action="term = ''; submitted = false" />
 			</template>
 		</view>
 		<view class="footer"><button hover-class="none" class="pill" @click="kitchen('menu')">{{ store.menuTitle }}{{ store.choices.length ? ' · ' + store.choices.length + ' 道菜' : '' }}</button></view>
@@ -114,9 +116,12 @@
 	}
 	watch([term, () => store.scope, () => store.dishes], search)
 	onUnmounted(() => { revision++; clearTimeout(timer) })
-	const results = computed(() => store.available.filter(dish =>
-		found.value.includes(dish.id) || [dish.name, dish.category, dish.flavor, ...(dish.tags ?? []), ...dish.ingredients.map(item => item.name), dish.minutes <= 15 ? '快手菜' : '']
-			.some(word => word.includes(term.value.trim()))))
+	const results = computed(() => {
+		const q = term.value.trim().toLowerCase()
+		return store.available.filter(dish =>
+			found.value.includes(dish.id) || [dish.name, dish.category, dish.flavor, ...(dish.tags ?? []), ...dish.ingredients.map(item => item.name), dish.minutes <= 15 ? '快手菜' : '']
+				.some(word => word.toLowerCase().includes(q)))
+	})
 	const recommended = computed(() => {
 		const list = [...store.available].sort((a, b) => Number(a.id === 'greens') - Number(b.id === 'greens'))
 		const start = offset.value % Math.max(1, list.length)

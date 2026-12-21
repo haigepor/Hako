@@ -31,16 +31,23 @@
 
 <style scoped>
 	.names { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
-	.stem { position:absolute; height:2px; transform-origin:left center; box-shadow:0 0 0 1px white; }
-	.anchor { position:absolute; width:10px; height:10px; border:2px solid white; transform:translate(-50%,-50%); border-radius:50%; pointer-events:auto; box-shadow:0 1px 5px #152f5040; }
+	.stem { position:absolute; height:2px; transform-origin:left center; box-shadow:0 0 0 1.5px #ffffff; }
+	.anchor { position:absolute; width:11px; height:11px; border:2px solid #ffffff; transform:translate(-50%,-50%); border-radius:50%; pointer-events:auto; box-shadow:0 2px 6px rgba(15, 23, 42, .24); }
 	.anchor::after { content:''; position:absolute; inset:-9px; }
-	.names .label { position:absolute; display:flex; align-items:center; pointer-events:auto; color:#162237; background:white; box-shadow:0 3px 9px #26385235,0 1px 2px #26385221; white-space:nowrap; border-radius:20px; font-size:14px; font-weight:600; line-height:1.3; padding:0 10px 0 5px; gap:7px; margin:0; border:1px solid; overflow:visible; box-sizing:border-box; }
-	.names .rich { border-radius:17px; gap:9px; }
+	.names .label {
+		position:absolute; display:flex; align-items:center; pointer-events:auto;
+		color:#18181b; background:rgba(255, 255, 255, .96);
+		box-shadow:0 4px 12px rgba(15, 23, 42, .14), 0 1px 2px rgba(15, 23, 42, .06);
+		white-space:nowrap; border-radius:999px; font-size:13px; font-weight:600;
+		line-height:1.3; padding:0 11px 0 5px; gap:6px; margin:0;
+		border:1px solid rgba(24, 24, 27, .08); overflow:visible; box-sizing:border-box;
+	}
+	.names .rich { border-radius:16px; gap:8px; padding:0 11px 0 4px; }
 	.label::after { border:none; }
-	.thumb { width:38px; height:38px; border-radius:12px; flex:none; }
-	.number { min-width:23px; padding:0 3px; box-sizing:border-box; text-align:center; height:23px; line-height:23px; font-size:13px; font-weight:650; color:white; border-radius:14px; }
-	.rich .number { position:absolute; left:-6px; top:-6px; height:23px; min-width:23px; line-height:19px; border:2px solid white; box-shadow:0 1px 4px #18284523; }
+	.thumb { width:36px; height:36px; border-radius:11px; flex:none; }
+	.number { min-width:22px; padding:0 4px; box-sizing:border-box; text-align:center; height:22px; line-height:22px; font-size:12px; font-weight:700; color:#ffffff; border-radius:11px; }
+	.rich .number { position:absolute; left:-6px; top:-6px; height:22px; min-width:22px; line-height:18px; border:2px solid #ffffff; box-shadow:0 2px 6px rgba(15, 23, 42, .2); }
 	.title { overflow:hidden; text-overflow:ellipsis; }
-	.direction { position:absolute; width:18px; height:18px; background:white; border-radius:50%; box-shadow:0 1px 4px #30557b38; }
+	.direction { position:absolute; width:18px; height:18px; background:#ffffff; border-radius:50%; box-shadow:0 2px 6px rgba(15, 23, 42, .16); }
 	.direction::before { content:''; position:absolute; top:5px; left:4px; width:6px; height:6px; transform:rotate(45deg); border-right:2.5px solid; border-top:2.5px solid; }
 </style>

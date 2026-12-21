@@ -19,9 +19,9 @@
 	<!-- #endif -->
 	<!-- #ifndef H5 -->
 	<view class="canvas" :class="{ expanded, itinerary:!independent }">
-		<map v-if="center" id="journey" :enable-rotate="false" :enable-overlooking="false" :enable-poi="false" @touchstart="manual" @regionchange="regionChanged" class="map" :latitude="center.latitude" :longitude="center.longitude"
+		<map v-if="center" id="journey" :enable-rotate="false" :enable-overlooking="false" :enable-poi="picking" @touchstart="manual" @regionchange="regionChanged" class="map" :latitude="center.latitude" :longitude="center.longitude"
 			:scale="14" :markers="markers" :polyline="lines"
-			@markertap="select" @labeltap="select" @callouttap="select" @tap="tap" />
+			@markertap="select" @labeltap="select" @callouttap="select" @poitap="poiTap" @tap="tap" />
 		<view v-else class="placeholder center">添加地点后，在这里查看地图</view>
 		<route-labels v-if="frame" :labels="labels" :arrows="arrows" @select="inspect" />
 		<view v-if="center" class="summary">
@@ -49,9 +49,11 @@
 		road: Object as PropType<Road>,
 		independent: Boolean,
 		picking: Boolean,
-		dayIndex: { type:Number, default:0 }
+		dayIndex: { type:Number, default:0 },
+		fallbackCenter: Object as PropType<Point | null>,
+		draftPin: Object as PropType<Point | null>
 	})
-	const emit = defineEmits<{ pick: [point: Point]; select: [place: Place, day: number, index: number] }>()
+	const emit = defineEmits<{ pick: [point: Point & { name?: string }]; select: [place: Place, day: number, index: number] }>()
 	const { theme } = useTheme()
 	const expanded = ref(false)
 	function color(i:number) { return dayColor(theme.value.accent,Math.max(0,props.dayIndex)+i) }
@@ -124,7 +126,12 @@
 		]
 	})
 	// 经纬度只负责初始化。切天与展开都用同一条取景指令，避免中心变化覆盖缩放。
-	const center = locations.value[0]?.place ?? (props.picking ? { latitude:21.2685, longitude:110.3901 } : null)
+	const defaultCenter: Point = { latitude: 39.9042, longitude: 116.4074 }
+	const draftMarkerId = 999999
+	const center = ref<Point | null>(locations.value[0]?.place ?? (props.picking ? (props.fallbackCenter ?? defaultCenter) : null))
+	watch(() => props.fallbackCenter, next => {
+		if (!locations.value.length && !dragging && props.picking && next) center.value = next
+	})
 	let context: UniNamespace.MapContext
 	let timer: ReturnType<typeof setTimeout>
 	let revision = 0
@@ -171,23 +178,37 @@
 	})
 	onUnmounted(cancelRead)
 	watch([expanded,bounds],refit,{ flush:'post' })
-	const markers = computed(() => pins.value.filter(pin=>!labels.value.some(l=>l.id===pin.id)).map(({id,point,members}) => {
-		const { day,index } = members[0].spot
-		const group = members.length > 1
-		const sameDay = members.every(m=>m.spot.day===day)
-		const tint = sameDay ? color(day) : '#34445b'
-		const prefix = sameDay && props.days.length>1 ? 'D'+(day+1)+'·' : ''
-		return {
-			id, latitude: point.latitude, longitude: point.longitude,
-			iconPath: '/subpackages/travel/static/anchor.png', width:36, height:36, anchor:{ x:.5, y:.5 },
-			label:{
-				content: group ? prefix+members.length+(props.independent ? '处' : '站') : markerLabel(day,index),
-				color: group ? tint : '#ffffff', fontSize:14, bgColor: group ? '#ffffff' : tint,
-				borderColor: group ? tint : '#ffffff', borderWidth:2,
-				borderRadius:18, padding:6, anchorX:0, anchorY:-16, textAlign:'center'
+	const markers = computed(() => {
+		const base = pins.value.filter(pin=>!labels.value.some(l=>l.id===pin.id)).map(({id,point,members}) => {
+			const { day,index } = members[0].spot
+			const group = members.length > 1
+			const sameDay = members.every(m=>m.spot.day===day)
+			const tint = sameDay ? color(day) : '#34445b'
+			const prefix = sameDay && props.days.length>1 ? 'D'+(day+1)+'·' : ''
+			return {
+				id, latitude: point.latitude, longitude: point.longitude,
+				iconPath: '/subpackages/travel/static/anchor.png', width:36, height:36, anchor:{ x:.5, y:.5 },
+				label:{
+					content: group ? prefix+members.length+(props.independent ? '处' : '站') : markerLabel(day,index),
+					color: group ? tint : '#ffffff', fontSize:14, bgColor: group ? '#ffffff' : tint,
+					borderColor: group ? tint : '#ffffff', borderWidth:2,
+					borderRadius:18, padding:6, anchorX:0, anchorY:-16, textAlign:'center'
+				}
 			}
+		})
+		if (props.draftPin) {
+			base.push({
+				id: draftMarkerId, latitude: props.draftPin.latitude, longitude: props.draftPin.longitude,
+				iconPath: '/subpackages/travel/static/anchor.png', width: 36, height: 36, anchor: { x: .5, y: .5 },
+				label: {
+					content: '新选点', color: '#ffffff', fontSize: 13, bgColor: theme.value.accent,
+					borderColor: '#ffffff', borderWidth: 2,
+					borderRadius: 18, padding: 6, anchorX: 0, anchorY: -16, textAlign: 'center'
+				}
+			})
 		}
-	}))
+		return base
+	})
 	const lines = computed(() => props.independent ? [] : props.days.map((d,i) => ({
 		points: props.road?.points || path(d).map(({ latitude, longitude }) => ({ latitude, longitude })),
 		color: props.road ? color(i) : color(i)+'ca', width: props.road ? 6 : 3, borderWidth: 1, borderColor: '#ffffff'
@@ -200,12 +221,18 @@
 		})),inspect)
 	}
 	function inspect(id:number) {
+		if (id === draftMarkerId) return
 		const item = locations.value[id - 1]
 		if (item) emit('select',item.place,item.day,item.index)
 	}
 	function tap(e: { detail: Point }) {
 		const { latitude,longitude } = e.detail
 		if (props.picking && Number.isFinite(latitude) && Number.isFinite(longitude)) emit('pick',{ latitude,longitude })
+	}
+	function poiTap(e: { detail?: { name?: string; latitude?: number; longitude?: number } }) {
+		const detail = e.detail
+		if (!props.picking || !detail || !Number.isFinite(detail.latitude) || !Number.isFinite(detail.longitude)) return
+		emit('pick', { latitude: detail.latitude!, longitude: detail.longitude!, name: detail.name?.trim() || '' })
 	}
 	// #endif
 </script>

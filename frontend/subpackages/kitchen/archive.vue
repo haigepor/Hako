@@ -1,7 +1,20 @@
 <template>
-	<view class="life archive" :style="{ '--accent': theme.accent }">
-		<hako-header :title="titles[tab]" />
+	<view class="life archive" :class="{ 'album-page': tab === 'album', 'themed-top': themeId !== 'lake' }"
+		:style="{ '--accent': theme.accent, '--tint': theme.tint, '--sky': theme.sky }">
+		<template v-if="tab === 'album'">
+			<image class="journal-sky" :src="artwork + 'life/story-sky.webp'" mode="scaleToFill" aria-hidden="true" />
+			<view class="album-nav">
+				<hako-header title="我们的日常" root brand :raised="scrolled">
+					<view class="journal-heart" aria-hidden="true">
+						<hako-icon name="journalHeart" :size="32" :color="theme.accent" />
+					</view>
+				</hako-header>
+			</view>
+		</template>
+		<hako-header v-else :title="titles[tab]" :intercept="!!preview || sheet || (tab === 'search' && submitted)" @back="goBack" />
 		<view class="page-body">
+			<hako-journal-tools v-if="tab === 'album'" :active="1" @switch="leaveAlbum(2)"
+				@search="scope ? archive('search') : personal('space')" @create="scope ? kitchen('record') : personal('space')" />
 			<template v-if="!scope">
 				<hako-skeleton v-if="auth.busy || (auth.signedIn && !space.failed && space.pair === undefined)" layout="grid" label="正在读取双人空间" />
 				<hako-empty v-else-if="space.failed" failed title="无法读取双人空间" action="重试" @action="space.refresh()" />
@@ -67,12 +80,29 @@
 					</button>
 				</template>
 				<view v-if="tab === 'drafts'" class="row private"><hako-icon name="lock" color="#67758a" :size="16" />{{ total ? total + ' 份草稿 · ' : '' }}仅自己可见，发布后移到时光轴</view>
-				<view v-if="tab === 'album'" class="between toolbar">
-					<picker mode="date" fields="month" :value="month || today.slice(0,7)" :end="today.slice(0,7)" @change="setMonth(String($event.detail.value))">
-						<view class="row heading touch">{{ month ? monthLabel(month) : '全部月份' }} <hako-icon name="down" :size="15" /></view>
+				<view v-if="tab === 'album'" class="between album-controls">
+					<view class="row media-picker">
+						<view class="indicator" :style="{ transform: 'translateX(' + mediaIndex * 100 + '%)' }" />
+						<button v-for="(option,i) in mediaOptions" :key="option.label" class="media-type center"
+							hover-class="none" :class="{ selected: mediaIndex === i }" :aria-selected="mediaIndex === i"
+							@click="selectMedia(i)">{{ option.label }}</button>
+					</view>
+					<view class="row album-actions">
+						<button class="touch center" hover-class="none" aria-label="日历回顾" @click="archive('calendar',calendarDate)">
+							<hako-icon name="calendar" :size="21" color="#344159" />
+						</button>
+						<view class="divider" />
+						<button class="row touch refine" hover-class="none" @click="sheet = true">
+							<hako-icon name="filter" :size="19" :color="chips.length ? theme.accent : '#344159'" />
+							<text :class="{ accent: chips.length }">筛选{{ chips.length || '' }}</text>
+						</button>
+					</view>
+				</view>
+				<view v-if="tab === 'album' && month" class="between month-selection">
+					<picker mode="date" fields="month" :value="month" :end="today.slice(0,7)" @change="setMonth(String($event.detail.value))">
+						<view class="row month-label">{{ monthLabel(month) }}<text v-if="loaded" class="amount">{{ total }} 项</text><hako-icon name="down" :size="15" /></view>
 					</picker>
-					<button hover-class="none" v-if="month" class="touch accent" @click="setMonth('')">全部月份</button>
-					<button hover-class="none" class="row filter-button" @click="sheet = true"><hako-icon name="bars" :size="16" />筛选{{ chips.length ? ' · ' + chips.length : '' }}</button>
+					<button hover-class="none" class="touch accent" @click="setMonth('')">全部月份</button>
 				</view>
 				<view v-if="tab === 'search' && !searching" class="between toolbar">
 					<text v-if="loaded" class="secondary">找到 {{ total }} 条记录{{ mealCount == null ? '' : ' · ' + mealCount + ' 份菜单' }}</text>
@@ -88,24 +118,26 @@
 				<button hover-class="none" v-else-if="failure && !appendFailed" class="row center retry" @click="retry">
 					<hako-icon name="retry" :color="theme.accent" :size="16" />{{ searching ? '标签加载失败' : '同步失败' }}，点此重试
 				</button>
-				<view v-else-if="!loaded && tab === 'album'" class="mosaic featured" aria-label="正在读取相册" aria-busy="true">
+				<view v-else-if="!loaded && tab === 'album'" class="mosaic featured loading-grid" aria-label="正在读取相册" aria-busy="true">
 					<view v-for="n in 6" :key="n" class="asset placeholder" />
 				</view>
 				<hako-skeleton v-else-if="!loaded && !searching" layout="grid" label="正在读取" />
 
 				<template v-if="!searching">
 					<template v-if="tab === 'album' && photos.length">
-						<view class="between count">
-							<text class="secondary">{{ filters.media === 'image' ? total + ' 张照片' : filters.media === 'video' ? total + ' 段视频' : '照片和视频 · ' + total }}</text>
-							<button hover-class="none" class="row link" @click="archive('calendar',month ? beijingDate(photos[0].occurredAt).slice(0,10) : today)"><hako-icon name="calendar" :size="16" :color="theme.accent" />日历</button>
-						</view>
 						<view v-for="group in albums" :key="group.month" class="album-group">
-							<button hover-class="none" v-if="!month" class="row heading month-label" @click="setMonth(group.month)">{{ monthLabel(group.month) }}<hako-icon name="next" :size="15" color="#71717a" /></button>
-							<view class="mosaic" :class="{ single:group.items.length === 1, featured: group.items.length === 3 || group.items.length > 4, pair: group.items.length === 2 || group.items.length === 4 }">
-								<button hover-class="none" v-for="p in group.items" :key="p.recordId + p.photo.id" class="asset"
-									:aria-label="beijingDate(p.occurredAt) + ' ' + p.author.name + (p.photo.kind === 'video' ? '的视频' : '的照片')" @click="openMedia(p)">
+							<view v-if="!month" class="between month-row">
+								<button class="row month-label" hover-class="none" @click="setMonth(group.month)">
+									{{ monthLabel(group.month) }}<hako-icon name="next" :size="16" color="#344159" />
+								</button>
+								<text class="amount">{{ group.count }} 项</text>
+							</view>
+							<view class="mosaic" :class="{ single: group.items.length === 1, featured: group.items.length >= 5 }">
+								<button v-for="(p,i) in group.items" :key="p.recordId + p.photo.id" class="asset" :class="{ wide: i >= group.pairStart }"
+									hover-class="pressed" :hover-start-time="20" :hover-stay-time="90"
+									:aria-label="beijingDate(p.occurredAt) + ' ' + p.author.name + (p.photo.kind === 'video' ? '的视频' : '的照片')" @click="openMedia(group.month,i)">
 									<hako-photo :src="p.photo.thumb" />
-									<hako-icon v-if="p.favorite" class="flag" name="bookmarkOn" :size="18" color="#fff" />
+									<view v-if="p.favorite" class="flag"><hako-icon name="bookmarkOn" :size="19" color="#fff" /></view>
 									<view v-if="p.photo.kind === 'video'" class="duration row"><hako-icon name="play" color="#fff" :size="14" />{{ duration(p.photo.durationMs) }}</view>
 								</button>
 							</view>
@@ -148,7 +180,7 @@
 						<image :src="empty.art" mode="aspectFit" aria-hidden="true" />
 						<view class="heading">{{ empty.text }}</view>
 						<button hover-class="none" class="pill" @click="resolveEmpty">{{ empty.action }}</button>
-						<button hover-class="none" v-if="tab === 'search' || tab === 'album'" class="row center touch accent full" @click="archive('calendar')">
+						<button hover-class="none" v-if="tab === 'search' || tab === 'album'" class="row center touch accent full" @click="archive('calendar', tab === 'album' ? calendarDate : undefined)">
 							<hako-icon name="calendar" :size="17" :color="theme.accent" />打开日历
 						</button>
 					</view>
@@ -157,8 +189,10 @@
 				</template>
 			</template>
 		</view>
-		<archive-filter v-if="sheet" :album="tab === 'album'" :today="today" :filters="filters" @close="sheet = false" @apply="applyFilters" />
-		<story-media-viewer v-if="preview" :items="preview.items" :start="preview.start" :story="preview.story" @close="closePreview" @favorite="favorite" />
+		<hako-main-nav v-if="tab === 'album' && !sheet && !preview" :active="2" @select="leaveAlbum" />
+		<archive-filter v-if="sheet" :selected-month="month" :album="tab === 'album'" :today="today" :filters="filters" @close="sheet = false" @apply="applyFilters" />
+		<story-media-viewer v-if="preview" :items="preview.items" :start="preview.start" :story="preview.story"
+			album :story-failed="preview.failed" @retry="refreshPreview" @close="closePreview" @select-media="changePreview" @favorite="favorite" />
 	</view>
 </template>
 
@@ -167,7 +201,9 @@
 	import { artwork, kitchenArt } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed, nextTick, ref, watch } from 'vue'
-	import { onLoad, onReachBottom, onShow, onUnload } from '@dcloudio/uni-app'
+	import { onLoad, onPageScroll, onReachBottom, onShow, onUnload } from '@dcloudio/uni-app'
+	import HakoJournalTools from '@/components/hako-journal-tools/hako-journal-tools.vue'
+	import HakoMainNav from '@/components/hako-main-nav/hako-main-nav.vue'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
@@ -180,7 +216,7 @@
 	import { useAuthStore } from '@/stores/auth'
 	import { useDinner } from '@/stores/dinner'
 	import { useSpace } from '@/stores/space'
-	import { account, kitchen } from '@/utils/navigation'
+	import { account, home, kitchen, personal } from '@/utils/navigation'
 	import { message, showError } from '@/api/validation'
 	import { ApiError } from '@/api/request'
 	import { album, beijingDate, detail, removeStory, type Story } from '@/api/records'
@@ -191,7 +227,9 @@
 	type Tab = keyof typeof titles
 	type Photo = Awaited<ReturnType<typeof album>>['items'][number]
 	type Anniversary = Awaited<ReturnType<typeof archiveRecords>>['anniversary']
-	const { theme } = useTheme()
+	const { theme, themeId } = useTheme()
+	const scrolled = ref(false)
+	onPageScroll(event => { scrolled.value = event.scrollTop > 0 })
 	const auth = useAuthStore()
 	const space = useSpace()
 	const dinner = useDinner()
@@ -235,23 +273,41 @@
 		}
 		if (f.tag) entries.push({id:'tag',label:'#' + f.tag})
 		if (f.person) entries.push({id:'person',label:(f.person === 'me' ? '我' : '另一半') + (tab.value === 'album' ? '上传' : '记录')})
-		if (f.media) entries.push({id:'media',label:{image:'照片',video:'视频',text:'纯文字'}[f.media]})
+		if (f.media && tab.value !== 'album') entries.push({id:'media',label:{image:'照片',video:'视频',text:'纯文字'}[f.media]})
 		if (f.withOrder) entries.push({id:'withOrder',label:'已关联菜单'})
 		if (f.favorite) entries.push({id:'favorite',label:'仅看收藏'})
 		return entries
 	})
 	const stories = ref<Story[]>([])
 	const photos = ref<Photo[]>([])
+	const mediaOptions = [
+		{ label: '全部', id: undefined }, { label: '照片', id: 'image' }, { label: '视频', id: 'video' }
+	] as const
+	const mediaIndex = computed(() => mediaOptions.findIndex(option => option.id === filters.value.media))
+	const calendarDate = computed(() => !month.value ? today.value : photos.value.length
+		? beijingDate(photos.value[0].occurredAt).slice(0,10) : month.value + '-01')
+	const partialMonth = ref<{ key: string; count: number }>()
 	const albums = computed(() => {
-		const groups: {month:string;items:Photo[]}[] = []
+		const groups = new Map<string, Photo[]>()
 		for (const photo of photos.value) {
 			const key = beijingDate(photo.occurredAt).slice(0,7)
-			if (groups[groups.length-1]?.month !== key) groups.push({month:key,items:[]})
-			groups[groups.length-1].items.push(photo)
+			const items = groups.get(key)
+			if (items) items.push(photo)
+			else groups.set(key, [photo])
 		}
-		return groups
+		return Array.from(groups, ([key, items], index) => {
+			const n = items.length
+			// 只在首屏候选中挑收藏封面，避免追加旧照片时整月重新排序。
+			const cover = n >= 5 ? items.slice(0, 6).findIndex(p => p.favorite) : -1
+			if (cover > 0) items.unshift(...items.splice(cover, 1))
+			// 大图与右侧两张占满两行。余一张时，把末尾四张排成两对。
+			const pairStart = n === 1 || n % 3 === 0 ? n : n - (n % 3 === 1 ? 4 : 2)
+			const pending = index === groups.size - 1 && photos.value.length < total.value
+			const count = !pending ? n : partialMonth.value?.key === key ? partialMonth.value.count : n + '+'
+			return { month: key, items, pairStart, count }
+		})
 	})
-	const preview = ref<{items:StoryMedia[];start:number;story:Story}>()
+	const preview = ref<{ items: StoryMedia[]; start: number; current: string; story?: Story; failed?: boolean }>()
 	const total = ref(0)
 	const listSize = computed(() => tab.value === 'album' ? photos.value.length : stories.value.length)
 	const mealCount = ref<number>()
@@ -297,9 +353,16 @@
 	onUnload(() => { ticket++; mediaRevision++ })
 	let mediaRevision = 0
 	useSpaceSync({ records: async () => {
-		mediaRevision++
-		const [listed, current] = await Promise.all([load(), refreshPreview()])
-		return listed && current
+		const listed = await load()
+		if (!listed || !preview.value) return listed
+		const open = preview.value
+		const group = albums.value.find(g => g.items.some(p => p.photo.id === open.current))
+		if (!group) {
+			closePreview()
+			return true
+		}
+		open.items = group.items.map(p => p.photo)
+		return refreshPreview()
 	} })
 	onReachBottom(() => { if (!failure.value) more() })
 
@@ -312,10 +375,12 @@
 		historyCount.value = total.value = 0
 		anniversary.value = null
 		mealCount.value = undefined
+		partialMonth.value = undefined
 		photos.value = []
 		stories.value = []
 	}
 	function restart() {
+		if (tab.value === 'album' && scrolled.value) uni.pageScrollTo({ scrollTop: 0, duration: 0 })
 		resetList()
 		void load()
 	}
@@ -396,6 +461,16 @@
 			mealCount.value = meals
 			if (!append) anniversary.value = date
 			total.value = size
+			if (view === 'album' && !month.value && photos.value.length && photos.value.length < size) {
+				// 只有分页末尾的月份可能被截断。复用当月查询，补齐数量但不阻塞出图。
+				const key = beijingDate(photos.value[photos.value.length - 1].occurredAt).slice(0,7)
+				if (!append || partialMonth.value?.key !== key) {
+					partialMonth.value = undefined
+					void album(id, { ...options, month: key, limit: 1 }).then(result => {
+						if (active === ticket) partialMonth.value = { key, count: result.total }
+					}).catch(() => { /* 离线时仍显示已加载的下限。 */ })
+				}
+			}
 			loaded.value = true
 			return true
 		} catch (err) {
@@ -459,7 +534,17 @@
 		uni.removeStorageSync(key)
 		recent.value = []
 	}
-	function applyFilters(value: ArchiveFilters) {
+	function leaveAlbum(index: number) {
+		const stack = getCurrentPages()
+		if (stack[stack.length - 2]?.route !== 'pages/index/index') return home(index)
+		dinner.tab = index
+		uni.navigateBack()
+	}
+	function selectMedia(i: number) {
+		if (mediaIndex.value !== i) applyFilters({ ...filters.value, media: mediaOptions[i].id })
+	}
+	function applyFilters(value: ArchiveFilters, selectedMonth = month.value) {
+		if (tab.value === 'album') month.value = selectedMonth
 		sheet.value = false
 		filters.value = {...value}
 		if (tab.value === 'search') {
@@ -497,6 +582,15 @@
 	function record(id:string,draft=false) {
 		kitchen('record','record='+id+(draft ? '&edit=1' : ''))
 	}
+	function goBack() {
+		if (preview.value) preview.value = undefined
+		else if (sheet.value) sheet.value = false
+		else if (tab.value === 'search' && submitted.value) {
+			submitted.value = false
+			query.value = ''
+			filters.value = {}
+		} else if (getCurrentPages().length > 1) uni.navigateBack()
+	}
 	function compose() {
 		kitchen('record','day='+day.value)
 	}
@@ -522,59 +616,54 @@
 			deleting.value = false
 		}
 	}
-	let opening = false
+	function openMedia(key: string, start: number) {
+		const group = albums.value.find(g => g.month === key)
+		if (!group || preview.value) return
+		const items = group.items.map(p => p.photo)
+		preview.value = { items, start, current: items[start].id }
+		void refreshPreview()
+	}
+	function changePreview(id: string) {
+		const open = preview.value
+		if (!open || open.current === id) return
+		open.current = id
+		const selected = photos.value.find(p => p.photo.id === id)
+		if (open.story && selected?.recordId === open.story.id) return
+		open.story = undefined
+		void refreshPreview()
+	}
 	async function refreshPreview() {
 		const open = preview.value
 		if (!open) return true
-		const revision = mediaRevision
+		const photo = photos.value.find(p => p.photo.id === open.current)
+		if (!photo) return false
+		open.failed = false
+		const revision = ++mediaRevision
 		try {
-			const story = await detail(scope.value, open.story.id)
+			const story = await detail(scope.value, photo.recordId)
 			if (revision !== mediaRevision || preview.value !== open) return true
-			const items = story.views.flatMap(v => v.photos)
-			if (items.length) preview.value = { story, items, start: 0 }
-			else preview.value = undefined
+			if (!story.views.some(v => v.photos.some(m => m.id === open.current))) {
+				preview.value = undefined
+				uni.showToast({ title: '这项内容已移除', icon: 'none' })
+				return load()
+			}
+			open.story = story
 			return true
 		} catch (err) {
 			if (revision !== mediaRevision || preview.value !== open) return true
-			// 暂时断线不等于媒体被撤回；保留预览和游标，重连后再次核对。
-			if (!(err instanceof ApiError) || (err.status !== 404 && err.status !== 401)) return false
+			if (!(err instanceof ApiError) || (err.status !== 404 && err.status !== 401)) {
+				open.failed = !open.story
+				return false
+			}
 			preview.value = undefined
 			if (err.code === 'couple_not_found') space.update(null)
+			else void load()
 			return true
-		}
-	}
-	async function openMedia(photo:Photo) {
-		if (opening) return
-		const id = scope.value
-		const revision = mediaRevision
-		opening = true
-		let errorText = ''
-		uni.showLoading({title:'打开中',mask:true})
-		try {
-			const story = await detail(id,photo.recordId)
-			if (id !== scope.value) return
-			if (revision !== mediaRevision) throw new Error('相册已更新，请重新打开')
-			const items = story.views.flatMap(v => v.photos)
-			const start = items.findIndex(m => m.id === photo.photo.id)
-			if (start < 0) {
-				void load()
-				throw new Error(photo.photo.kind === 'video' ? '视频已移除' : '照片已移除')
-			}
-			preview.value = {items,start,story}
-		} catch (err) {
-			if (err instanceof ApiError && err.code === 'record_not_found') {
-				errorText = '这条记录已被移除'
-				if (id === scope.value) void load()
-			} else errorText = message(err)
-		} finally {
-			opening = false
-			uni.hideLoading()
-			if (id === scope.value && errorText) uni.showToast({title:errorText,icon:'none'})
 		}
 	}
 	function favorite(id:string,value:boolean) {
 		for (const photo of photos.value) if (photo.recordId === id) photo.favorite = value
-		if (preview.value?.story.id === id) preview.value.story.favorite = value
+		if (preview.value?.story?.id === id) preview.value.story.favorite = value
 	}
 	function closePreview() {
 		preview.value = undefined
@@ -629,7 +718,7 @@
 	const empty = computed(() => {
 		const base = kitchenArt + 'archive-'
 		const art = base + (tab.value === 'album' ? 'album' : tab.value === 'search' ? 'search' : 'day') + '.png'
-		if (chips.value.length) return {art,text:'没有符合筛选条件的内容',action:'清除筛选'}
+		if (chips.value.length || filters.value.media) return {art,text:'没有符合筛选条件的内容',action:'清除筛选'}
 		if (tab.value === 'album') return month.value ? {art,text:'这个月还没有照片或视频',action:'查看全部月份'}
 			: {art,text:'还没有共同的照片或视频',action:'记录第一刻'}
 		if (tab.value === 'calendar') return {art,text:'这一天还没有记录',action:day.value === today.value ? '记录今天' : '补记这一天'}
@@ -638,7 +727,7 @@
 		return query.value ? {art,text:'没有找到相关记录',action:'换个关键词'} : {art,text:'还没有记录',action:'写记录'}
 	})
 	async function resolveEmpty() {
-		if (chips.value.length) return applyFilters({})
+		if (chips.value.length || filters.value.media) return applyFilters({})
 		if (tab.value === 'album' && month.value) return setMonth('')
 		if (tab.value === 'memories') return archive('calendar',day.value)
 		if (tab.value === 'search' && query.value) {
@@ -658,8 +747,17 @@
 </script>
 
 <style scoped>
+	@import '@/styles/journal.css';
 	.life.archive { --ink: #18181b; --quiet: #71717a; background: var(--page-glow); }
 	.page-body { padding: 12px 16px calc(32px + var(--safe)); }
+	.life.album-page { position: relative; background: var(--color-background); }
+	.album-page.themed-top { background: linear-gradient(180deg, var(--sky), var(--tint) 128px, var(--color-background) 340px); }
+	.album-page .journal-sky {
+		-webkit-mask-image: linear-gradient(#000 0%, #000a 95px, transparent 246px);
+		mask-image: linear-gradient(#000 0%, #000a 95px, transparent 246px);
+	}
+	.album-nav { position: sticky; top: 0; z-index: 5; }
+	.album-page .page-body { position: relative; padding: 12px 10px calc(100px + var(--safe)); }
 	.archive .full { width: 100%; gap: 6px; margin: 8px auto; font-size: 14px; }
 	.archive .secondary { font-size: 13px; font-weight: 400; color: var(--quiet); }
 	.archive .notice { margin: 36px 0; }
@@ -689,26 +787,50 @@
 	.toolbar .heading { font-size: 18px; gap: 6px; }
 	.toolbar .accent { font-size: 13px; }
 	.archive .filter-button { min-height: 44px; padding: 0 15px; border-radius: 24px; gap: 6px; background: white; font-size: 14px; flex: none; }
-	.count { margin: -6px 0 4px; }
-	.count .link { gap: 4px; }
 	.month-label { margin: 18px 0 10px; }
-	.album-group .month-label { min-height: 44px; margin: 4px 0; gap: 4px; }
-	.count + .album-group .month-label { margin-top: -8px; }
-	.mosaic {
-		display: grid;
-		grid-template-columns: repeat(3,minmax(0,1fr));
-		grid-auto-rows: min(calc((100vw - 40px) / 3),146px);
-		gap: 4px;
+	.album-controls { padding: 0 2px; color: #344159; margin-top: -7px; }
+	.media-picker { position: relative; box-sizing: border-box; width: 56%; height: 34px; padding: 0 3px; border-radius: 24px; background: #e7edf6e0; }
+	.media-picker .indicator {
+		position: absolute; left: 3px; top: 3px; width: calc((100% - 6px) / 3); height: 28px;
+		border-radius: 18px; background: #fff; box-shadow: 0 1px 4px #132f5909;
+		transition: transform 240ms var(--out);
 	}
-	.mosaic.single { grid-template-columns: 1fr; grid-auto-rows: min(58vw, 268px); }
-	.mosaic.pair { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: min(38vw,172px); }
-	.mosaic .asset { position: relative; overflow: hidden; border-radius: 12px; width: 100%; height: 100%; background: #e6ebf2; }
-	.mosaic.featured .asset:first-child { grid-column: span 2; grid-row: span 2; border-radius: 16px; }
-	.mosaic.single .asset { border-radius: 20px; }
+	.album-page .media-type { position: relative; flex: 1; font-size: 14px; height: 44px; transition: color 160ms ease; }
+	.album-page .media-type.selected { color: var(--accent); font-weight: 600; }
+	.album-actions .divider { width: 1px; height: 15px; background: #a5b4ca; margin: 0 4px; }
+	.album-page .refine { padding: 0 3px 0 11px; font-size: 14px; gap: 5px; }
+	.album-actions button:active, .month-label:active { opacity: .55; }
+	.album-page .active-filters { margin: 6px 2px; }
+	.month-row, .month-selection { margin: 0 2px 2px; }
+	.album-group + .album-group { margin-top: 6px; }
+	.album-page .month-label { gap: 5px; margin: 0; min-height: 44px; font-size: 18px; font-weight: 700; color: #10192d; }
+	.album-page .amount { font-variant-numeric: tabular-nums; font-weight: 400; color: #657187; font-size: 13px; }
+	.mosaic {
+		display: grid; gap: 4px; margin-inline: -2px;
+		grid-template-columns: repeat(6,minmax(0,1fr));
+		grid-auto-rows: min(calc((100vw - 24px) / 3),152px);
+	}
+	.mosaic.single { grid-auto-rows: min(56vw,268px); }
+	.mosaic .asset {
+		position: relative; overflow: hidden; grid-column: span 2; border-radius: 9px; width: 100%; height: 100%;
+		background: #e6ebf2; transition: transform 150ms var(--out), opacity 150ms ease;
+	}
+	.mosaic .asset.pressed { transform: scale(.975); opacity: .8; }
+	.mosaic.featured .asset:first-child { grid-column: span 4; grid-row: span 2; }
+	.mosaic .asset.wide { grid-column: span 3; }
+	.mosaic.single .asset { grid-column: span 6; border-radius: 12px; }
+	.mosaic.loading-grid { margin-top: 46px; }
+	.month-selection + .mosaic.loading-grid { margin-top: 0; }
 	.mosaic .placeholder { animation: album-pulse 1.2s ease-in-out infinite alternate; }
 	@keyframes album-pulse { to { opacity: .45; } }
-	.flag { position: absolute; top: 7px; right: 6px; filter: drop-shadow(0 1px 4px #0008); }
+	.flag { position: absolute; top: 7px; right: 6px; filter: drop-shadow(0 1px 4px #0005); }
 	.duration { position: absolute; bottom: 6px; right: 6px; background: #11192a88; border-radius: 14px; color: white; font-size: 12px; gap: 2px; padding: 2px 7px 2px 4px; }
+	.asset .duration { right: 0; bottom: 0; left: 0; padding: 18px 7px 6px; justify-content: flex-end; font-weight: 600; background: linear-gradient(transparent,#09172970); border-radius: 0; text-shadow: 0 1px 2px #0005; }
+	@media (max-width: 355px) {
+		.media-picker { width: 51%; }
+		.album-actions .divider { margin: 0 1px; }
+		.album-page .refine { padding-left: 6px; }
+	}
 	.story { margin-bottom: 12px; }
 	.archive .summary { width: 100%; padding: 14px; gap: 13px; }
 	.cover { position: relative; width: 94px; height: 98px; overflow: hidden; border-radius: 16px; background: #edf1f6; flex: none; }

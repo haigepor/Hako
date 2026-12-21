@@ -1,7 +1,7 @@
 <template>
-	<view class="life legal" :style="{ '--accent': theme.accent, '--sky': theme.sky, '--wash': theme.accent + '0d' }">
+	<view class="life legal" :style="{ '--accent': theme.accent, '--tint': theme.tint, '--sky': theme.sky, '--wash': theme.tint }">
 		<hako-header :title="scrolled ? doc.title : ''" :raised="scrolled" />
-		<scroll-view class="reader" scroll-y :show-scrollbar="false" :scroll-into-view="anchor"
+		<scroll-view class="reader" scroll-y scroll-with-animation :show-scrollbar="false" :scroll-into-view="anchor"
 			@scroll="scrolled = $event.detail.scrollTop > 80">
 			<view id="start" class="paper">
 				<view class="cover between">
@@ -40,7 +40,7 @@
 			</view>
 		</scroll-view>
 		<view class="toolbar row">
-			<button class="contents center" hover-class="none" @click="showContents = true">
+			<button class="toc-btn center" hover-class="none" @click="showContents = true">
 				<hako-icon name="bars" :size="20" />目录
 			</button>
 			<button class="pill fill switch-doc" hover-class="none" @click="account('legal', isPrivacy ? '' : 'type=privacy', true)">
@@ -115,7 +115,7 @@
 		background: white; box-shadow: 0 -3px 18px #1d263309; gap: 12px;
 		padding: 10px 16px max(12px, env(safe-area-inset-bottom));
 	}
-	.toolbar .contents { gap: 6px; border-radius: 24px; width: 31%; height: 46px; background: #f2f3f5; font-weight: 600; }
+	.toolbar .toc-btn { gap: 6px; border-radius: 24px; width: 31%; height: 46px; background: #f2f3f5; font-weight: 600; }
 	.toolbar .switch-doc { height: 46px; font-size: 15px; }
 	.legal .chapter-link { width: 100%; min-height: 51px; font-size: 16px; }
 	@media (max-width: 350px) {

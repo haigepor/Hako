@@ -17,7 +17,7 @@
 			<button hover-class="none" class="panel center photo" @click="choosing = true">
 				<image v-if="photo" :src="photo" mode="aspectFill" />
 				<template v-else>
-					<image class="camera" src="/static/life/diary.png" mode="aspectFit" />
+					<image class="camera" :src="artwork + 'life/diary.webp'" mode="aspectFit" />
 					<view class="row"><hako-icon name="add" :color="theme.accent" :size="18" />{{ dateLink ? '添加今天的照片' : '添加晚餐照片' }}</view>
 				</template>
 			</button>
@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-	import { kitchenArt } from '@/utils/artwork'
+	import { artwork, kitchenArt } from '@/utils/artwork'
 	import { computed, ref } from 'vue'
 	import HakoGallery from '@/components/hako-gallery/hako-gallery.vue'
 	import { useSpace } from '@/stores/space'
@@ -69,7 +69,7 @@
 	function pick(source: 'album' | 'camera') {
 		choosing.value = false
 		if (space.demo) { photo.value = kitchenArt + 'meal.jpg'; return }
-		uni.chooseImage({ count: 1, sourceType: [source], sizeType: ['compressed'], success: res => { photo.value = res.tempFilePaths[0] } })
+		uni.chooseImage({ count: 1, sourceType: [source], sizeType: ['original', 'compressed'], success: res => { photo.value = res.tempFilePaths[0] } })
 	}
 	const preview = ref('')
 	function save() {
@@ -81,7 +81,7 @@
 		store.memories.unshift({
 			dishes: linked.value.map(dish => dish.id),
 			title: title.value.trim() || '两个人的晚餐',
-			photo: photo.value || cover || '/static/life/morning.jpg',
+			photo: photo.value || cover || artwork + 'life/morning.webp',
 			time: '今天 ' + new Date().toTimeString().slice(0, 5)
 		})
 		saved.value = store.memories[0]

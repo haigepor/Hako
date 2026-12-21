@@ -1,5 +1,5 @@
 <template>
-	<view class="life travel" :style="{ '--accent': theme.accent }">
+	<view class="life travel" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view class="travel-header"><hako-header title="我的收藏" :raised="scrolled" /></view>
 		<view class="content">
 			<travel-prompt v-if="!auth.signedIn" image="hearts" title="登录后查看收藏的旅行笔记" action="去登录" @press="account('login','resume=1')" />

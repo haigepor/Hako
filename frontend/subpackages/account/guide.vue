@@ -1,6 +1,6 @@
 <template>
-	<view class="life guide" :style="{ '--accent': theme.accent }">
-		<hako-header title="Hako" intercept @back="jump('choose')" />
+	<view class="life guide" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
+		<hako-header title="Hako" />
 		<view class="body">
 			<view class="title">两个人的日常</view>
 			<button hover-class="none" class="banner" @click="jump('choose')">
@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+	import { computed } from 'vue'
 	import { artwork } from '@/utils/artwork'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
@@ -33,18 +34,18 @@
 	const { theme } = useTheme()
 	const auth = useAuthStore()
 	const space = useSpace()
-	const groups = [
+	const groups = computed(() => [
 		[
-			{ label: '首页', route: 'home', icon: 'heart', color: '#e84c69' }, { label: '我的', route: 'mine', icon: 'user', color: '#006fee' },
+			{ label: '首页', route: 'home', icon: 'heart', color: '#e84c69' }, { label: '我的', route: 'mine', icon: 'user', color: theme.value.accent },
 			{ label: '登录与注册', route: 'login', icon: 'lock', color: '#8752d9' }, { label: '邀请另一半', route: 'space', icon: 'chat', color: '#19835e' }
 		],
 		[
 			{ label: '今晚菜单', route: 'menu', icon: 'pot', color: '#bf6327' }, { label: '买菜清单', route: 'shopping', icon: 'cart', color: '#19835e' },
-			{ label: '记录这顿饭', route: 'record', icon: 'camera', color: '#006fee' }, { label: '账号与安全', route: 'security', icon: 'shield', color: '#8752d9' }
+			{ label: '记录这顿饭', route: 'record', icon: 'camera', color: theme.value.accent }, { label: '账号与安全', route: 'security', icon: 'shield', color: '#8752d9' }
 		]
-	] as const
+	] as const)
 
-	function jump(route: (typeof groups)[number][number]['route'] | 'choose') {
+	function jump(route: (typeof groups.value)[number][number]['route'] | 'choose') {
 		if (auth.hasSession || auth.busy) { uni.showToast({ title: '请先退出真实账号再预览', icon: 'none' }); return }
 		space.preview(route === 'login' ? 'guest' : route === 'space' ? 'single' : 'paired')
 		if (route === 'home' || route === 'mine') home(route === 'home' ? 0 : 3)

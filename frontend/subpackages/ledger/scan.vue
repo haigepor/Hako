@@ -286,12 +286,13 @@
 	.photos { gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 	.payer { max-width: 64%; gap: 4px; }
 	.opt + .opt,.result + .result { border-top: 1px solid var(--line); }
-	.body .footer { padding: 12px 16px max(20px,env(safe-area-inset-bottom)); background: #f8fbfffa; border-top: 1px solid #e9eef6; }
+	.body .footer { padding: 12px 16px max(20px,env(safe-area-inset-bottom)); background: #fffffff7; border-top: 1px solid #e4e4e7; }
 	.options { padding: 16px; margin-bottom: 12px; }
 	.body .heading { margin: 8px 0; }
 	.options .opt { width: 100%; height: 54px; font-weight: 600; }
 	.pickers { margin-top: 16px; gap: 10px; }
-	.pickers button { background: #e3f0ff; min-height: 114px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; border-radius: 16px; font-weight: 600; }
+	.pickers button { background: var(--tint); min-height: 114px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; border-radius: 16px; font-weight: 600; transition: transform 140ms var(--out), opacity 140ms ease; }
+	.pickers button:active { transform: scale(.97); opacity: .9; }
 	.pickers button + button { background: #e3faf5; }
 	.grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
 	.shot { height: 115px; position: relative; border-radius: 14px; background: white; }
@@ -320,7 +321,7 @@
 	.price { font-size: 18px; font-weight: 700; }
 	.breakdown { margin: 0 16px; border-top: 1px dashed #d7e0ed; padding-top: 8px; font-variant-numeric: tabular-nums; }
 	.product { gap: 10px; min-height: 40px; overflow-wrap: anywhere; }
-	.category { font-size: 13px; padding: 4px 8px; border-radius: 9px; color: #4b607a; background: #f0f5fb; }
+	.category { flex-shrink: 0; white-space: nowrap; font-size: 13px; padding: 4px 8px; border-radius: 9px; color: #4b607a; background: #f0f5fb; }
 	.subtotal,.reduction { padding: 6px 0; font-size: 14px; }
 	.reduction { color: #087661; }
 	.result-link { width: 100%; border-top: 1px solid var(--line); margin-top: 8px; min-height: 50px; gap: 6px; }

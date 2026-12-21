@@ -75,5 +75,5 @@ export function recipePhotos(dish: Dish) {
 	if (!recipes[dish.id] || !dish.photo.startsWith(artwork + 'life/')) return [dish.photo]
 	if (dish.id !== 'wings') return [kitchenArt + dish.id + '.jpg']
 	const keys = ['cover', 'closeup', 'table']
-	return keys.map(key => '/subpackages/kitchen/static/' + key + '.jpg')
+	return keys.map(key => kitchenArt + key + '.jpg')
 }

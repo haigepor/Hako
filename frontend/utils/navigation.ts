@@ -14,7 +14,7 @@ export function home(tab = 3) {
 
 export function back() {
 	if (getCurrentPages().length > 1) uni.navigateBack()
-	else home()
+	else home(useDinner().tab ?? 0)
 }
 
 export function kitchen(page: 'choose' | 'menu' | 'archive' | 'record' | 'shopping' | 'search' | 'recipes' | 'dish' | 'manage' | 'categories', query = '') {
@@ -32,7 +32,7 @@ export function kitchen(page: 'choose' | 'menu' | 'archive' | 'record' | 'shoppi
 
 export function personal(section: string) {
 	if (section === 'space' || section === 'account') {
-		if (!useSpace().signedIn) return account('login')
+		if (!useSpace().signedIn) return account('login', 'resume=1')
 		return account(section === 'space' ? 'space' : 'security')
 	}
 	const page = section === 'appearance' ? 'appearance' : 'personal?section=' + section
@@ -43,7 +43,7 @@ export function choosePhoto(done: (path: string) => void, options: Pick<UniNames
 	uni.chooseImage({
 		...options,
 		count: 1,
-		sizeType: ['compressed'],
+		sizeType: ['original', 'compressed'],
 		success: res => done(res.tempFilePaths[0])
 	})
 }

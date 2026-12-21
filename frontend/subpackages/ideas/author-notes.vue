@@ -24,13 +24,17 @@
 	const limit = ref(props.exclude ? 4 : 30)
 	const posts = computed(() => items.value.filter(item => item.id !== props.exclude))
 	const visible = computed(() => posts.value.slice(0, limit.value))
-	function next() {
-		if (limit.value >= posts.value.length) void load()
-		limit.value += 30
+	async function next() {
+		if (limit.value < posts.value.length) {
+			limit.value += 30
+			return
+		}
+		await load()
+		if (!failed.value) limit.value += 30
 	}
 	onMounted(load)
 </script>
 <style scoped>
 	.heading { margin-bottom: 12px; }
-	button.touch { width: 100%; }
+	.touch { width: 100%; }
 </style>

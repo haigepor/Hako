@@ -1,5 +1,5 @@
 <template>
-	<view class="journey-nav floating-nav" :style="{ '--accent': theme.accent }">
+	<view class="journey-nav floating-nav" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<button v-for="tab in tabs" :key="tab.id" class="tab" :class="{ chosen: active === tab.id }"
 			:aria-selected="active === tab.id" hover-class="none" @click="emit('change', tab.id)">
 			<hako-icon :name="tab.icon" :color="active === tab.id ? theme.accent : '#384459'" :size="23" />
@@ -13,7 +13,6 @@
 	import { useTheme } from '@/composables/useTheme'
 	const { theme } = useTheme()
 	const tabs = [
-		{ id: 'dates', label: '纪念日', icon: 'calendar' },
 		{ id: 'discover', label: '发现', icon: 'globe' },
 		{ id: 'map', label: '地图', icon: 'map' },
 		{ id: 'trips', label: '行程', icon: 'case' }

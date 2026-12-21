@@ -1,12 +1,12 @@
 <template>
-	<view class="travel atlas" :style="{ '--accent': theme.accent }">
+	<view class="travel atlas" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view class="map-frame">
 			<atlas-canvas :center="summary.center" :panel="panel" :inset="inset" :spots="points" :selected="selected" :chosen="chosen"
 				:route="line" :fit-key="fitKey" :saved="mode === 'saved' && !term" @select="select"
 				@toggle-saved="change(mode === 'saved' && !term ? 'all' : 'saved')" />
 			<view class="floating" :class="{ raised: scrolled }" :style="{ paddingTop: top+'px' }">
 				<view class="row toolbar" :style="{ paddingRight: toolbarRight + 'px' }">
-					<button hover-class="none" class="center back" aria-label="返回" @click="emit('back')"><hako-icon name="back" :size="21" /></button>
+					<button hover-class="none" class="center back" aria-label="返回" @click="handleBack"><hako-icon name="back" :size="21" /></button>
 					<view class="row query grow">
 						<hako-icon name="search" :size="17" color="#687381" />
 						<input v-model="query" class="grow" maxlength="40" placeholder="搜索图内地点" confirm-type="search" @focus="returnToMap" />
@@ -14,7 +14,7 @@
 					</view>
 				</view>
 			</view>
-			<scroll-view v-if="layers.length > 1" scroll-x class="layers" :style="{ top: top + 44 + 'px' }"
+			<scroll-view v-if="!current && layers.length > 1" scroll-x class="layers" :style="{ top: top + 44 + 'px' }"
 				:show-scrollbar="false" :scroll-into-view="mode==='all' ? 'start' : 'layer-'+mode">
 				<view id="start" class="spacer" /><button hover-class="none" v-for="layer in layers" :key="layer.id" :id="'layer-'+layer.id" class="layer" :aria-selected="!term && mode===layer.id"
 					:class="{ active: !term && mode===layer.id }" @click="change(layer.id)">{{ layer.name }}</button>
@@ -23,25 +23,33 @@
 		<view class="tray" :class="[panel,{ overview:!current, route:planning && !current }]">
 			<view @touchstart="startY = $event.touches[0].clientY" @touchend="swipe($event.changedTouches[0].clientY)">
 				<button hover-class="none" class="center grip" :aria-label="panel === 'closed' ? '显示地点' : '收起地点'" @click="togglePanel"><view /></button>
-				<view class="between title-row" :class="{ focused:!!current }">
-					<view v-if="current" class="row grow focus-copy">
-						<image v-if="detailPhoto" :key="detailPhoto" :src="detailPhoto" class="thumb" mode="aspectFill" @error="photoFailed" />
-						<view v-else class="center category-icon" :style="{ backgroundColor:symbol(current).color+'18' }">
-							<hako-icon :name="symbol(current).icon" :color="symbol(current).color" :size="24" />
+				<view v-if="current" class="editorial-head">
+					<view class="between focus-eyebrow">
+						<view class="row grow eyebrow-left">
+							<hako-icon :name="symbol(current).icon" :size="13" :color="symbol(current).color" />
+							<text class="eyebrow-text ellipsis">{{ locationText }}</text>
+							<text v-if="status(current)" class="wish-badge" :style="{ backgroundColor: theme.accent + '14', color: theme.accent }">{{ status(current) }}</text>
 						</view>
-						<view class="grow">
-							<view class="strong focus-name">{{ current.place.name }}</view>
-							<view class="hint ellipsis">{{ locationText }}</view>
+						<view class="row eyebrow-right">
+							<button hover-class="none" class="row locate-link" :style="{ color: theme.accent }" @click="openLocation(current.place)">
+								<hako-icon name="pin" :size="13" :color="theme.accent" />位置
+							</button>
+							<button hover-class="none" class="center close-place" aria-label="关闭地点详情" @click="select(0)">
+								<view class="center close-place-box"><hako-icon name="x" :size="15" color="#52525b" /></view>
+							</button>
 						</view>
 					</view>
-					<button hover-class="none" v-else class="row touch grow" @click="panel = panel === 'expanded' ? 'preview' : 'expanded'">
+					<view class="focus-name">{{ current.place.name }}</view>
+					<view v-if="tipTags.length" class="row tip-tags">
+						<text v-for="tag in tipTags" :key="tag" class="tip-tag">{{ tag }}</text>
+					</view>
+				</view>
+				<view v-else class="between title-row">
+					<button hover-class="none" class="row touch grow" @click="panel = panel === 'expanded' ? 'preview' : 'expanded'">
 						<text class="strong ellipsis">{{ caption }}</text><text class="hint" :class="{ total:planning }">{{ points.length }} {{ line.length || planning ? '站' : '处' }}</text>
 						<view :class="{ flipped:panel !== 'expanded' }" class="center"><hako-icon name="down" :size="14" color="#6d7886" /></view>
 					</button>
-					<button hover-class="none" v-if="current" class="center touch close-place" aria-label="关闭地点详情" @click="select(0)">
-						<view class="center"><hako-icon name="x" :size="17" color="#52525b" /></view>
-					</button>
-					<button hover-class="none" v-else-if="term" class="row touch accent small basket" @click="citySearch = true"><hako-icon name="search" :color="theme.accent" :size="16" />搜全城</button>
+					<button hover-class="none" v-if="term" class="row touch accent small basket" @click="citySearch = true"><hako-icon name="search" :color="theme.accent" :size="16" />搜全城</button>
 					<button hover-class="none" v-else-if="!planning || panel === 'closed'" class="row touch accent small basket" @click="change(planning ? 'all' : 'plan')">
 						<hako-icon :name="planning ? 'map' : 'case'" :size="17" :color="theme.accent" />
 						{{ planning ? '继续选点' : '我的路线' }}<text v-if="!planning && chosen.length" class="center count">{{ chosen.length }}</text>
@@ -51,36 +59,75 @@
 			</view>
 			<button hover-class="none" v-if="failed" class="hint accent touch" @click="emit('refresh')">收藏同步失败，点此刷新</button>
 			<template v-if="current">
-				<scroll-view v-if="current.tips.length || status(current)" scroll-y class="detail">
-					<view v-if="status(current)" class="small accent">{{ status(current) }}</view>
-					<view v-for="tip in current.tips" :key="tip" class="tip">{{ tip }}</view>
+				<view v-if="detailPhoto" class="hero-photo-wrap" @click="previewDetail">
+					<image :key="detailPhoto" :src="detailPhoto" class="hero-photo" mode="aspectFill" @error="photoFailed" />
+				</view>
+				<scroll-view v-if="extraTips.length" scroll-y class="detail">
+					<view v-for="tip in extraTips" :key="tip" class="tip">{{ tip }}</view>
 				</scroll-view>
-				<button hover-class="none" class="row touch arrangement" :disabled="syncingNotes" @click="editNote">
-					<hako-icon name="edit" :size="17" color="#52525b" />
-					<text class="grow ellipsis">{{ notesFailed ? '同步失败，重试' : syncingNotes ? '正在同步安排' : arrangement?.note || (arrangement ? '编辑安排' : '添加备注与安排') }}</text>
-					<view v-if="arrangement && !notesFailed && !syncingNotes" class="row visit">
-						<hako-icon name="time" :size="16" color="#60616d" />{{ visitTime }}
+				<button hover-class="none" class="arrangement-card" :class="{ filled: !!(arrangement && !notesFailed && !syncingNotes) }" :disabled="syncingNotes" @click="editNote">
+					<view class="between arrangement-head">
+						<view class="row arrangement-title">
+							<view class="center arrangement-icon" :style="{ backgroundColor: arrangement ? theme.accent + '14' : '#f1f0ec' }">
+								<hako-icon name="time" :size="14" :color="arrangement ? theme.accent : '#71717a'" />
+							</view>
+							<text class="strong">{{ notesFailed ? '安排同步失败' : syncingNotes ? '正在同步安排…' : arrangement ? '时间与备注' : '添加时间与地点备注' }}</text>
+						</view>
+						<view class="row arrangement-cta" :style="{ color: theme.accent }">
+							<text>{{ notesFailed ? '重试' : arrangement ? '编辑' : '去填写' }}</text>
+							<hako-icon name="next" :size="13" :color="theme.accent" />
+						</view>
 					</view>
-					<hako-icon name="next" :size="15" color="#8c909b" />
+					<template v-if="arrangement && !notesFailed && !syncingNotes">
+						<view v-if="visitTime" class="row arrangement-badges">
+							<view v-if="arrangement.at" class="row time-chip" :style="{ backgroundColor: theme.accent + '12', color: theme.accent }">
+								<hako-icon name="time" :size="12" :color="theme.accent" />
+								<text>{{ arrangement.at }}</text>
+							</view>
+							<view class="row stay-chip">
+								<text>停留 {{ stay(arrangement.minutes) }}</text>
+							</view>
+						</view>
+						<view v-if="arrangement.note" class="arrangement-memo">{{ arrangement.note }}</view>
+					</template>
+					<view v-else-if="!notesFailed && !syncingNotes" class="arrangement-empty">记录预约时间、预计停留、拍照机位或避坑提醒</view>
 				</button>
 				<view class="row actions spot-actions">
-					<button hover-class="none" class="center touch shortcut" :aria-label="marked(current,true) ? '取消想去' : '想去'" :aria-pressed="marked(current,true)" :class="{ accent:marked(current,true) }" :disabled="busy || failed" @click="emit('wish',current.place)">
-						<hako-icon :name="marked(current,true) ? 'bookmarkOn' : 'bookmark'" :color="marked(current,true) ? theme.accent : '#474f5f'" :size="21" />
-						想去
+					<button hover-class="none" class="center touch shortcut" :aria-label="marked(current,true) ? '取消想去' : '想去'" :aria-pressed="marked(current,true)" :class="{ accent:marked(current,true) }" :style="marked(current,true) ? { borderColor: theme.accent + '66', backgroundColor: theme.accent + '0d', color: theme.accent } : undefined" :disabled="busy || failed" @click="emit('wish',current.place)">
+						<hako-icon :name="marked(current,true) ? 'bookmarkOn' : 'bookmark'" :color="marked(current,true) ? theme.accent : '#3f3f46'" :size="17" />
+						<text>{{ marked(current,true) ? '已想去' : '想去' }}</text>
 					</button>
-					<button hover-class="none" class="pill grow calendar" :style="{ backgroundColor:theme.accent+'12', color:theme.accent }" :disabled="syncingNotes" @click="save([current])">
-						加入行程
+					<button hover-class="none" class="center grow calendar-btn" :disabled="syncingNotes" @click="save([current])">
+						<hako-icon name="calendar" :size="16" color="#18181b" />
+						<text>加入行程</text>
 					</button>
-					<button hover-class="none" v-if="chosen.includes(selected) && !planning" class="pill grow choose" @click="change('plan')">
-						查看路线<text class="center count">{{ chosen.length }}</text>
+					<button hover-class="none" v-if="chosen.includes(selected) && !planning" class="center grow choose-btn" @click="change('plan')">
+						看路线<text class="center count">{{ chosen.length }}</text>
 					</button>
-					<button hover-class="none" v-else class="pill grow choose" :class="{ removing:planning }" :disabled="syncingNotes" @click="pick(current)">
-						<hako-icon :name="planning ? 'minus' : 'add'" :color="planning ? '#53535b' : '#fff'" :size="17" />
+					<button hover-class="none" v-else class="center grow choose-btn" :class="{ removing:planning }" :disabled="syncingNotes" @click="pick(current)">
+						<hako-icon :name="planning ? 'minus' : 'add'" :color="planning ? '#52525b' : '#fff'" :size="16" />
 						{{ planning ? '移出路线' : '加入路线' }}
 					</button>
 				</view>
+				<button hover-class="none" class="between notes-jump" @click="showNotes">
+					<view class="row notes-jump-copy">
+						<hako-icon name="book" :size="14" :color="theme.accent" />
+						<text class="notes-jump-text">下滑查看「{{ current.place.name }}」相关攻略与笔记</text>
+					</view>
+					<hako-icon name="down" :size="13" color="#a1a1aa" />
+				</button>
 			</template>
 			<template v-else-if="panel !== 'closed'">
+				<button hover-class="none" v-if="chosen.length && !planning && !term" class="between route-dock" :style="{ backgroundColor: theme.accent + '10', borderColor: theme.accent + '28' }" @click="change('plan')">
+					<view class="row route-dock-copy">
+						<view class="center dock-badge" :style="{ backgroundColor: theme.accent }">{{ chosen.length }}</view>
+						<text class="strong">已选 {{ chosen.length }} 站路线草稿</text>
+					</view>
+					<view class="row dock-go" :style="{ color: theme.accent }">
+						<text>查看并排行程</text>
+						<hako-icon name="next" :size="14" :color="theme.accent" />
+					</view>
+				</button>
 				<scroll-view v-if="dayPlan" scroll-x :show-scrollbar="false" class="dates">
 					<button hover-class="none" v-for="(_,i) in atlas.days" :key="i" class="day" :class="{ blue:i===day }" @click="switchDay(i)">第{{ i+1 }}天</button>
 				</scroll-view>
@@ -92,9 +139,10 @@
 						<button hover-class="none" class="row grow place" @click="select(spot.id)">
 							<view v-if="line.length" class="number center">{{ i+1 }}</view>
 							<template v-if="planning || !line.length">
-								<image v-if="spot.photo && !broken[spot.id]" class="thumb" :src="spot.photo" mode="aspectFill" lazy-load @error="broken[spot.id] = true" />
-								<view v-else class="center thumb" :style="{ backgroundColor: symbol(spot).color+'18' }">
-									<hako-icon :name="symbol(spot).icon" :size="22" :color="symbol(spot).color" />
+								<image v-if="spotPhoto(spot)" class="thumb spot-photo" :src="spotPhoto(spot)" mode="aspectFill" lazy-load @error="markBroken(spot.id)" />
+								<view v-else class="center thumb spot-fallback">
+									<text class="fallback-idx">{{ String(i + 1).padStart(2, '0') }}</text>
+									<hako-icon :name="symbol(spot).icon" :size="18" :color="symbol(spot).color" />
 								</view>
 							</template>
 							<view class="grow">
@@ -141,7 +189,7 @@
 		</hako-sheet>
 	</view>
 	<spot-notes :city-id="summary.cityId" :city="summary.city" :map-id="summary.id"
-		:topic="topic" :name="current?.place.name" :tag="current?.tag" @cover="noteCover = $event" />
+		:topic="topic" :name="current?.place.name" :tag="current?.tag" @cover="onNoteCover" @notes="ingestCovers" />
 </template>
 
 <script setup lang="ts">
@@ -153,12 +201,13 @@
 	import StopFields from './stop-fields.vue'
 	import { useStopNotes } from './stop-notes'
 	import type { Board, Place, Day, Stop } from './api'
+	import type { Note } from './discover'
 	import SpotMatches from './spot-matches.vue'
 	import SpotNotes from './spot-notes.vue'
 	import { symbol } from './atlas-geometry'
 	import AtlasCanvas from './atlas-canvas.vue'
 	import { art, placeKey, stop, stay, emptyDay } from './guide'
-	import { toast } from './actions'
+	import { openLocation, toast } from './actions'
 
 	const props = defineProps({
 		summary:{ type:Object as PropType<MapSummary>, required:true },
@@ -211,8 +260,52 @@
 	const panel = ref<'closed'|'preview'|'expanded'>('preview')
 	const startY = ref(0)
 	const broken = ref<Record<number,boolean>>({})
+	const matchedCovers = ref<Record<number,string>>({})
 	const noteCover = ref('')
-	const detailPhoto = computed(() => current.value?.photo && !broken.value[selected.value] ? current.value.photo : noteCover.value)
+	function onNoteCover(url: string) {
+		noteCover.value = url
+		if (url && selected.value && !matchedCovers.value[selected.value]) {
+			matchedCovers.value = { ...matchedCovers.value, [selected.value]: url }
+		}
+	}
+	function ingestCovers(notes: Note[]) {
+		if (!notes.length) return
+		const updates: Record<number, string> = {}
+		let changed = false
+		for (const spot of props.atlas.spots) {
+			if (spot.photo || matchedCovers.value[spot.id]) continue
+			const key = spot.place.name.split('·')[0].trim()
+			if (key.length < 2) continue
+			const hit = notes.find(n => n.cover && (n.title.includes(key) || n.location.split(/[,，]/)[0].includes(key)))
+			if (hit?.cover) {
+				updates[spot.id] = hit.cover
+				changed = true
+			}
+		}
+		if (changed) matchedCovers.value = { ...matchedCovers.value, ...updates }
+	}
+	function spotPhoto(spot: Spot) {
+		if (broken.value[spot.id]) return ''
+		return spot.photo || matchedCovers.value[spot.id] || ''
+	}
+	function markBroken(id: number) {
+		broken.value[id] = true
+	}
+	const detailPhoto = computed(() => {
+		const id = selected.value
+		if (!id) return ''
+		if (current.value?.photo && !broken.value[id]) return current.value.photo
+		return noteCover.value || (!broken.value[id] ? matchedCovers.value[id] || '' : '')
+	})
+	const tipTags = computed(() => {
+		const first = current.value?.tips[0]
+		if (!first) return []
+		return first.split(/[、，,·]/).map(s => s.trim()).filter(Boolean).slice(0, 4)
+	})
+	const extraTips = computed(() => (current.value?.tips || []).slice(1))
+	function previewDetail() {
+		if (detailPhoto.value) uni.previewImage({ urls: [detailPhoto.value], current: detailPhoto.value })
+	}
 	function photoFailed() {
 		if (detailPhoto.value === noteCover.value) noteCover.value = ''
 		else broken.value[selected.value] = true
@@ -228,7 +321,7 @@
 	toolbarRight = Math.max(16, pageRight - capsule.left + 8)
 	top = capsule.top + capsule.height/2 - 22
 	// #endif
-	const inset = top + 44 + (layers.length>1 ? 50 : 0)
+	const inset = computed(() => top + 44 + (!current.value && layers.length > 1 ? 50 : 0))
 	function returnToMap() {
 		if (props.scrolled) uni.pageScrollTo({ scrollTop: 0, duration: 0 })
 	}
@@ -328,6 +421,14 @@
 	watch(points,items=>{
 		if (selected.value && !items.some(item=>item.id===selected.value)) reset()
 	})
+	function handleBack() {
+		if (editing.value) { editing.value = undefined; return }
+		if (citySearch.value) { citySearch.value = false; return }
+		if (selected.value) { select(0); return }
+		if (query.value.trim()) { query.value = ''; return }
+		if (planning.value || mode.value === 'saved') { change('all'); return }
+		emit('back')
+	}
 	function select(id:number) { selected.value=id; panel.value='preview' }
 	async function pick(spot:Spot) {
 		if (!ready()) return
@@ -373,7 +474,7 @@
 	.map-frame { position:relative; flex:1; min-height:120px; background:#dee9ef; overflow:hidden; }
 	.floating {
 		position:fixed; z-index:9; top:0; left:0; right:0; max-width:480px; margin:auto;
-		padding-bottom:4px; pointer-events:none; background:linear-gradient(#f5f9ffe6,transparent);
+		padding-bottom:4px; pointer-events:none; background:linear-gradient(rgba(255,255,255,.9),transparent);
 		transition:background-color 160ms ease,box-shadow 160ms ease;
 	}
 	.floating.raised { background:#fff; box-shadow:0 1px 0 #1921350d,0 3px 12px #19213509; pointer-events:auto; }
@@ -404,14 +505,16 @@
 	.item { border-bottom:1px solid #edf1f6; min-height:57px; gap:0; }
 	.atlas .place { text-align:left; padding:6px 0; min-height:52px; gap:10px; }
 	.place-name { font-weight:600; white-space:normal; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-	.place .thumb { display:flex; width:44px; height:44px; }
-	.strip { white-space:nowrap; height:74px; }
-	.strip .item { display:inline-flex; width:81%; margin-right:10px; background:#f4f7fb; border-radius:16px; vertical-align:top; padding:4px 3px 4px 10px; box-sizing:border-box; border:none; }
-	.strip .thumb { width:52px; height:52px; }
+	.place .thumb { display:flex; width:50px; height:50px; border-radius:9px; flex:none; }
+	.spot-fallback { position:relative; flex-direction:column; gap:2px; background:#f6f5f1; border:1px solid #eae7e0; box-sizing:border-box; }
+	.fallback-idx { font-size:10px; line-height:1; font-weight:700; color:#a1a1aa; font-variant-numeric:tabular-nums; letter-spacing:.03em; }
+	.strip { white-space:nowrap; height:76px; }
+	.strip .item { display:inline-flex; width:82%; margin-right:10px; background:#faf9f6; border:1px solid #eeece6; border-radius:12px; vertical-align:top; padding:5px 4px 5px 10px; box-sizing:border-box; }
+	.strip .thumb { width:54px; height:54px; border-radius:8px; }
 	.strip .place-name { -webkit-line-clamp:1; }
 	.place .hint { margin-top:3px; }
 	.number,.plus-icon { width:28px; height:28px; border-radius:50%; background:var(--accent); color:white; font-size:13px; font-weight:600; }
-	.plus-icon { background:#e4effe; }
+	.plus-icon { background:var(--tint); transition:background-color 160ms ease; }
 	.plus-icon.added { background:var(--accent); }
 	.ordered .item { position:relative; border:none; }
 	.ordered .item:not(:last-child)::after { content:''; position:absolute; left:13px; bottom:-14px; height:28px; border-left:2px solid #d9e5f6; }
@@ -434,41 +537,91 @@
 	.plus,.reorder { width:44px; }
 	.blank { gap:14px; min-height:100px; }
 	.blank image { height:74px; width:74px; }
-	.detail { max-height:16vh; }
-	.atlas .save-stop { margin-top:16px; width:100%; }
-	.title-row.focused { margin: 5px -6px 5px 0; gap: 8px; }
-	.focus-copy { gap: 13px; }
-	.focused .focus-name { font-size: 21px; font-weight: 700; line-height: 1.32; color:#18181b; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-	.focus-copy .hint { margin-top: 5px; color: #71717a; font-size:14px; }
-	.category-icon,.focus-copy .thumb { flex:none; width:72px; height:72px; border-radius:18px; }
-	.focus-copy .category-icon { width:60px; height:60px; }
-	.close-place { width:44px; flex:none; align-self:flex-start; }
-	.close-place view { width:30px; height:30px; border-radius:50%; background:#f2f3f5; }
-	.atlas .arrangement { margin-top: 13px; border-radius: 14px; background: #f5f5f7; font-size: 14px; color: #45454e; gap: 8px; width:100%; padding: 6px 12px; text-align:left; }
-	.visit { font-size:13px; flex:none; gap:5px; color:#52525b; white-space:nowrap; }
-	.visit::before { content:''; height:15px; width:1px; background:#dadbe0; margin-right:5px; }
-	.atlas .spot-actions { gap: 9px; margin: 12px 0 14px; }
-	.atlas .spot-actions .pill { font-size: 15px; gap: 5px; }
-	.atlas .spot-actions .removing { color: #53535b; background: #f2f3f5; }
-	.spot-actions .shortcut { flex: .82; height:48px; border-radius:30px; border:1px solid #dedee4; gap:5px; font-weight:550; }
-	.spot-actions .choose { flex:1.22; }
-	.choose .count { background:#ffffff36; padding:0 1px; }
+	.detail { max-height:10vh; margin-top:6px; }
+	.atlas .save-stop { margin-top:14px; width:100%; border-radius:10px; height:46px; }
+	.editorial-head { padding: 2px 0 6px; }
+	.focus-eyebrow { gap: 8px; margin-bottom: 4px; }
+	.eyebrow-left { gap: 6px; min-width: 0; }
+	.eyebrow-text { font-size: 12px; color: #71717a; letter-spacing: .02em; }
+	.eyebrow-right { gap: 6px; flex: none; }
+	.wish-badge { flex: none; padding: 1px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 18px; }
+	.locate-link { flex: none; gap: 3px; font-size: 12px; font-weight: 600; height: 28px; padding: 0 9px; border-radius: 7px; background: #faf9f6; border: 1px solid #e8e6e0; }
+	.close-place { width: 32px; height: 32px; flex: none; }
+	.close-place-box { width: 28px; height: 28px; border-radius: 8px; background: #f4f3ef; }
+	.focus-name { font-size: 22px; font-weight: 700; line-height: 1.26; letter-spacing: -.01em; color: #18181b; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+	.tip-tags { flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+	.tip-tag {
+		padding: 3px 8px; border-radius: 6px;
+		background: #f7f6f2; border: 1px solid #ebe9e2;
+		font-size: 11.5px; line-height: 16px; color: #52525b; font-weight: 500;
+	}
+	.hero-photo-wrap {
+		margin-top: 10px; width: 100%; height: min(34vw, 134px);
+		border-radius: 10px; overflow: hidden;
+		background: #f4f3ef; border: 1px solid #eceae4;
+	}
+	.hero-photo { width: 100%; height: 100%; display: block; }
+	.arrangement-card {
+		display: block; width: 100%; text-align: left;
+		margin-top: 10px; padding: 11px 12px; border-radius: 10px;
+		background: #faf9f6; border: 1px solid #e8e6e0;
+		box-sizing: border-box;
+	}
+	.arrangement-card.filled { background: #ffffff; border-color: #e4e2dc; }
+	.arrangement-head { gap: 8px; }
+	.arrangement-title { gap: 7px; font-size: 13px; color: #18181b; }
+	.arrangement-icon { width: 24px; height: 24px; border-radius: 6px; flex: none; }
+	.arrangement-cta { gap: 2px; font-size: 12px; font-weight: 600; flex: none; }
+	.arrangement-badges { gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+	.time-chip, .stay-chip {
+		height: 23px; padding: 0 8px; border-radius: 6px;
+		font-size: 11.5px; font-weight: 600; gap: 4px;
+		font-variant-numeric: tabular-nums;
+	}
+	.stay-chip { background: #f6f5f1; color: #52525b; border: 1px solid #e8e6e0; font-weight: 500; }
+	.arrangement-memo {
+		margin-top: 7px; font-size: 13px; line-height: 1.5; color: #3f3f46;
+		display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+		white-space: pre-line;
+	}
+	.arrangement-empty { margin-top: 5px; font-size: 12px; line-height: 17px; color: #8c919e; }
+	.notes-jump {
+		width: 100%; min-height: 36px; margin: 2px 0 8px; padding: 6px 11px;
+		border-radius: 8px; background: #faf9f6; border: 1px solid #efede8; box-sizing: border-box;
+	}
+	.notes-jump-copy { gap: 6px; font-size: 12px; color: #52525b; min-width: 0; }
+	.notes-jump-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.route-dock {
+		width: 100%; margin: 2px 0 10px; padding: 10px 12px;
+		border-radius: 10px; border: 1px solid transparent; box-sizing: border-box;
+	}
+	.route-dock-copy { gap: 8px; font-size: 13.5px; color: #18181b; }
+	.dock-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; color: #ffffff; font-size: 12px; font-weight: 700; box-sizing: border-box; }
+	.dock-go { gap: 2px; font-size: 13px; font-weight: 600; flex: none; }
+	.atlas .spot-actions { gap: 8px; margin: 11px 0 8px; }
+	.spot-actions .shortcut, .spot-actions .calendar-btn, .spot-actions .choose-btn {
+		height: 44px; border-radius: 10px; font-size: 13.5px; font-weight: 600; gap: 5px; box-sizing: border-box;
+	}
+	.spot-actions .shortcut { flex: .85; background: #ffffff; border: 1px solid #e4e2dc; color: #18181b; }
+	.spot-actions .calendar-btn { flex: 1; background: #faf9f6; border: 1px solid #e4e2dc; color: #18181b; }
+	.spot-actions .choose-btn { flex: 1.15; background: var(--accent); color: #ffffff; }
+	.spot-actions .choose-btn.removing { color: #52525b; background: #f3f2ee; border: 1px solid #e4e2dc; }
+	.choose-btn .count { background: #ffffff36; padding: 0 5px; }
 	@media(max-width:359px) {
 		.atlas .spot-actions { gap: 6px; }
-		.atlas .spot-actions .pill { font-size: 14px; gap: 3px; }
-		.atlas .arrangement { padding: 6px 9px; font-size: 13px; gap:5px; }
-		.focus-copy .thumb { width:58px; height:58px; }
-		.focused .focus-name { font-size:18px; }
+		.spot-actions .shortcut, .spot-actions .calendar-btn, .spot-actions .choose-btn { font-size: 13px; gap: 3px; }
+		.arrangement-card { padding: 9px 10px; }
+		.focus-name { font-size: 20px; }
 	}
-	.tip { margin:6px 0; line-height:1.6; }
+	.tip { margin:4px 0; font-size:13px; color:#52525b; line-height:1.55; }
 	.actions { margin-top:12px; gap:10px; }
 	@media(max-height:700px) {
 		.list:not(.strip) { height:100px; }
 		.expanded .list { height:25vh; }
 		.title-row .strong { font-size:16px; }
-		.atlas .spot-actions { margin:9px 0; }
-		.atlas .arrangement { margin-top: 9px; }
-		.focus-copy .thumb { width:56px; height:56px; }
-		.detail { max-height:12vh; }
+		.hero-photo-wrap { height: 108px; }
+		.atlas .spot-actions { margin:8px 0 6px; }
+		.atlas .arrangement-card { margin-top: 8px; }
+		.detail { max-height:8vh; }
 	}
 </style>

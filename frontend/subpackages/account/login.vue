@@ -1,5 +1,5 @@
 <template>
-	<view class="life auth-page" :class="[step, { demo: space.demo }]" :style="{ '--accent': theme.accent }">
+	<view class="life auth-page" :class="[step, { demo: space.demo }]" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header :title="step === 'done' ? '重置密码' : invite && step === 'welcome' ? '双人空间邀请' : ''" intercept @back="previous" />
 		<view v-if="space.demo" class="preview">交互预览 · 使用示例资料，不发送邮件</view>
 		<template v-if="step === 'welcome'">
@@ -155,7 +155,7 @@
 
 	function finish() {
 		if (invite.value) account('space', 'code=' + invite.value, true)
-		else if (resume) back()
+		else if (resume || getCurrentPages().length > 1) back()
 		else home()
 	}
 	function go(next: Step) {
@@ -308,8 +308,8 @@
 					await auth.verifyEmail(email.value, otp.value)
 					const name = username.value
 					const secret = password.value
-					go('login')
-					await auth.loginPassword(name, secret)
+					try { await auth.loginPassword(name, secret) }
+					catch (err) { go('login'); username.value = name; throw err }
 				}
 				if (invite.value) finish()
 				else go('success')
@@ -338,8 +338,8 @@
 				catch (e) { wrong.value = e instanceof ApiError && e.code === 'INVALID_OTP'; throw e }
 				const secret = password.value
 				const name = username.value
-				go('login')
-				await auth.loginPassword(name, secret)
+				try { await auth.loginPassword(name, secret) }
+				catch (err) { go('login'); username.value = name; throw err }
 			}
 			await completeLogin()
 		})
@@ -361,7 +361,7 @@
 	.hero { height: 133px; margin-right: -20px; display: flex; justify-content: space-between; align-items: center; }
 	.title { font-weight: 700; color: #141c2f; font-size: 28px; line-height: 40px; }
 	.illustration { height: 128px; width: 160px; margin-top: 5px; }
-	.verify .illustration, .reset .illustration { mask-image: linear-gradient(transparent,#000 12%,#000 82%,transparent),linear-gradient(90deg,transparent,#000 20%); mask-composite: intersect; -webkit-mask-composite: source-in; }
+	.verify .illustration, .reset .illustration { -webkit-mask-image: linear-gradient(transparent,#000 12%,#000 82%,transparent),linear-gradient(90deg,transparent,#000 20%); mask-image: linear-gradient(transparent,#000 12%,#000 82%,transparent),linear-gradient(90deg,transparent,#000 20%); mask-composite: intersect; -webkit-mask-composite: source-in; }
 	.register .illustration { width: 137px; }
 	.verify .illustration { width: 148px; }
 	.fields { display: flex; flex-direction: column; gap: 19px; padding-top: 15px; }
@@ -383,7 +383,7 @@
 	.digit { height: 61px; flex: 1; border-radius: 13px; background: #eaf0f8; font-size: 24px; font-weight: 600; }
 	.digit.cursor { box-shadow: inset 0 0 0 1.5px var(--accent); }
 	.invalid .digit { color: #e63646; background: #fff0f2; }
-	.hidden-input { position: absolute; width: 100%; height: 100%; opacity: 0; }
+	.hidden-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 	.resend { margin-top: 16px; gap: 6px; }
 	.body .verify-button { margin-top: 36px; }
 	.pale { opacity: .48; }

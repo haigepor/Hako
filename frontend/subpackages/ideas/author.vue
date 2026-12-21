@@ -1,7 +1,7 @@
 <template>
-	<view class="life author" :style="{ '--accent': theme.accent }">
+	<view class="life author" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view class="masthead">
-			<image class="sky" src="/static/life/home-sky.jpg" mode="aspectFill" aria-hidden="true" />
+			<image class="sky" :src="artwork + 'life/home-sky.webp'" mode="aspectFill" aria-hidden="true" />
 			<hako-header title="博主主页" />
 			<view v-if="user" class="bio">
 				<xhs-profile :user="user" full>
@@ -24,9 +24,10 @@
 	</view>
 </template>
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import { ref } from 'vue'
-	import { onLoad } from '@dcloudio/uni-app'
+	import { onLoad, onUnload } from '@dcloudio/uni-app'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'
@@ -44,16 +45,24 @@
 	const error = ref('')
 	const similar = ref(false)
 	let id = ''
+	let unloaded = false
+	let revision = 0
+	onUnload(() => { unloaded = true; revision++ })
 	onLoad(query => {
 		id = query?.id || ''
 		void load()
 	})
 	async function load() {
+		const current = ++revision
 		error.value = ''
 		try {
-			user.value = (await userInfo(id)).user
+			const loaded = (await userInfo(id)).user
+			if (!unloaded && current === revision) user.value = loaded
 		} catch (err) {
-			error.value = profileError(err)
+			if (unloaded || current !== revision) return
+			const msg = profileError(err)
+			error.value = msg
+			if (user.value) uni.showToast({ title: msg, icon: 'none' })
 		}
 	}
 

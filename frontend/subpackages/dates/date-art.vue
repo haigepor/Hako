@@ -2,7 +2,7 @@
 	<view v-if="photo" class="framed"><hako-photo :src="photo" /></view>
 	<image v-else-if="name === 'calendar'" class="calendar-art" :src="artwork + 'dates/calendar.png'" mode="aspectFit" />
 	<view v-else class="sprite">
-		<image :src="artwork + 'life/objects.jpg'" :style="{ left: -(index % 3) * 100 + '%', top: -Math.floor(index / 3) * 100 + '%' }" />
+		<image :src="artwork + 'life/objects.webp'" :style="{ left: -(index % 3) * 100 + '%', top: -Math.floor(index / 3) * 100 + '%' }" />
 	</view>
 </template>
 

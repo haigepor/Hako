@@ -9,11 +9,11 @@
 		<view v-if="custom" class="between timing">
 			<text>提前天数</text>
 			<view class="row">
-				<button hover-class="none" class="touch center soft" aria-label="减少一天" :disabled="!advance" @click="days = String(Number(days) - 1)"><hako-icon name="minus" :color="theme.accent" /></button>
+				<button hover-class="none" class="touch center soft" aria-label="减少一天" :disabled="invalid || !advance" @click="stepDays(-1)"><hako-icon name="minus" :color="theme.accent" /></button>
 				<label class="amount center">
 					<input v-model="days" type="number" maxlength="3" :adjust-position="true" />天
 				</label>
-				<button hover-class="none" class="touch center soft" aria-label="增加一天" :disabled="Number(days) >= 365" @click="days = String(Number(days) + 1)"><hako-icon name="add" :color="theme.accent" /></button>
+				<button hover-class="none" class="touch center soft" aria-label="增加一天" :disabled="!invalid && Number(days) >= 365" @click="stepDays(1)"><hako-icon name="add" :color="theme.accent" /></button>
 			</view>
 		</view>
 		<template v-if="advance !== null">
@@ -29,7 +29,7 @@
 				</view>
 			</view>
 		</template>
-		<button hover-class="none" class="pill done" :disabled="invalid || expired" @click="emit('confirm', { advance, time })">{{ advance === null ? '不提醒' : '确定' }}</button>
+		<button hover-class="none" class="pill done" :disabled="invalid || expired" @click="emit('confirm', { advance, time })">{{ advance === null ? '不提醒' : subscribe ? '确认微信提醒时间' : '确定' }}</button>
 	</hako-sheet>
 </template>
 
@@ -42,6 +42,7 @@
 	import { describe, format } from './format'
 
 	const props = defineProps({
+		subscribe: Boolean,
 		initial: { type: Object as PropType<Reminder>, required: true },
 		eventDate: { type: String, required: true },
 		title: { type: String, required: true }
@@ -55,6 +56,10 @@
 	const days = ref(String(props.initial.advance ?? 5))
 	const invalid = computed(() => custom.value && (!/^\d{1,3}$/.test(days.value) || Number(days.value) > 365))
 	const advance = computed(() => custom.value ? Number(days.value) : selected.value)
+	function stepDays(delta: number) {
+		const base = /^\d{1,3}$/.test(days.value) ? Number(days.value) : 0
+		days.value = String(Math.max(0, Math.min(365, base + delta)))
+	}
 	const options = [...preset.map(days => ({ days, label: describe({ advance: days, time: '' }) })), { days: -1, label: '自定义' }]
 	const day = computed(() => new Date(Date.parse(props.eventDate) - (advance.value || 0) * 86400000).toISOString().slice(0,10))
 	const expired = computed(() => advance.value !== null && Date.parse(day.value + 'T' + time.value + ':00+08:00') <= Date.now())
@@ -68,7 +73,7 @@
 	.options button.chosen { background: var(--tint); border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
 	.timing { min-height: 58px; }
 	.timing .muted { color: #485a77; gap: 8px; }
-	.timing button { border-radius: 50%; }
+	.timing button { width: 44px; height: 44px; border-radius: 50%; flex: none; }
 	.timing button[disabled] { opacity: .45; }
 	.amount { min-width: 74px; }
 	.amount input { width: 38px; height: 44px; text-align: center; font-weight: 600; }

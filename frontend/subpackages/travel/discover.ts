@@ -25,6 +25,16 @@ function cityCenters() {
 
 let centers: Awaited<ReturnType<typeof cityCenters>> | undefined
 
+export async function cityCenter(cityId: string): Promise<Point | undefined> {
+	try {
+		centers ??= await cityCenters()
+		const match = centers.find(city => city.id === cityId)
+		return match ? { latitude: match.latitude, longitude: match.longitude } : undefined
+	} catch {
+		return undefined
+	}
+}
+
 // 私人行程不含城市 ID。在本地匹配邻近的城市，避免把用户自定义地点、坐标交给公开搜索。
 export async function nearbyCity(point:Point) {
 	centers ??= await cityCenters()

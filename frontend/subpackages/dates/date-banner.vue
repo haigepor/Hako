@@ -38,7 +38,7 @@
 	.copy { min-width: 0; flex: 1; }
 	.title { font-weight: 700; font-size: 21px; color: #181827; line-height: 1.35; overflow-wrap: anywhere; word-break: break-all; }
 	.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-	.count { font-weight: 600; font-size: 17px; margin: 5px 0; white-space: nowrap; }
+	.count { display: flex; align-items: baseline; font-weight: 600; font-size: 17px; margin: 5px 0; white-space: nowrap; }
 	.count text, .zero { color: #f33e65; font-weight: 750; text-shadow: 0 2px white; }
 	.count text { font-size: 46px; font-variant-numeric: tabular-nums; line-height: 1.15; padding: 0 8px; }
 	.count.long text { font-size: 33px; padding: 0 5px; }

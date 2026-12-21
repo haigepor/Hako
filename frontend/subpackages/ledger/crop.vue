@@ -1,6 +1,6 @@
 <template>
 	<hako-header title="编辑图片" intercept @back="emit('close')" />
-	<hako-empty v-if="unreadable" art="/static/life/diary.png" title="无法打开这张图片"
+	<hako-empty v-if="unreadable" :art="artwork + 'life/diary.webp'" title="无法打开这张图片"
 		hint="请返回移除这张图片，再拍一张或从相册选择。" action="返回选图" @action="emit('close')" />
 	<view v-else-if="!width" class="notice">正在读取图片…</view>
 	<view v-else class="crop">
@@ -22,6 +22,7 @@
 	</view>
 </template>
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { ref,computed,getCurrentInstance } from 'vue'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoEmpty from '@/components/hako-empty/hako-empty.vue'

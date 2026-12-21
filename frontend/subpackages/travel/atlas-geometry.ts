@@ -158,6 +158,18 @@ function shorten(text: string, limit: number) {
 	return chars.length > limit ? chars.slice(0,limit-1).join('') + '…' : text
 }
 
+// 区分全角汉字与半角英文/数字/空格，避免英文地名（如 K11 ECOAST）标签右侧大片留白。
+function textWidth(text: string, size: number) {
+	let units = 0
+	for (const ch of Array.from(text)) {
+		if (/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(ch)) units += 1.02
+		else if (/[Iil1|.,:'"\s]/.test(ch)) units += 0.36
+		else if (/[A-Z]/.test(ch)) units += 0.68
+		else units += 0.56
+	}
+	return Math.ceil(units * size)
+}
+
 export function symbol(spot: Pick<Spot, 'tag' | 'place'>) {
 	const tag = spot.tag + ' ' + spot.place.name
 	if (/photo|拍照|机位|摄影/.test(tag)) return { icon: 'camera', color: '#8874da' } as const
@@ -254,8 +266,8 @@ export function stationLabels(frame:Frame, stops:Station[], paths:Point[][], ins
 		if (!p.name || p.x<0 || p.y<(inset || 0) || p.x>frame.width || p.y>frame.height) continue
 		for (const rich of p.photo && p.number.length<=2 ? [true,false] : [false]) {
 			const title = shorten(p.name,rich ? 8 : 9)
-			const width = [...title].length*14+(rich ? 67 : 57)+Math.max(0,p.number.length-2)*8
-			const slot = placeLabel(frame,p,width,rich ? 48 : 36,occupied,23,segments)
+			const width = textWidth(title, 13.5) + (rich ? 64 : 52) + Math.max(0,p.number.length-2)*8
+			const slot = placeLabel(frame,p,width,rich ? 48 : 34,occupied,22,segments)
 			if (!slot) continue
 			occupied.push(slot.rect)
 			labels.push({ ...p,...slot,title,rich })
@@ -290,13 +302,15 @@ export function placePins(frame: Frame, spots: Spot[], selected: number, inset: 
 	const points = spots.map(spot => ({
 		...screenPoint(frame, spot.place), spot, active: spot.id === selected, number: order.get(spot.id),
 		priority: spot.heat + (spot.photo ? 90 : 0) + (spot.tag === 'red' ? 80 : 0)
-	})).filter(p => p.x >= 0 && p.y >= inset && p.x <= frame.width && p.y <= frame.height-10)
+	})).filter(p => p.active
+		? p.x >= -8 && p.y >= Math.max(24, inset - 12) && p.x <= frame.width + 8 && p.y <= frame.height - 6
+		: p.x >= 0 && p.y >= inset && p.x <= frame.width && p.y <= frame.height - 10)
 		.sort((a,b) => Number(b.active)-Number(a.active) || Number(!!b.number)-Number(!!a.number) || b.priority-a.priority)
 	const occupied = exclusions(frame,inset)
 	const dots: (XY & { id: number; active: boolean; color:string; number?:number })[] = []
 	const names = new Set<string>()
 	const labels = []
-	const area = frame.width * (frame.height-inset)
+	const area = frame.width * Math.max(80, frame.height - inset)
 	const limit = Math.max(4, Math.round(area/11200))
 	const features = Math.max(1, Math.round(area/54000))
 	let richCount = 0
@@ -304,12 +318,12 @@ export function placePins(frame: Frame, spots: Spot[], selected: number, inset: 
 		const { spot, x, y, active, number } = p
 		const category = symbol(spot)
 		const dot = { id: spot.id, x, y, active, number, color: category.color }
-		if (dots.some(d => Math.hypot(d.x-x,d.y-y) < (d.active || d.number || number ? 24 : 17))) continue
-		if (occupied.some(b => overlaps(b,{x:x-2,y:y-2,width:4,height:4}))) continue
+		if (!active && dots.some(d => Math.hypot(d.x-x,d.y-y) < (d.active || d.number || number ? 24 : 17))) continue
+		if (!active && occupied.some(b => overlaps(b,{x:x-2,y:y-2,width:4,height:4}))) continue
 		dots.push(dot)
 		const radius = number ? 12 : active ? 9 : 3
 		occupied.push({ x:x-radius, y:y-radius, width:radius*2, height:radius*2 })
-		if (labels.length >= limit || names.has(spot.place.name)) continue
+		if (!active && (labels.length >= limit || names.has(spot.place.name))) continue
 		const [subject, angle] = spot.place.name.split('·')
 		const cameraTip = spot.tag === 'photo' && angle ? angle : ''
 		const phrases = spot.tips[0]?.split('、') || []
@@ -320,13 +334,30 @@ export function placePins(frame: Frame, spots: Spot[], selected: number, inset: 
 			const title = shorten(rich && cameraTip ? subject : spot.place.name, active ? 13 : 10)
 			const subtitle = rich && tip && tip !== title ? shorten(tip, 10) : ''
 			const portrait = rich && !!spot.photo
-			const textWidth = Math.max(Array.from(title).length * (active ? 15 : rich ? 14 : 13), Array.from(subtitle).length * 12)
-			const width = Math.min(frame.width-14, textWidth + (active ? 60 : rich ? (portrait ? 77 : 69) : 51))
-			const height = active ? 40 : subtitle || portrait ? 50 : rich ? 42 : 30
-			const slot = placeLabel(frame,dot,width,height,occupied,active && number ? 26 : active || number ? 20 : 14)
+			const labelW = Math.max(
+				textWidth(title, active ? 14 : rich ? 13.5 : 12.5),
+				textWidth(subtitle, 11.5)
+			)
+			const width = Math.min(frame.width - 14, labelW + (active ? 50 : rich ? (portrait ? 70 : 62) : 44))
+			const height = active ? 36 : subtitle || portrait ? 48 : rich ? 40 : 30
+			let slot = placeLabel(frame, dot, width, height, occupied, active && number ? 22 : active || number ? 16 : 12)
+			// 选中点在紧凑地图视口中决不丢弃：逐步收缩间距并允许紧贴目标点两侧/上方展示。
+			if (!slot && active) {
+				slot = placeLabel(frame, dot, width, height, [{ x: 0, y: 0, width: frame.width, height: inset }], 10)
+				if (!slot) {
+					const clampedX = Math.max(8, Math.min(frame.width - width - 8, x - width / 2))
+					const aboveY = y - height - 10
+					const belowY = y + 10
+					const clampedY = aboveY >= inset + 4
+						? aboveY
+						: Math.max(inset + 4, Math.min(frame.height - height - 10, belowY))
+					const rect = { x: clampedX, y: clampedY, width, height }
+					slot = { rect, length: 0, angle: 0 }
+				}
+			}
 			if (!slot) continue
 			const offset = x - slot.rect.x
-			const pointer = active && slot.rect.y + height < y && offset > 18 && offset < width - 18
+			const pointer = active && slot.rect.y + height < y && offset > 16 && offset < width - 16
 			occupied.push(slot.rect)
 			names.add(spot.place.name)
 			if (rich) richCount++

@@ -2,19 +2,21 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { favorite, feed, type Card, type Filter } from '@/api/ideas'
 import { showError } from '@/api/validation'
+import { ideaPath, openIdeaPage } from '@/utils/xhs'
 import { useAuthStore } from './auth'
 import { useSpace } from './space'
 
 const pageSize = 16
+export type JournalFilter = Omit<Filter, 'kind' | 'offset' | 'limit'>
 
 export const useIdeas = defineStore('ideas', () => {
 	const auth = useAuthStore()
 	const space = useSpace()
 	const scope = computed(() => [auth.user?.userId, space.pair?.id, space.demo].join(':'))
-	const filter = ref<Filter>({})
+	const filter = ref<JournalFilter>({})
 	const recent = ref<string[]>([])
 	const lastDraw = ref('')
-	const panel = ref<'search' | 'filter' | ''>('')
+	const panel = ref<'filter' | ''>('')
 	const items = ref<Card[]>([])
 	const total = ref(0)
 	const next = ref<number | null>(0)
@@ -49,7 +51,7 @@ export const useIdeas = defineStore('ideas', () => {
 		busy.value = true
 		failed.value = false
 		try {
-			const page = await feed({ ...filter.value, offset, limit: pageSize })
+			const page = await feed({ ...filter.value, kind: 'original', offset, limit: pageSize })
 			if (current !== revision) return
 			const rows = items.value
 			// 详情返回只刷新打开卡片所在页，收藏或意愿变化时不重建之前的两列。
@@ -73,7 +75,7 @@ export const useIdeas = defineStore('ideas', () => {
 		}
 	}
 
-	function apply(value: Filter) {
+	function apply(value: JournalFilter) {
 		clear()
 		filter.value = value
 		panel.value = ''
@@ -93,7 +95,7 @@ export const useIdeas = defineStore('ideas', () => {
 	function open(id: string) {
 		const index = items.value.findIndex(item => item.id === id)
 		returnPage = index < 0 ? 0 : Math.floor(index / pageSize) * pageSize
-		uni.navigateTo({ url: '/subpackages/ideas/detail?id=' + encodeURIComponent(id) })
+		openIdeaPage(ideaPath(id))
 	}
 
 	async function save(card: Card) {

@@ -43,7 +43,7 @@ const covers: Record<string,string> = {
 }
 export function houseCover(id: string) {
 	if (!id.startsWith('hako-') || !covers[id]) return ''
-	return id === 'hako-wings' ? '/subpackages/kitchen/static/cover.jpg' : kitchenArt + covers[id] + '.jpg'
+	return kitchenArt + covers[id] + '.jpg'
 }
 // Humation 插画按署名固定选择，同一作者在推荐、搜索和详情中使用同一张。
 function authorPortrait(author: string) {

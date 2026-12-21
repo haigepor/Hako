@@ -29,6 +29,7 @@ export function useSpaceSync(view: SyncView, enabled = () => true) {
 		let task: UniNamespace.RequestTask | undefined
 		let timer: ReturnType<typeof setTimeout> | undefined
 		let revision: number | undefined
+		let errored = false
 		cleanup(() => {
 			stopped = true
 			connection.value = 'starting'
@@ -74,11 +75,12 @@ export function useSpaceSync(view: SyncView, enabled = () => true) {
 					// 先取得游标，再读快照；读快照期间的改动在下一次等待时补齐。
 					const query = revision === undefined ? '' : '?after=' + revision
 					const next = await request(`/couples/${id}/${channel}${query}`,
-						value => num(object(value).revision), { onTask: value => { task = value } })
+						value => num(object(value).revision), { timeout: 35000, onTask: value => { task = value } })
 					task = undefined
 					if (stopped) return
 					if (next === revision && (channel !== 'meal-sync' || dinner.today === today())) {
 						connection.value = 'online'
+						errored = false
 						continue
 					}
 					if (channel === 'meal-sync' && dinner.today !== today()) {
@@ -92,6 +94,7 @@ export function useSpaceSync(view: SyncView, enabled = () => true) {
 					if (await reload()) {
 						if (stopped) return
 						connection.value = 'online'
+						errored = false
 						revision = next
 						continue
 					}
@@ -110,13 +113,16 @@ export function useSpaceSync(view: SyncView, enabled = () => true) {
 					if (error instanceof ApiError && (error.status === 401 || error.status === 404)) return
 					if (revision === undefined && !readingSnapshot) {
 						try { await reload() }
-						catch (snapshotError) { if (!stopped && !timer) showError(snapshotError) }
-					} else if (typeof view === 'object' && !timer && readingSnapshot) showError(error)
+						catch (snapshotError) { if (!stopped && !errored) { errored = true; showError(snapshotError) } }
+					} else if (typeof view === 'object' && !errored && readingSnapshot) {
+						errored = true
+						showError(error)
+					}
 				}
 				// 断线保留最后成功应用的游标，页面隐藏后不再重连。
 				if (!stopped) {
 					connection.value = 'retrying'
-					timer = setTimeout(listen, 5000)
+					timer = setTimeout(() => { timer = undefined; void listen() }, 5000)
 				}
 				return
 			}

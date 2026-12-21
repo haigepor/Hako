@@ -344,7 +344,7 @@
 	.outcome { padding: 36px 16px 130px; text-align: center; }
 	.total { font-size: 34px; font-weight: 700; margin: 8px 0; }
 	.list { margin-top: 24px; padding: 0 16px; }
-	.list .entry { width: 100%; padding: 14px 0; text-align: left; gap: 6px; font-weight: 600; }
+	.list .entry { width: 100%; height: auto; margin: 0; box-sizing: border-box; padding: 14px 0; text-align: left; gap: 6px; font-weight: 600; }
 	.entry + .entry { border-top: 1px solid var(--line); }
 	.entry .muted { margin-top: 4px; }
 </style>

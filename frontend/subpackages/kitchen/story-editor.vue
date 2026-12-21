@@ -1,5 +1,7 @@
 <template>
-	<view class="life compose" :style="{ '--accent': theme.accent }">
+	<view class="life compose" :class="{ 'themed-top': themeId !== 'lake' }"
+		:style="{ '--accent': theme.accent, '--tint': theme.tint, '--sky': theme.sky }">
+		<image class="journal-sky" :src="artwork + 'life/story-sky.webp'" mode="scaleToFill" aria-hidden="true" />
 		<hako-header :title="heading" intercept @back="back" />
 		<view class="content">
 			<view class="panel page">
@@ -12,14 +14,14 @@
 				</view>
 				<textarea class="body" auto-height :maxlength="2000" v-model="body" :disabled="busy" :cursor-spacing="28"
 					:cursor="cursor" @blur="rememberCursor" @input="cursor = -1"
-					placeholder-style="color: #71717a" :placeholder="perspective ? '写下你看到的这一刻…' : orderId ? '这顿饭，最想记住什么？' : '写点文字，或添加照片、视频'" />
+					placeholder-style="color: #71717a" :placeholder="perspective ? '写下你看到的这一刻…' : orderId ? '这顿饭，最想记住什么？' : '今天有什么想记住的事？'" />
 				<view v-if="body.length > 1600" class="limit subdued">{{ body.length }}/2000</view>
-				<view class="media-grid" :class="{ sorting }">
+				<view class="media-grid" :class="{ sorting, vacant: !files.length }">
 					<view v-for="(file,i) in files" :key="file.key" class="tile" :class="{ source: moving === i, target: destination === i }">
 						<button hover-class="none" class="center frame" :aria-label="'预览' + ordinal(i)" :disabled="busy" @longpress="startMove(i)" @click="openMedia(i)"
-							@touchmove="drag" @touchend="drop" @touchcancel="endMove">
+							@touchmove.stop.prevent="drag" @touchend="drop" @touchcancel="endMove">
 							<view v-if="file.item.thumb" class="picture"><hako-photo :src="file.item.thumb" /></view>
-							<hako-icon v-else name="video" :size="32" color="#596372" />
+							<view v-else class="video-poster center"><hako-icon name="video" :size="28" color="#fff" /></view>
 							<view v-if="sorting" class="center number">{{ i + 1 }}</view>
 							<view v-else-if="file.item.kind === 'video'" class="row duration">
 								<hako-icon name="play" :size="13" color="#fff" />{{ duration(file.item.durationMs) }}
@@ -42,12 +44,20 @@
 							<!-- #endif -->
 						</template>
 					</view>
-					<button v-if="!busy && files.length < 9 && !sorting" class="tile add" hover-class="none" aria-label="添加照片或视频" @click="sheet = 'pick'">
+					<button v-if="!busy && files.length < 9 && !sorting" class="tile add" hover-class="source-pressed" aria-label="添加照片或视频" @click="sheet = 'pick'">
 						<view class="center frame">
-							<hako-icon :name="files.length ? 'add' : 'camera'" :color="theme.accent" :size="26" />
-							<text v-if="!files.length">照片 / 视频</text>
+							<hako-icon :name="files.length ? 'add' : 'photo'" :color="theme.accent" :size="26" />
+							<view v-if="!files.length" class="add-copy">
+								<view>添加照片或视频</view>
+								<!-- #ifdef MP-WEIXIN -->
+								<view class="subdued">支持从微信聊天选择</view>
+								<!-- #endif -->
+							</view>
 						</view>
 					</button>
+					<view v-if="choosing && files.length < 9" class="tile add media-tool" aria-label="正在读取">
+						<view class="center frame"><view class="saving-ring" />读取中…</view>
+					</view>
 				</view>
 				<view v-if="files.length" class="between media-info subdued">
 					<template v-if="sorting">
@@ -102,10 +112,27 @@
 			</view>
 		</view>
 		<hako-sheet v-if="sheet === 'pick'" title="添加照片或视频" @close="sheet = ''">
-			<view class="subdued">还可添加 {{ 9 - files.length }} 项 · 视频最长 60 秒</view>
-			<button hover-class="none" class="row source-row" @click="pick('camera')"><hako-icon name="camera" :color="theme.accent" /><text class="fill">拍照或录像</text><hako-icon name="next" :size="16" /></button>
-			<button hover-class="none" class="row source-row" @click="pick('album')"><hako-icon name="photo" :color="theme.accent" /><text class="fill">从手机相册选择</text><hako-icon name="next" :size="16" /></button>
-			<button hover-class="none" class="row source-row" @click="sheet = 'library'"><hako-icon name="book" :color="theme.accent" /><text class="fill">从共同相册选择</text><hako-icon name="next" :size="16" /></button>
+			<view class="subdued source-limit">还可添加 {{ 9 - files.length }} 项 · 每段视频最长 60 秒</view>
+			<view class="row local-sources">
+				<button class="center local-source fill" hover-class="source-pressed" @click="pick('album')">
+					<hako-icon name="photo" :size="23" :color="theme.accent" />手机相册
+				</button>
+				<button class="center local-source fill" hover-class="source-pressed" @click="pick('camera')">
+					<hako-icon name="camera" :size="23" :color="theme.accent" />拍照或录像
+				</button>
+			</view>
+			<!-- #ifdef MP-WEIXIN -->
+			<button class="row source-row" hover-class="source-pressed" @click="pick('chat')">
+				<view class="center source-icon wechat"><image class="wx-mark" src="/static/wechat.png" mode="aspectFit" aria-hidden="true" /></view>
+				<view class="fill source-copy">从微信聊天选择<view class="subdued">仅添加你选中的照片和视频</view></view>
+				<hako-icon name="next" :size="16" color="#8993a4" />
+			</button>
+			<!-- #endif -->
+			<button class="row source-row" hover-class="source-pressed" @click="sheet = 'library'">
+				<view class="center source-icon"><hako-icon name="book" :color="theme.accent" :size="21" /></view>
+				<view class="fill source-copy">从共同相册选择<view class="subdued">使用两人已发布的照片和视频</view></view>
+				<hako-icon name="next" :size="16" color="#8993a4" />
+			</button>
 		</hako-sheet>
 		<story-library v-if="sheet === 'library'" :space="space" :revision="revision" :limit="9 - files.length" :used="used" @close="sheet = ''" @add="add" />
 		<story-media-viewer v-if="preview >= 0" :items="media" :start="preview" @close="preview = -1" />
@@ -140,10 +167,11 @@
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { computed, getCurrentInstance, onUnmounted, ref, watch, type PropType } from 'vue'
 	import { ApiError, isRecord } from '@/api/request'
 	import { beijingDate, detail, menuForRecord, submissionId, type Story, type StoryOrder } from '@/api/records'
-	import { editVideo, pickMedia, uploadMedia, withdrawnMedia, type StoryMedia } from '@/api/record-media'
+	import { editVideo, pickMedia, uploadMedia, withdrawnMedia, type MediaSource, type StoryMedia } from '@/api/record-media'
 	import { saveStory, type StoryInput } from '@/api/story-editor'
 	import { archiveRecords } from '@/api/record-archive'
 	import { message, showError } from '@/api/validation'
@@ -169,7 +197,7 @@
 		dateId: String
 	})
 	const emit = defineEmits<{ saved: [story: Story]; cancel: [] }>()
-	const { theme } = useTheme()
+	const { theme, themeId } = useTheme()
 	const dinner = useDinner()
 	const auth = useAuthStore()
 	const pair = useSpace()
@@ -398,7 +426,7 @@
 		} catch (e) { if (active()) showError(e) }
 		finally { choosing.value = false }
 	}
-	async function pick(source: 'album' | 'camera') {
+	async function pick(source: MediaSource) {
 		if (busy.value) return
 		sheet.value = ''
 		choosing.value = true
@@ -605,9 +633,12 @@
 </script>
 
 <style scoped>
-	.compose.life { color: #18181b; }
-	.content { padding: 12px 16px calc(128px + env(safe-area-inset-bottom)); }
-	.compose .page { min-height: min(32vh,280px); padding: 16px; box-sizing: border-box; }
+	@import '@/styles/journal.css';
+	.compose.life { position: relative; color: #18181b; }
+	.compose.themed-top { background: linear-gradient(var(--sky),var(--tint) 110px,var(--color-background) 260px); }
+	.compose .journal-sky { height: 235px; }
+	.content { position: relative; padding: 12px 16px calc(128px + env(safe-area-inset-bottom)); }
+	.compose .page { padding: 16px; box-sizing: border-box; }
 	.byline { gap: 10px; min-height: 40px; }
 	.byline .avatar { width: 36px; height: 36px; }
 	.byline .heading { font-size: 16px; }
@@ -624,13 +655,19 @@
 	.media-grid .frame { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; background: #eaf0f8; }
 	.picture { position: absolute; inset: 0; }
 	.media-grid .add .frame { flex-direction: column; gap: 6px; background: var(--tint); color: var(--accent); font-size: 13px; font-weight: 550; }
+	.media-grid.vacant { grid-template-columns: 1fr; }
+	.vacant .add { padding-top: 0; min-height: 92px; border-radius: 16px; }
+	.vacant .add .frame { flex-direction: row; gap: 12px; }
+	.add-copy { text-align: left; font-size: 15px; font-weight: 600; }
+	.add-copy .subdued { margin-top: 2px; color: #626e81; font-weight: 400; }
+	.video-poster { position: absolute; inset: 0; background: linear-gradient(135deg, #607693, #27354b); }
 	.media-grid .number { position: absolute; top: 6px; left: 6px; width: 24px; height: 24px; border-radius: 50%; background: #18181bbe; color: #fff; font-size: 13px; font-weight: 600; }
 	.media-grid .source .number, .media-grid .target .number { background: var(--accent); }
 	.media-grid .source .frame { opacity: .6; transform: scale(.94); }
 	.media-grid .target .frame, .media-grid .source .frame { outline: 2px solid var(--accent); }
 	.media-grid .remove, .media-grid .cut { position: absolute; color: white; }
 	.media-grid .remove { top: -7px; right: -7px; }
-	.media-grid .cut { bottom: -5px; right: 0; }
+	.media-grid .cut { top: -7px; left: 0; }
 	.remove view, .cut view, .duration { background: #101828ad; color: #fff; border-radius: 30px; height: 22px; }
 	.remove view { width: 22px; }
 	.cut view { padding: 0 6px; font-size: 12px; }
@@ -650,8 +687,18 @@
 	.submit { gap: 12px; }
 	.submit .draft { width: 35%; }
 	.footer .pill { height: 48px; }
-	.compose .source-row { min-height: 57px; width: 100%; gap: 14px; font-size: 16px; }
+	.source-limit { line-height: 20px; }
+	.local-sources { gap: 10px; margin: 18px 0 8px; }
+	.compose .local-source { min-height: 62px; gap: 8px; border-radius: 16px; font-size: 15px; background: var(--tint); font-weight: 550; }
+	.compose .source-row { min-height: 74px; width: 100%; gap: 12px; font-size: 16px; text-align: left; }
 	.source-row + .source-row { border-top: 1px solid var(--line); }
+	.source-icon { flex: none; width: 40px; height: 40px; background: var(--tint); border-radius: 13px; }
+	.source-icon.wechat { background: #e6f9ee; }
+	.source-icon .wx-mark { width: 24px; height: 24px; }
+	.source-copy { font-weight: 550; }
+	.source-copy .subdued { font-weight: 400; margin-top: 2px; }
+	.local-source, .source-row, .add { transition: transform 150ms var(--out), opacity 150ms ease; }
+	.compose .source-pressed { transform: scale(.98); opacity: .72; }
 	.compose .discard { margin: 8px auto 0; color: #c22c34; }
 	.review { max-height: 36vh; }
 	.review-row { background: #f5f6fa; padding: 12px; border-radius: 14px; margin-bottom: 8px; }
@@ -659,13 +706,14 @@
 	.review-pictures { flex-wrap: wrap; gap: 5px; }
 	.review-pictures view { width: 52px; height: 52px; overflow: hidden; border-radius: 8px; margin-top: 6px; }
 	@media (max-height: 745px) {
-		.compose .page { min-height: 0; padding-bottom: 12px; }
+		.compose .page { padding-bottom: 12px; }
 		.compose .body { min-height: 40px; margin: 10px 0; }
 		.content { padding-top: 6px; }
 	}
 	@media (max-width: 345px) {
 		.compose .page { padding-inline: 10px; }
-		.duration { top: 7px; bottom: auto; left: 3px; }
+		.duration { left: 4px; bottom: 4px; }
+		.compose .local-source { gap: 5px; font-size: 14px; }
 		.cut view { font-size: 11px; }
 	}
 </style>

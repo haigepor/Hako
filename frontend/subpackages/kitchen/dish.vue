@@ -1,5 +1,5 @@
 <template>
-	<view v-if="dish && (!store.scope || dish.steps)" class="life detail" :class="{ reading: screen === 'dish' }" :style="{ '--accent': theme.accent }">
+	<view v-if="dish && (!store.scope || dish.steps)" class="life detail" :class="{ reading: screen === 'dish' }" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view v-if="screen === 'dish'">
 			<view class="album" :class="{ blank: !photos.length }">
 				<swiper v-if="photos.length" class="cover" :current="current" :duration="220" @change="current = $event.detail.current">
@@ -94,7 +94,7 @@
 					<view v-if="item.photo" class="media"><hako-photo :src="item.photo" /></view>
 					{{ item.title }}
 				</view>
-				<hako-empty v-if="!times" art="/static/life/diary.png"
+				<hako-empty v-if="!times" :art="artwork + 'life/diary.webp'"
 					title="还没有这道菜的记录" :hint="`第一次一起做${dish.name}，味道怎么样？`" />
 				<view class="footer"><button hover-class="none" class="pill" @click="journal"><hako-icon v-if="!todayNote" name="add" color="#fff" :size="18" />{{ todayNote ? '编辑今天的记录' : '记一笔' }}</button></view>
 			</view>
@@ -144,7 +144,7 @@
 			<button hover-class="none" class="pill" :disabled="!memo.trim()" @click="saveMemo">保存记录</button>
 		</hako-sheet>
 	</view>
-	<view v-else class="life detail" :style="{ '--accent': theme.accent }">
+	<view v-else class="life detail" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header title="菜品详情" />
 		<hako-skeleton v-if="store.loading || auth.busy || (dish && connection !== 'retrying') || (space.signedIn && space.pair === undefined && !space.failed)" layout="note" label="正在加载菜品" />
 		<hako-empty v-else-if="dish" failed title="菜品详情暂时无法同步" hint="网络恢复后会自动重试。" action="重新加载" @action="retryDetail" />
@@ -260,7 +260,7 @@
 		...recorded.value.map(m => ({ ...m, person: store.sample ? store.me : '我们的日常' })),
 		...(id.value === 'wings' ? [
 			{ person: store.me, time: '12 月 15 日 19:26', title: '这次少放了糖，刚刚好。', photo: kitchenArt + 'step4.jpg' },
-			{ person: store.partner, time: '12 月 6 日 18:40', title: '第一次一起做，连酱汁都没剩。', photo: '/subpackages/kitchen/static/table.jpg' }
+			{ person: store.partner, time: '12 月 6 日 18:40', title: '第一次一起做，连酱汁都没剩。', photo: kitchenArt + 'table.jpg' }
 		] : [])
 	])
 	onLoad(options => {
@@ -392,7 +392,7 @@
 </script>
 
 <style scoped>
-	.original-recipe { gap: 6px; font-weight: 500; }
+	.original-recipe { gap: 6px; font-weight: 500; justify-content: flex-start; }
 	.detail {
 		--ink: #18181b;
 		--quiet: #71717a;
@@ -404,7 +404,8 @@
 	.detail .footer { padding: 12px 16px var(--safe); box-shadow: 0 -4px 18px #18181b06; }
 	.detail .actions .soft { flex: .75; }
 	.detail .actions .pill { height: 48px; font-size: 15px; }
-	.detail .link { min-width: 44px; gap: 5px; font-weight: 500; justify-content: flex-end; }
+	.detail .link { min-width: 44px; gap: 5px; font-weight: 500; }
+	.info .heading .link, .actions .link { justify-content: flex-end; }
 	.detail .heading { font-size: 16px; }
 	.detail .title { font-size: 24px; font-weight: 700; line-height: 1.4; gap: 10px; }
 	.album { position: relative; height: clamp(246px, 34vh, 340px); background: #f4f4f5; }
@@ -414,7 +415,7 @@
 	.slide { width: 100%; height: 100%; }
 	.thumbs { position: absolute; left: 16px; right: 16px; bottom: 36px; gap: 5px; }
 	.strip .touch { flex: none; margin-right: 4px; }
-	.thumbs .media { width: 42px; height: 42px; box-sizing: border-box; border-radius: 12px; opacity: .8; }
+	.thumbs .media { width: 42px; height: 42px; box-sizing: border-box; border-radius: 12px; opacity: .8; transition: opacity 160ms ease, border-color 160ms ease, transform 160ms ease; }
 	.thumbs .active { border: 2px solid white; opacity: 1; box-shadow: 0 2px 8px #18181b26; }
 	.thumbs .glass { flex: none; color: #3f3f46; height: 44px; gap: 6px; font-size: 14px; background: #fffffff2; padding: 0 14px; border-radius: 24px; }
 	.thumbs .favorite { margin-left: auto; }

@@ -1,5 +1,5 @@
 <template>
-	<view class="life" :class="{ catalog: !history && !scenes }" :style="{ '--accent': theme.accent }">
+	<view class="life" :class="{ catalog: !history && !scenes }" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view v-if="conflict" class="review">
 			<hako-header title="核对菜品" intercept @back="returnToDraft" />
 			<view class="inset">
@@ -122,7 +122,7 @@
 				<button hover-class="none" v-for="(item, i) in filters" :key="item" class="center tab" :aria-selected="i === tab" :class="{ active: i === tab }" @click="tab = i">
 					{{ item }}<text>{{ counts[i] }}</text>
 				</button>
-				<button class="row filter" :class="{ accent: category }" hover-class="none" @click="modal = '按分类筛选'">
+				<button class="row filter-btn" :class="{ accent: category }" hover-class="none" @click="modal = '按分类筛选'">
 					<text class="ellipsis">{{ category || '筛选' }}</text><hako-icon name="down" :size="14" :color="category ? theme.accent : '#71717a'" />
 				</button>
 			</view>
@@ -400,7 +400,7 @@
 	})
 	watch(() => {
 		if (!direct.value || (space.signedIn && space.pair === undefined && !space.failed && !store.sample)) return
-		if (store.scope && !store.categories.length && (store.loading || store.failure)) return
+		if (store.scope && (store.loading || (!store.categories.length && store.failure))) return
 		return direct.value
 	}, request => {
 		if (!request) return
@@ -782,11 +782,11 @@
 	.toolbar .panel .touch { margin-right: -12px; }
 	.toolbar .soft { padding: 0 14px; height: 46px; font-size: 14px; }
 	.filters { margin: 12px 0; gap: 16px; font-size: 14px; }
-	.filters .tab { position: relative; min-height: 44px; color: var(--quiet); gap: 4px; flex: none; }
+	.filters .tab { position: relative; min-height: 44px; color: var(--quiet); gap: 4px; flex: none; transition: color 160ms ease; }
 	.tab text { font-size: 13px; font-variant-numeric: tabular-nums; }
 	.filters .active { color: var(--accent); font-weight: 600; }
 	.filters .active::before { content: ''; position: absolute; bottom: 1px; width: 22px; height: 3px; border-radius: 3px; background: var(--accent); }
-	.filters .filter { margin-left: auto; min-height: 44px; min-width: 44px; gap: 4px; }
+	.filters .filter-btn { margin-left: auto; min-height: 44px; min-width: 44px; gap: 4px; }
 	.catalog .notice { margin: 0 0 16px; color: var(--quiet); }
 	.dishes { padding: 0 4px 0 12px; }
 	.dishes .item + .item { border-top: 1px solid var(--line); }
@@ -805,7 +805,7 @@
 	.life .red { color: #ef444e; }
 	.inset .resume { padding: 16px; gap: 8px; margin-bottom: 12px; }
 	.resume .accent { font-size: 14px; }
-	.undo { position: fixed; bottom: max(116px,calc(76px + env(safe-area-inset-bottom))); left: 16px; right: 16px; max-width: 414px; margin: auto; z-index: 4; padding: 0 17px; height: 52px; border-radius: 16px; background: #232733; color: white; }
+	.undo { position: fixed; bottom: max(116px,calc(76px + env(safe-area-inset-bottom))); left: 16px; right: 16px; max-width: 414px; margin: auto; z-index: 4; padding: 0 17px; height: 52px; border-radius: 16px; background: #232733; color: white; animation: hako-toast-up 180ms var(--out); }
 	.undo button { color: #99ceff; padding: 10px; }
 	.inset .footer .pill { height: 46px; }
 	.review { overflow-wrap: anywhere; }

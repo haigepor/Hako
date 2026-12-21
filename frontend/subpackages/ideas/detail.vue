@@ -1,15 +1,15 @@
 <template>
-	<view class="life idea" :class="{ note, journal:item && !note }" :style="{ '--accent':theme.accent }">
+	<view class="life idea" :class="{ note, journal:item && !note }" :style="{ '--accent':theme.accent, '--tint':theme.tint }">
 		<view class="topbar" :class="{ floating:immersive, overlay:item && !note }">
-			<hako-header :title="immersive ? '' : note ? '灵感笔记' : item?.title || '一起做点什么'" :glass="immersive" />
+			<hako-header :title="immersive ? '' : note ? '灵感笔记' : item?.title || '一起做点什么'" :glass="immersive" :intercept="!!sheet" @back="close" />
 		</view>
 		<template v-if="item">
 			<scroll-view refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull" scroll-y class="page" :show-scrollbar="false" @scroll="scrolled = $event.detail.scrollTop > 116">
-				<note-gallery v-if="note" :photos="item.images" />
+				<note-gallery v-if="note" :photos="item.images" :index="slide" @slide="slide = $event" @expand="preview(slide)" />
 				<view v-else class="album">
 					<swiper class="gallery" :duration="220" @change="slide = $event.detail.current">
 						<swiper-item v-for="(photo,i) in album" :key="photo.src">
-							<button hover-class="none" class="frame" :aria-label="'放大第 ' + (i+1) + ' 张图'" @click="preview(photo.index)">
+							<button hover-class="none" class="frame" :aria-label="'查看第 ' + (i+1) + ' 张图'" @click="preview(photo.index)">
 								<hako-photo v-if="Math.abs(i - slide) <= 1" eager :src="photo.src" mode="aspectFill" />
 							</button>
 						</swiper-item>
@@ -46,7 +46,7 @@
 						</view>
 					</view>
 
-					<note-comments v-if="note" :id="item.id" :count="item.commentCount" :reported="item.reportedComments" />
+					<note-comments v-if="note" :key="commentsVersion" :id="item.id" :count="item.commentCount" :reported="item.reportedComments" />
 					<view v-if="note && item.related.length" class="more">
 						<view class="heading">相关灵感</view>
 						<view class="grid">
@@ -106,7 +106,7 @@
 					<view class="fill">{{ item.mine ? '已在双人空间表达想做' : '告诉另一半我想做' }}<view class="muted">在双人空间展示你的心愿</view></view>
 				</button>
 				<button hover-class="none" v-if="note && item.sourceUrl" class="row option" @click="copySource"><hako-icon name="copy" />复制原文链接</button>
-				<template v-else>
+				<template v-else-if="!note">
 					<!-- #ifdef MP-WEIXIN -->
 					<button hover-class="none" class="row option" open-type="share" @click="close"><image class="wx-mark" src="/static/wechat.png" mode="aspectFit" aria-hidden="true" /><view class="fill">发给微信好友<view class="muted">仅分享灵感，不含两人安排和日常</view></view></button>
 					<!-- #endif -->
@@ -137,8 +137,10 @@
 				<button hover-class="none" class="pill" :disabled="blocked" @click="schedule">{{ item.plan ? '查看下次安排' : '再来一次' }}</button>
 			</hako-sheet>
 			<story-picker v-if="sheet === 'stories'" :space-id="spaceId" :busy="blocked" @close="sheet = 'history'" @select="link" @create="create(selected)" />
+			<note-gallery v-if="previewIndex !== null" fullscreen :photos="item.images" :index="previewIndex"
+				@slide="previewIndex = $event" @close="previewIndex = null" />
 		</template>
-		<hako-empty v-else-if="error" failed :title="error" action="重新加载" @action="load" />
+		<hako-empty v-else-if="error" failed :title="error" :action="missing ? '返回' : '重新加载'" @action="missing ? goBack() : load()" />
 		<hako-skeleton v-else layout="note" label="正在加载灵感" />
 	</view>
 </template>
@@ -152,7 +154,7 @@
 	import { useDinner } from '@/stores/dinner'
 	import { useTheme } from '@/composables/useTheme'
 	import { useSpaceSync } from '@/composables/useSpaceSync'
-	import { account, kitchen, personal } from '@/utils/navigation'
+	import { account, back as goBack, kitchen, personal } from '@/utils/navigation'
 	import { beijingDate } from '@/api/records'
 	import type { Plan } from '@/api/ideas'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
@@ -167,15 +169,18 @@
 	import ActivityGuide from './activity-guide.vue'
 	import PlanSheet from './plan-sheet.vue'
 	import StoryPicker from './story-picker.vue'
-	import { useDetail, ideaPath, toast } from './use-detail'
+	import { ideaPath, openIdeaPage } from '@/utils/xhs'
+	import { useDetail, toast } from './use-detail'
 
 	const { theme } = useTheme()
 	const auth = useAuthStore()
 	const space = useSpace()
 	const dinner = useDinner()
-	const { item, error, busy, pending, spaceId, sheet, allow, load, save, toggleFavorite } = useDetail()
+	const { item, error, missing, busy, pending, spaceId, sheet, allow, load, save, toggleFavorite, markStale } = useDetail()
 	useSpaceSync('space')
+	const commentsVersion = ref(0)
 	const slide = ref(0)
+	const previewIndex = ref<number | null>(null)
 	const scrolled = ref(false)
 	const selected = ref('')
 	const note = computed(() => item.value?.kind === 'note')
@@ -194,14 +199,11 @@
 	})
 
 	function open(id:string) {
-		const url = ideaPath(id)
-		if (getCurrentPages().length >= 9) uni.redirectTo({ url })
-		else uni.navigateTo({ url })
+		openIdeaPage(ideaPath(id))
 	}
 	function preview(index:number) {
-		if (!item.value) return
-		const urls = item.value.images.map(image => image.src)
-		uni.previewImage({ urls, current:urls[index] })
+		if (!item.value?.images.length) return
+		previewIndex.value = Math.max(0, Math.min(index, item.value.images.length - 1))
 	}
 	function close() { sheet.value = '' }
 	function retrySpace() {
@@ -245,6 +247,7 @@
 	}
 	function read(id:string) {
 		close()
+		markStale()
 		kitchen('record','record=' + encodeURIComponent(id))
 	}
 	function create(completionId:string) {
@@ -256,6 +259,7 @@
 			ideaVersion:idea.version, ideaSpace:spaceId.value
 		}
 		close()
+		markStale()
 		kitchen('record',Object.entries(query).map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&'))
 	}
 	function choose(id:string) {
@@ -275,13 +279,16 @@
 	}
 
 	const { refreshing, pull } = usePullRefresh(async () => {
-		if (!busy.value && !pending.value) await load()
+		if (!busy.value && !pending.value) {
+			await load()
+			if (!error.value) commentsVersion.value++
+		}
 	})
 </script>
 
 <style scoped>
 	.idea { --ink: #202125; --quiet: #71717a; height: 100vh; position: relative; display: flex; flex-direction: column; overflow: hidden; }
-	.topbar { flex: none; z-index: 4; background: #fffffff7; border-bottom: 1px solid #0001; }
+	.topbar { flex: none; z-index: 4; background: #fffffff7; border-bottom: 1px solid #0001; transition: background-color 180ms ease, border-color 180ms ease; }
 	.overlay { position: absolute; top: 0; left: 0; right: 0; }
 	.floating { background: transparent; border: none; }
 	.page { height: 0; flex: 1; min-height: 0; }
@@ -289,7 +296,7 @@
 	.gallery { height: min(52vw,250px); background: #f4efe7; }
 	.gallery .frame { height: 100%; width: 100%; }
 	.dots { position: absolute; bottom: 32px; width: 100%; gap: 6px; pointer-events: none; }
-	.dot { width: 6px; height: 6px; border-radius: 50%; background: #fffa; box-shadow: 0 0 4px #0003; }
+	.dot { width: 6px; height: 6px; border-radius: 50%; background: #fffa; box-shadow: 0 0 4px #0003; transition: transform 180ms ease, background-color 180ms ease; }
 	.active { background: white; transform: scale(1.15); }
 	.paper { position: relative; background: white; padding: 17px 20px 26px; margin-top: -23px; border-radius: 27px 27px 0 0; }
 	.journal .paper { background: linear-gradient(112deg,#fffefb,#fff 48%,#fffdf8); }
@@ -322,7 +329,8 @@
 	.mutual::after { right: -8px; top: -4px; }
 	.intent .mutual-title { position: relative; display: inline-block; font-size: 18px; font-weight: 800; line-height: 1.5; }
 	.mutual-title::after { content: ''; position: absolute; width: 53%; height: 7px; bottom: 0; right: -5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 10' preserveAspectRatio='none'%3E%3Cpath d='M1 7 Q23 1 27 3 C32 5 19 10 37 7 S64 1 60 5 S57 9 73 6 Q94 2 107 3' stroke='%23ffbf00' fill='none' stroke-linecap='round' stroke-width='1.6'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
-	.wanted { gap: 4px; }
+	.wanted { gap: 4px; min-width: 0; }
+	.wanted .ellipsis { min-width: 0; }
 	.wanted .wish-label { flex-shrink: 0; }
 	.action-bar { font-size: 15px; gap: 14px; padding-top: 7px; }
 	.action-bar .utility,.heading,.links { gap: 6px; }

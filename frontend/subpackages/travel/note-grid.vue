@@ -43,6 +43,6 @@
 <style scoped>
 	@import './travel.css';
 	@import '../../styles/waterfall.css';
-	.excerpt { box-sizing: border-box; padding: 12px; background: linear-gradient(135deg,#fff,#e1efff); }
+	.excerpt { box-sizing: border-box; padding: 12px; background: linear-gradient(135deg,#fff,var(--tint)); }
 	.excerpt text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; white-space: normal; font-size: 14px; line-height: 21px; color: #42526b; }
 </style>

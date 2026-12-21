@@ -4,16 +4,17 @@
 			<view class="flow-image">
 				<hako-photo :src="item.cover ? mediaUrl(item.cover) : artwork + 'life/flowers.jpg'" />
 			</view>
-			<view v-if="item.type === 'video'" class="center video" aria-label="视频笔记">
-				<hako-icon name="play" :size="16" color="white" />
+			<view v-if="item.type === 'video'" class="center video-badge" aria-label="视频笔记">
+				<hako-icon name="play" :size="14" color="#ffffff" />
 			</view>
 		</view>
 		<view class="flow-title">{{ displayText(item.title) || 'haok 笔记' }}</view>
 		<view class="flow-meta">
 			<text class="flow-author">{{ displayText(item.author.name) || (item.archiveId ? '已收录笔记' : 'haok') }}</text>
-			<template v-if="item.likes !== null">
-				<hako-icon name="heart" color="#71717a" :size="15" />{{ amount(item.likes) }}
-			</template>
+			<view v-if="item.likes !== null" class="likes-wrap">
+				<hako-icon name="heart" color="#9ca3af" :size="14" />
+				<text class="likes-num">{{ amount(item.likes) }}</text>
+			</view>
 		</view>
 	</button>
 </template>
@@ -28,6 +29,37 @@
 </script>
 <style scoped>
 	@import '../../styles/waterfall.css';
-	button.post { display: block; width: 100%; border-radius: 16px; overflow: hidden; background: white; padding-bottom: 12px; text-align: left; }
-	.video { position: absolute; right: 8px; top: 8px; border-radius: 50%; background: #1118; width: 28px; height: 28px; }
+	.post {
+		display: block;
+		width: 100%;
+		border-radius: 14px;
+		overflow: hidden;
+		background: #ffffff;
+		padding-bottom: 11px;
+		text-align: left;
+		box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03), 0 4px 12px rgba(24, 24, 27, 0.03);
+	}
+	.video-badge {
+		position: absolute;
+		right: 8px;
+		top: 8px;
+		width: 26px;
+		height: 26px;
+		border-radius: 50%;
+		background: rgba(16, 17, 22, 0.52);
+		border: 1px solid rgba(255, 255, 255, 0.24);
+		-webkit-backdrop-filter: blur(8px);
+		backdrop-filter: blur(8px);
+	}
+	.likes-wrap {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		flex: none;
+		color: #71717a;
+	}
+	.likes-num {
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+	}
 </style>

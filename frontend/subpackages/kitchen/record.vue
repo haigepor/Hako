@@ -1,13 +1,13 @@
 <template>
-	<view class="life journal" :style="{ '--accent':theme.accent }">
+	<view class="life journal" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header v-if="!editing || !store.scope || (id && !story)" :title="store.sample && !id ? '记录这顿饭' : id ? '记录详情' : '我们的日常'" />
 		<hako-skeleton v-if="!store.scope && (auth.busy || (space.signedIn && space.pair === undefined && !space.failed))" layout="note" label="正在读取空间" />
-		<hako-empty v-else-if="!store.scope && space.failed" art="/static/life/diary.png" title="双人空间加载失败" action="重新加载" @action="space.refresh" />
+		<hako-empty v-else-if="!store.scope && space.failed" :art="artwork + 'life/diary.webp'" title="双人空间加载失败" action="重新加载" @action="space.refresh" />
 		<record-sample v-else-if="store.sample && !id" :dish="dish" :day="day" :date-id="dateId" />
-		<hako-empty v-else-if="!store.scope" art="/static/life/diary.png"
+		<hako-empty v-else-if="!store.scope" :art="artwork + 'life/diary.webp'"
 			:title="id ? '在双人空间查看日常' : '一起记录每一天'" hint="开启双人空间，和另一半分享照片和日常。"
 			:action="space.signedIn ? '进入双人空间' : id ? '登录查看' : '登录后记录'" @action="personal('space')" />
-		<hako-empty v-else-if="missing" art="/static/life/diary.png" title="找不到这篇日常"
+		<hako-empty v-else-if="missing" :art="artwork + 'life/diary.webp'" title="找不到这篇日常"
 			hint="这篇日常可能已删除，或不在当前空间里。" action="查看所有记录" @action="home(2)" />
 		<hako-empty v-else-if="failed && !story" failed title="日常加载失败" action="重新加载" @action="load" />
 		<hako-skeleton v-else-if="id && !story" layout="note" label="正在读取日常" />
@@ -23,6 +23,7 @@
 	</view>
 </template>
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { ref, watch } from 'vue'

@@ -1,5 +1,5 @@
 <template>
-	<view class="life kitchen" :style="{ '--accent': theme.accent }">
+	<view class="life kitchen" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header title="双人厨房" />
 		<view class="banner">
 			<image :src="artwork + 'kitchen/dinner-banner.jpg'" mode="scaleToFill" aria-hidden="true" />
@@ -13,7 +13,7 @@
 			</view>
 		</view>
 		<view class="row tools">
-			<text class="fill">我们的菜谱</text>
+			<text class="fill ellipsis">我们的菜谱</text>
 			<button hover-class="none" class="pill soft" @click="kitchen('manage')">管理</button>
 			<button hover-class="none" class="touch center" aria-label="搜索菜品" @click="kitchen('search')"><hako-icon name="search" :size="22" /></button>
 			<button hover-class="none" class="pill history" @click="kitchen('manage', 'view=history')"><hako-icon name="history" :size="17" />历史菜单</button>
@@ -34,16 +34,16 @@
 					<text>{{ item.name }}</text>
 				</button>
 			</scroll-view>
-			<scroll-view :key="category" class="items" refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull" scroll-y :show-scrollbar="false">
+			<scroll-view :key="categoryKey" class="items" :refresher-enabled="!!store.scope" :refresher-triggered="refreshing" @refresherrefresh="pull" scroll-y :show-scrollbar="false">
 				<dish-list class="dish-list" :dishes="shown" />
-				<hako-skeleton v-if="store.loading && !shown.length" layout="dish" label="正在加载菜单" />
+				<hako-skeleton v-if="(store.loading || spaceWaiting) && !shown.length" layout="dish" label="正在加载菜单" />
 				<hako-empty class="empty-state" v-else-if="store.failure" compact failed title="菜单加载失败" :hint="store.failure" action="重新加载" @action="store.refresh()" />
 				<hako-empty class="empty-state" v-else-if="!shown.length" compact :art="artwork + 'kitchen/empty.png'"
 					:title="empty.title" :hint="empty.hint" :action="empty.action" @action="empty.run()" />
 			</scroll-view>
 		</view>
 		<view class="bottom">
-			<view v-if="!store.scope && !space.demo" class="notice">本机菜单 · 登录并配对后可同步</view>
+			<view v-if="!store.scope && !space.demo && !spaceWaiting" class="notice">本机菜单 · 登录并配对后可同步</view>
 			<view v-else-if="connection === 'retrying'" class="notice">同步暂停，正在重连…</view>
 			<button class="pill" hover-class="none" @click="kitchen('menu')">{{ store.menuTitle }}{{ store.choices.length ? ' · ' + store.choices.length + ' 道菜' : '' }}</button>
 		</view>
@@ -62,6 +62,7 @@
 	import { useTheme } from '@/composables/useTheme'
 	import { useDinner } from '@/stores/dinner'
 	import { useSpace } from '@/stores/space'
+	import { useAuthStore } from '@/stores/auth'
 	import { kitchen, account } from '@/utils/navigation'
 	import { fixed, categoryImage } from './category-art'
 	import MenuDate from './menu-date.vue'
@@ -70,6 +71,8 @@
 	const { theme } = useTheme()
 	const store = useDinner()
 	const space = useSpace()
+	const auth = useAuthStore()
+	const spaceWaiting = computed(() => auth.busy || (space.signedIn && space.pair === undefined && !space.failed))
 	const connection = useSpaceSync('menu')
 	const categories = computed(() => [...fixed, ...store.categories].map((item: { id?: string; name: string; icon: string }) => ({
 		key: item.id || item.name, icon: item.icon, name: item.name, src: categoryImage(item.icon)
@@ -116,9 +119,9 @@
 	.tools .touch { margin: 0 6px; }
 	.tools .history { width: 105px; height: 44px; background: white; color: #18181b; }
 	.catalog { flex: 1; display: flex; min-height: 0; }
-	.categories { width: 70px; height: 100%; }
+	.categories { width: 70px; height: 100%; flex: none; }
 	.items { flex: 1; width: 0; background: white; height: 100%; border-radius: 20px 0 0 0; overflow: hidden; }
-	.categories .category { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 64px; margin: 0 auto 3px; min-height: 64px; gap: 3px; border-radius: 16px; color: var(--quiet); text-align: center; font-size: 13px; font-weight: 500; }
+	.categories .category { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 64px; margin: 0 auto 3px; min-height: 64px; gap: 3px; border-radius: 16px; color: var(--quiet); text-align: center; font-size: 13px; font-weight: 500; transition: background-color 160ms ease, color 160ms ease; }
 	.category text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; width: 58px; line-height: 18px; overflow: hidden; overflow-wrap: anywhere; }
 	.category .miniature { width: 30px; height: 30px; }
 	.categories .inspiration { background: #fff1e0; color: #8a4c1b; font-weight: 600; }

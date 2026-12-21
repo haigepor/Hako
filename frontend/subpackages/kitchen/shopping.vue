@@ -1,5 +1,5 @@
 <template>
-	<view class="life shopping" :style="{ '--accent': theme.accent }">
+	<view class="life shopping" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header title="买菜清单" />
 		<hako-skeleton v-if="store.loading && !store.groceries.length" layout="menu" label="正在同步清单" />
 		<hako-empty v-else-if="store.failure" failed title="清单加载失败" :hint="store.failure" action="重新加载" @action="store.refresh()" />
@@ -13,7 +13,7 @@
 					<view class="summary" v-else-if="!store.groceries.length">清单还是空的</view>
 					<view class="summary" v-else-if="missingRecipes.length">清单已勾完</view>
 					<view class="summary row" v-else><hako-icon name="checkCircle" :color="theme.accent" :size="26" />已备齐</view>
-					<view v-if="store.groceries.length" class="track" :aria-label="'已备 ' + groups[1].length + ' 样，共 ' + store.groceries.length + ' 样'"><view :style="{ width: groups[1].length / store.groceries.length * 100 + '%' }" /></view>
+					<view v-if="store.groceries.length" class="track" :aria-label="'已备 ' + doneCount + ' 样，共 ' + totalCount + ' 样'"><view :style="{ width: (totalCount ? doneCount / totalCount * 100 : 100) + '%' }" /></view>
 					<view v-else-if="!missingRecipes.length" class="muted">选菜后自动汇总</view>
 				</view>
 			</view>
@@ -92,6 +92,8 @@
 	const connection = useSpaceSync('shopping')
 	type Row = (typeof store.groceries)[number]
 	const groups = computed(() => [false,true].map(bought => store.groceries.filter(item => item.bought === bought)))
+	const totalCount = computed(() => store.groceries.filter(item => item.amount > 0).length)
+	const doneCount = computed(() => store.groceries.filter(item => item.bought && item.amount > 0).length)
 	const missingRecipes = computed(() => store.meal?.missingRecipes ?? [])
 	const editing = ref('')
 	const editHint = ref('')
@@ -300,7 +302,7 @@
 	.inputs input { font-size: 15px; background: #f5f5f5; border-radius: 12px; width: 19%; height: 44px; padding: 0 8px; box-sizing: border-box; }
 	.inputs input:focus-within { box-shadow: inset 0 0 0 1px var(--accent); background: #fff; }
 	.inputs .submit { width: 44px; height: 44px; flex: none; }
-	.undo { position: fixed; z-index: 5; bottom: calc(20px + env(safe-area-inset-bottom)); left: 16px; right: 16px; margin: auto; max-width: 410px; padding: 0 16px; background: #27272a; height: 56px; border-radius: 18px; color: #fff; }
+	.undo { position: fixed; z-index: 5; bottom: calc(20px + env(safe-area-inset-bottom)); left: 16px; right: 16px; margin: auto; max-width: 410px; padding: 0 16px; background: #27272a; height: 56px; border-radius: 18px; color: #fff; animation: hako-toast-up 180ms var(--out); }
 	.undo button { color: #aad7ff; padding: 0 8px; font-weight: 600; }
 	@media (max-width: 350px) {
 		.item { padding: 0 12px; }

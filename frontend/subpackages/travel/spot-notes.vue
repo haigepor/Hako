@@ -1,5 +1,5 @@
 <template>
-	<view class="travel discoveries" :class="{ loading:busy }" :style="{ '--accent':theme.accent }">
+	<view class="travel discoveries" :class="{ loading:busy }" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view class="between heading">
 			<view class="grow">
 				<view class="headline">相关笔记</view>
@@ -27,7 +27,7 @@
 		cityId:String, city:String, topic:{ type:String, required:true }, name:String, tag:String, mapId:String,
 		near:Object as PropType<Place>
 	})
-	const emit = defineEmits<{ cover: [url: string] }>()
+	const emit = defineEmits<{ cover: [url: string]; notes: [items: Note[]] }>()
 	const cityName = ref(props.city)
 	const { theme } = useTheme()
 	const items = ref<Note[]>([])
@@ -90,6 +90,7 @@
 				}
 			}
 			items.value = [...matches.values()].sort((a,b)=>b.weight-a.weight).map(row=>row.note)
+			emit('notes', items.value)
 			if (term && props.mapId) {
 				const match = items.value.find(note => note.cover && (note.title.includes(term) || note.location.split(/[,，]/)[0].includes(term)))
 				if (match) emit('cover',match.cover)

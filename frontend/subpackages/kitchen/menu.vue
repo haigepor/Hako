@@ -1,5 +1,5 @@
 <template>
-	<view class="life tonight" :style="{ '--accent': theme.accent }">
+	<view class="life tonight" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header :title="target ? '历史菜单' : store.menuTitle" />
 		<hako-skeleton v-if="!store.scope && (auth.busy || (space.signedIn && space.pair === undefined && !space.failed))" layout="menu" label="正在读取空间" />
 		<hako-empty v-else-if="!store.scope && space.failed" failed title="双人空间加载失败" action="重新加载" @action="space.refresh" />

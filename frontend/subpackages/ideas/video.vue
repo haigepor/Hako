@@ -1,95 +1,120 @@
 <template>
-	<view class="life player" :class="{ discussing: sheet === 'comments' }"
-		:style="{ '--accent': theme.accent, '--top': top + 'px' }">
-		<video v-if="stream && !failure" id="film" :key="generation" class="film"
-			:src="mediaUrl(stream.url)" :poster="poster" :muted="muted" :controls="fullscreen"
-			:autoplay="autoplay" :initial-time="startAt" :show-center-play-btn="false"
-			:enable-progress-gesture="false" object-fit="contain"
-			@play="played" @pause="paused" @ended="ended" @waiting="waiting"
-			@timeupdate="tick" @error="broken" @fullscreenchange="fullscreen = $event.detail.fullScreen" />
-		<view class="shade" />
-		<view class="row bar" :style="{ top: top + 'px' }">
-			<button class="center touch" hover-class="none" aria-label="返回" @click="back"><hako-icon name="back" color="white" :size="24" /></button>
-			<button v-if="item?.author.id" class="row touch creator" hover-class="none" @click="openXhs('author', item.author.id)">
+	<view class="life player" :class="{ discussing: sheet === 'comments', immersive: fullscreen }"
+		:style="{ '--accent': theme.accent, '--tint': theme.tint, '--top': top + 'px' }">
+		<view class="row bar" :style="{ marginTop: top + 'px', marginRight: barRight + 'px' }">
+			<button class="center touch" hover-class="none" :aria-label="fullscreen ? '退出全屏' : '返回'" @click="back">
+				<hako-icon name="back" color="#ffffff" :size="24" />
+			</button>
+			<button v-if="!fullscreen && item?.author.id" class="row creator" hover-class="none" @click="openXhs('author', item.author.id)">
 				<image v-if="avatar" class="avatar" :src="avatar" mode="aspectFill" @error="avatar = ''" />
 				<view v-else class="avatar center">{{ initial }}</view>
-				<text class="ellipsis">{{ displayText(item.author.name) }}</text>
+				<text class="ellipsis creator-name">{{ displayText(item.author.name) }}</text>
 			</button>
 		</view>
 		<view v-if="loading || failure" class="notice" :class="{ pending: loading }">
 			<hako-skeleton v-if="loading" layout="video" label="正在加载视频" />
-			<view v-else>{{ failure }}</view>
-			<button hover-class="none" v-if="!loading" class="pill" @click="retry">重新加载</button>
-			<button hover-class="none" v-if="!loading" class="touch" @click="back">返回</button>
+			<view v-else class="failure-text">{{ failure }}</view>
+			<button hover-class="none" v-if="!loading && origin" class="pill" @click="retry">重新加载</button>
+			<button hover-class="none" v-if="!loading" class="touch back-link" @click="back">返回</button>
 		</view>
 		<template v-else-if="item && stream">
-			<button hover-class="none" class="stage center" :aria-label="playing ? '暂停' : '播放'" @click="toggle">
-				<text v-if="buffering" class="wait">缓冲中…</text>
-				<view v-else-if="!playing && (!sheet || sheet === 'comments')" class="center resume">
-					<hako-icon :name="finished ? 'retry' : 'play'" color="white" :size="42" />
+			<view class="viewport">
+				<video id="film" :key="generation" class="film" :class="{ native: fullscreen }"
+					:src="mediaUrl(stream.url)" :poster="poster" :muted="muted" :controls="fullscreen"
+					:autoplay="autoplay" :initial-time="startAt" :show-center-play-btn="false"
+					:enable-progress-gesture="false" object-fit="contain"
+					@play="played" @pause="paused" @ended="ended" @waiting="waiting"
+					@timeupdate="tick" @error="broken" @fullscreenchange="fullscreen = $event.detail.fullScreen" />
+				<button v-if="!fullscreen" hover-class="none" class="stage center" :aria-label="playing ? '暂停' : '播放'" @tap.stop="toggle">
+					<text v-if="buffering" class="wait">缓冲中…</text>
+					<view v-else-if="!playing && (!sheet || sheet === 'comments')" class="center resume">
+						<hako-icon :name="finished ? 'retry' : 'play'" color="white" :size="32" />
+					</view>
+				</button>
+				<view v-if="sheet === 'comments'" class="compact-controls">
+					<text class="time">{{ clock(elapsed) }} / {{ clock(duration) }}</text>
+					<button hover-class="none" class="touch center" :aria-label="muted ? '开启声音' : '静音'" @click="muted = !muted">
+						<hako-icon :name="muted ? 'muted' : 'sound'" :size="20" color="white" />
+					</button>
 				</view>
-			</button>
-			<view v-if="sheet === 'comments'" class="compact-controls">
-				<text class="time">{{ clock(elapsed) }} / {{ clock(duration) }}</text>
-				<button hover-class="none" class="touch center" :aria-label="muted ? '开启声音' : '静音'" @click="muted = !muted">
-					<hako-icon :name="muted ? 'muted' : 'sound'" :size="20" color="white" />
-				</button>
 			</view>
-			<view v-else class="bottom">
-				<button class="caption" aria-label="查看笔记" hover-class="none" @click="detail">
-					<view class="headline">{{ displayText(item.title || body) || '视频笔记' }}</view>
-					<view v-if="item.title && body && body !== item.title" class="ellipsis summary">{{ displayText(body) }}</view>
-					<view v-if="item.tags.length" class="ellipsis tags">#{{ displayText(item.tags.slice(0,3).join('   #')) }}</view>
-					<view class="stamp">{{ stamp }}</view>
-				</button>
+			<view v-if="!fullscreen && sheet !== 'comments'" class="bottom">
+				<view class="caption-area" role="button" aria-label="查看图文详情" @tap="detail">
+					<view class="headline ellipsis">{{ displayText(item.title || body) || '视频笔记' }}</view>
+					<view v-if="item.tags.length || stamp" class="row metadata">
+						<text v-if="item.tags.length" class="fill ellipsis tags">#{{ displayText(item.tags.slice(0, 3).join('  #')) }}</text>
+						<text v-if="stamp" class="stamp ellipsis">{{ stamp }}</text>
+					</view>
+				</view>
 				<view class="timeline">
-					<view v-if="position !== null" class="tooltip">{{ clock(position) }}</view>
+					<view v-if="position !== null" class="tooltip">{{ clock(position) }} / {{ clock(duration) }}</view>
 					<slider class="track" :max="Math.ceil(duration) || 1" :value="position ?? elapsed" :disabled="!duration"
-						:active-color="theme.accent" background-color="#ffffff55" :block-size="position === null ? 14 : 22"
+						:active-color="theme.accent" background-color="#ffffff40" :block-size="position === null ? 12 : 18"
 						@changing="position = $event.detail.value" @change="seek($event.detail.value)" />
 				</view>
 				<view class="row playback">
-					<button hover-class="none" class="touch center" :aria-label="playing ? '暂停' : '播放'" @click="toggle">
-						<hako-icon :name="playing ? 'pause' : 'play'" :size="24" color="white" />
+					<button hover-class="none" class="touch center" :aria-label="playing ? '暂停' : '播放'" @tap.stop="toggle">
+						<hako-icon :name="playing ? 'pause' : 'play'" :size="22" color="#ffffff" />
 					</button>
 					<text class="fill time">{{ clock(position ?? elapsed) }} / {{ clock(duration) }}</text>
-					<button hover-class="none" v-if="streams.length > 1" class="touch quality" @click="quality">{{ stream.quality || '画质' }}⌄</button>
-					<button hover-class="none" class="touch center" :aria-label="muted ? '开启声音' : '静音'" @click="muted = !muted">
-						<hako-icon :name="muted ? 'muted' : 'sound'" :size="23" color="white" />
+					<button v-if="streams.length > 1" class="touch center quality" hover-class="none" aria-label="切换画质" @click="quality">
+						<text class="ellipsis">{{ stream.quality || '画质' }}</text>
 					</button>
-					<button hover-class="none" class="touch center" aria-label="全屏" @click="full"><hako-icon name="overview" :size="22" color="white" /></button>
+					<button hover-class="none" class="touch center sound" :aria-label="muted ? '开启声音' : '静音'" @click="muted = !muted">
+						<hako-icon :name="muted ? 'muted' : 'sound'" :size="23" color="#ffffff" />
+					</button>
+					<button hover-class="none" class="touch center fullscreen" aria-label="全屏" @click="full">
+						<hako-icon name="fullScreen" :size="21" color="#ffffff" />
+					</button>
 				</view>
-				<view class="row menu">
-					<button class="action-item" hover-class="none" @click="show('comments')">
-						<hako-icon name="chat" color="white" :size="24" />评论 {{ item.stats?.comments ?? '' }}
+				<view class="row actions">
+					<button class="action-item" hover-class="none" aria-label="评论" @click="show('comments')">
+						<hako-icon name="chat" color="#ffffff" :size="20" />
+						<text>评论{{ item.stats?.comments ? ' ' + amount(item.stats.comments) : '' }}</text>
 					</button>
-					<button class="action-item" :disabled="saving" hover-class="none" @click="show('save')">
-						<hako-icon name="download" color="white" :size="24" />{{ progress || '保存' }}
+					<button class="action-item media-tool" :disabled="saving" hover-class="none" :aria-label="progress || '保存'" @click="show('save')">
+						<view v-if="saving" class="saving-ring" aria-hidden="true" />
+						<hako-icon v-else name="download" color="#ffffff" :size="20" />
+						<text>{{ compactProgress || '保存' }}</text>
 					</button>
 					<!-- #ifdef MP-WEIXIN -->
-					<button class="action-item" open-type="share" hover-class="none"><hako-icon name="share" color="white" :size="24" />分享</button>
+					<button class="action-item" open-type="share" hover-class="none" aria-label="分享">
+						<hako-icon name="shareVideo" color="#ffffff" :size="20" />
+						<text>分享</text>
+					</button>
 					<!-- #endif -->
 					<!-- #ifdef H5 -->
-					<button class="action-item" hover-class="none" @click="copy"><hako-icon name="share" color="white" :size="24" />分享</button>
+					<button class="action-item" hover-class="none" aria-label="分享" @click="copy">
+						<hako-icon name="shareVideo" color="#ffffff" :size="20" />
+						<text>分享</text>
+					</button>
 					<!-- #endif -->
-					<button class="action-item" hover-class="none" @click="show('related')">
-						<hako-icon name="video" color="white" :size="24" />相关视频
+					<button class="action-item" hover-class="none" aria-label="相关视频" @click="show('related')">
+						<hako-icon name="relatedVideo" color="#ffffff" :size="20" />
+						<text>相关视频</text>
 					</button>
 				</view>
 			</view>
-			<view v-if="commentsOpened" v-show="sheet === 'comments'" class="discussion">
-				<view class="discussion-head" @touchstart="dragStart = $event.touches[0].clientY"
-					@touchend="dismissComments($event.changedTouches[0].clientY)">
-					<view class="grip" />
-					<view class="between">
-						<view class="heading">评论 {{ item.stats?.comments ?? '' }}</view>
-						<button class="center touch" aria-label="关闭评论" hover-class="none" @click="close">
-							<hako-icon name="x" :size="19" />
+			<view v-if="commentsOpened" class="discussion"
+				:class="{ open: commentsActive, closing: closingComments, dragging: dragOffset > 0 }"
+				:style="dragOffset ? { transform: 'translateY(' + dragOffset + 'px)' } : undefined">
+				<view class="discussion-head">
+					<view class="drag-handle" @touchstart="beginDrag" @touchmove.stop.prevent="moveDrag"
+						@touchend="endDrag" @touchcancel="cancelDrag">
+						<view class="grip" />
+					</view>
+					<view class="between head-row">
+						<view class="fill heading-drag" @touchstart="beginDrag" @touchmove.stop.prevent="moveDrag"
+							@touchend="endDrag" @touchcancel="cancelDrag">
+							<view class="heading">评论 {{ item.stats?.comments ?? '' }}</view>
+						</view>
+						<button class="center touch close-btn" aria-label="关闭评论" hover-class="none" @click="close">
+							<view class="close-icon"><hako-icon name="x" :size="17" color="#52525b" /></view>
 						</button>
 					</view>
 				</view>
 				<scroll-view class="conversation" scroll-y :show-scrollbar="false">
-					<xhs-comments :note-id="item.id" compact />
+					<xhs-comments :key="item.id" :note-id="item.id" :author-id="item.author.id" :count="item.stats?.comments" compact />
 				</scroll-view>
 			</view>
 			<hako-sheet v-if="sheet === 'related' || sheet === 'save'" :title="titles[sheet]" @close="close">
@@ -116,24 +141,26 @@
 <script setup lang="ts">
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { artwork } from '@/utils/artwork'
-	import { computed, ref, nextTick, getCurrentInstance } from 'vue'
+	import { computed, ref, nextTick } from 'vue'
 	import { onHide, onLoad, onShareAppMessage, onShow, onUnload } from '@dcloudio/uni-app'
 	import { mediaUrl, note, related, userInfo, type Note, type LiveCard } from '@/api/xhs'
 	import { useTheme } from '@/composables/useTheme'
 	import { unique } from '@/composables/useXhsDiscovery'
-	import { displayText, dateLabel, meta, openXhs, noteBody } from '@/utils/xhs'
+	import { displayText, dateLabel, openXhs, noteBody, amount } from '@/utils/xhs'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import XhsComments from './xhs-comments.vue'
-	import { preferredStream, useXhsSave } from './use-xhs-save'
+	import { lowerStream, preferredStream, useXhsSave } from './use-xhs-save'
 
 	const { theme } = useTheme()
-	const { saving, progress, save } = useXhsSave()
-	const instance = getCurrentInstance()
-	let top = 36
+	const { saving, progress, compactProgress, save } = useXhsSave()
+	let top = 12
+	let barRight = 16
 	// #ifdef MP-WEIXIN
 	const capsule = uni.getMenuButtonBoundingClientRect()
-	top = capsule.top + capsule.height / 2 - 22
+	const { windowWidth } = uni.getWindowInfo()
+	top = Math.max(8, capsule.top + capsule.height / 2 - 22)
+	barRight = Math.max(96, windowWidth - capsule.left + 8)
 	// #endif
 	const item = ref<Note>()
 	const body = computed(() => item.value ? noteBody(item.value) : '')
@@ -142,9 +169,12 @@
 	const poster = computed(() => item.value?.images.length ? mediaUrl(item.value.images[0].url) : '')
 	const streams = computed(() => item.value?.video?.streams || [])
 	const stream = ref<ReturnType<typeof preferredStream>>()
+
 	const stamp = computed(() => {
 		const n = item.value
-		return n ? [dateLabel(n.publishedAt), n.ipLocation, meta({ 赞:n.stats?.likes })].filter(Boolean).join(' · ') : ''
+		if (!n) return ''
+		const date = dateLabel(n.publishedAt).replace(/^\d{4}\.(\d+)\.(\d+)$/, '$1月$2日')
+		return [date, n.ipLocation].filter(Boolean).join(' · ')
 	})
 	const loading = ref(true)
 	const failure = ref('')
@@ -167,11 +197,30 @@
 	type Sheet = keyof typeof titles
 	const sheet = ref<Sheet | ''>('')
 	const commentsOpened = ref(false)
+	const commentsActive = ref(false)
+	const closingComments = ref(false)
+	const dragOffset = ref(0)
 	let dragStart = 0
-	function dismissComments(end: number) {
-		if (end - dragStart > 48) close()
+	let commentsTimer: ReturnType<typeof setTimeout> | undefined
+	function beginDrag(e: { touches: ArrayLike<{ clientY: number }> }) {
+		if (!e.touches.length) return
+		dragStart = e.touches[0].clientY
+		dragOffset.value = 0
+	}
+	function moveDrag(e: { touches: ArrayLike<{ clientY: number }> }) {
+		if (!e.touches.length) return
+		dragOffset.value = Math.max(0, e.touches[0].clientY - dragStart)
+	}
+	function endDrag() {
+		const moved = dragOffset.value
+		dragOffset.value = 0
+		if (moved >= 56) close()
+	}
+	function cancelDrag() {
+		dragOffset.value = 0
 	}
 	let resume = false
+	let pageActive = true
 	let visible = true
 	let disposed = false
 	let refreshed = false
@@ -182,14 +231,15 @@
 
 	onLoad(query => {
 		origin = query?.id || ''
-		void load(origin)
+		const start = Math.max(0, Number(query?.t) || 0)
+		void load(origin, start)
 	})
-	onShow(() => { visible = true })
-	onHide(hide)
+	onShow(() => { pageActive = true; visible = true })
+	onHide(() => { pageActive = false; hide() })
 	// #ifdef H5
 	function visibility() {
 		if (document.hidden) hide()
-		else visible = true
+		else if (pageActive) visible = true
 	}
 	document.addEventListener('visibilitychange', visibility)
 	// #endif
@@ -197,6 +247,7 @@
 		// #ifdef H5
 		document.removeEventListener('visibilitychange', visibility)
 		// #endif
+		clearTimeout(commentsTimer)
 		disposed = true
 		revision++
 		hide()
@@ -204,7 +255,7 @@
 	})
 	onShareAppMessage(() => ({
 		title: displayText(item.value?.title || '') || '视频笔记', imageUrl: poster.value || artwork + 'life/flowers.jpg',
-		path: '/subpackages/ideas/note?id=' + (item.value?.id || origin)
+		path: '/subpackages/ideas/note?id=' + encodeURIComponent(item.value?.id || origin)
 	}))
 
 	function clock(value: number) {
@@ -267,6 +318,10 @@
 		player?.seek(elapsed.value)
 	}
 	function full() {
+		// 微信开发者工具不一定进入原生全屏，先让同一播放器占满页面。
+		// #ifdef MP-WEIXIN
+		fullscreen.value = true
+		// #endif
 		player?.requestFullScreen({})
 	}
 	async function mount(next: NonNullable<typeof stream.value>, time: number, play: boolean) {
@@ -280,17 +335,28 @@
 		duration.value = item.value?.video?.duration || 0
 		stream.value = next
 		generation.value++
+		clearTimeout(commentsTimer)
+		commentsActive.value = false
+		closingComments.value = false
+		dragOffset.value = 0
 		sheet.value = ''
 		loading.value = false
 		await nextTick()
-		if (!disposed) player = uni.createVideoContext('film', instance?.proxy)
+		// film 属于页面，按页面作用域查找；内联播放器才需要传组件实例。
+		if (!disposed) player = uni.createVideoContext('film')
 	}
 	async function load(id: string, time = 0) {
+		const current = ++revision
+		if (!id) {
+			loading.value = false
+			failure.value = '没有找到这条视频'
+			return
+		}
 		loading.value = true
 		failure.value = ''
 		try {
 			const result = await note(id)
-			if (disposed) return
+			if (disposed || current !== revision) return
 			const next = preferredStream(result.note)
 			if (!next) {
 				failure.value = '暂无可播放视频'
@@ -298,13 +364,17 @@
 			}
 			await install(result.note, next, time)
 		} catch {
-			failure.value = '视频加载失败，请稍后重试'
+			if (!disposed && current === revision) failure.value = '视频加载失败，请稍后重试'
 		} finally {
-			loading.value = false
+			if (!disposed && current === revision) loading.value = false
 		}
 	}
 	async function install(n: Note, next: NonNullable<typeof stream.value>, time: number) {
-		if (n.id !== item.value?.id) commentsOpened.value = false
+		if (n.id !== item.value?.id) {
+			commentsOpened.value = false
+			commentsActive.value = false
+			closingComments.value = false
+		}
 		item.value = n
 		candidates.value = []
 		avatar.value = ''
@@ -315,7 +385,9 @@
 		}).catch(() => { /* 保留昵称首字 */ })
 	}
 	function broken() {
-		if (loading.value || disposed) return
+		if (loading.value || disposed || !stream.value) return
+		const next = item.value && lowerStream(item.value, stream.value)
+		if (next) return void mount(next, elapsed.value, true)
 		paused()
 		stream.value = undefined
 		if (refreshed) {
@@ -341,8 +413,14 @@
 	}
 	function show(panel: Sheet) {
 		if (panel === 'comments') {
+			clearTimeout(commentsTimer)
+			closingComments.value = false
+			dragOffset.value = 0
+			const first = !commentsOpened.value
 			commentsOpened.value = true
 			sheet.value = panel
+			if (first) commentsTimer = setTimeout(() => { commentsActive.value = true }, 20)
+			else commentsActive.value = true
 			return
 		}
 		resume = playing.value
@@ -351,8 +429,13 @@
 		if (panel === 'related') void find()
 	}
 	function close() {
-		if (sheet.value === 'comments') {
+		if (sheet.value === 'comments' || commentsActive.value) {
+			clearTimeout(commentsTimer)
+			commentsActive.value = false
+			closingComments.value = true
+			dragOffset.value = 0
 			sheet.value = ''
+			commentsTimer = setTimeout(() => { closingComments.value = false }, 220)
 			return
 		}
 		revision++
@@ -385,8 +468,8 @@
 			if (current !== revision) return
 			const next = preferredStream(result.note)
 			if (!next) {
-				const result = await uni.showModal({ title: '暂无可播放视频', content: '要打开这篇笔记吗？', confirmText: '查看笔记' })
-				if (result.confirm && current === revision) openXhs('note', id)
+				const modal = await uni.showModal({ title: '暂无可播放视频', content: '要打开这篇笔记吗？', confirmText: '查看笔记' })
+				if (modal.confirm && current === revision) openXhs('note', id)
 				return
 			}
 			refreshed = false
@@ -403,63 +486,123 @@
 		if (item.value) void save(item.value, kind, index)
 	}
 	function copy() {
-		uni.setClipboardData({ data: 'https://www.xiaohongshu.com/explore/' + item.value?.id })
+		if (!item.value?.id) return
+		uni.setClipboardData({
+			data: 'https://www.xiaohongshu.com/explore/' + item.value.id,
+			fail: () => uni.showToast({ title: '复制失败，请稍后重试', icon: 'none' })
+		})
 	}
 	function detail() {
 		if (!item.value) return
-		if (item.value.id === origin && getCurrentPages().length > 1) uni.navigateBack()
-		else uni.redirectTo({ url: '/subpackages/ideas/note?id=' + item.value.id })
+		const pages = getCurrentPages<{ options?: { id?: string } }>()
+		const previous = pages[pages.length - 2]
+		if (previous?.route === 'subpackages/ideas/note' && previous.options?.id === item.value.id) uni.navigateBack()
+		else uni.redirectTo({ url: '/subpackages/ideas/note?id=' + encodeURIComponent(item.value.id) })
 	}
 	function back() {
-		if (fullscreen.value) player?.exitFullScreen()
-		else if (sheet.value) close()
+		if (fullscreen.value) {
+			player?.exitFullScreen()
+			fullscreen.value = false
+		} else if (sheet.value) close()
 		else if (getCurrentPages().length > 1) uni.navigateBack()
 		else uni.redirectTo({ url: '/subpackages/ideas/note?id=' + encodeURIComponent(item.value?.id || origin) })
 	}
 </script>
 
 <style scoped>
-	.player { position: relative; height: 100vh; overflow: hidden; background: #090a0c; color: white; --quiet: #71717a; }
-	.film,.shade { position: absolute; inset: 0; width: 100%; height: 100%; }
-	.shade { background: linear-gradient(#0008,transparent 24%,transparent 48%,#060709c9 74%,#060709fa 90%); pointer-events: none; }
-	.bar { position: absolute; left: 4px; right: 112px; gap: 8px; z-index: 2; }
-	.bar .creator { gap: 8px; min-width: 0; font-weight: 600; }
-	.creator .avatar { width: 32px; height: 32px; flex: none; border: none; background: #ffffff30; }
-	.player .stage { position: absolute; inset: 0; width: 100%; height: 100%; }
-	.resume { margin-bottom: 15vh; width: 84px; height: 84px; border-radius: 50%; border: 1px solid #ffffff50; background: #12151b66; backdrop-filter: blur(12px); }
-	.wait { border-radius: 24px; background: #0009; padding: 10px 18px; }
-	.notice.pending { top: 0; }
-	.notice { position: absolute; top: 40%; width: 100%; text-align: center; }
-	.notice .pill { margin: 24px auto 8px; width: 160px; }
-	.bottom { position: absolute; bottom: 0; left: 0; right: 0; }
-	.bottom .caption { width: 100%; padding: 0 20px; text-align: left; box-sizing: border-box; text-shadow: 0 1px 6px #0008; }
-	.headline { font-size: 21px; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-	.summary,.tags { margin-top: 6px; font-size: 14px; }
-	.stamp { margin-top: 6px; font-size: 13px; color: #fffd; }
-	.timeline { position: relative; display: flex; align-items: center; height: 44px; margin: 0 18px; }
+	.player {
+		--split: 46vh;
+		--quiet: #71717a;
+		display: flex;
+		flex-direction: column;
+		position: relative;
+		height: 100vh;
+		overflow: hidden;
+		background: #101114;
+		color: #fff;
+	}
+	.bar { flex: none; height: 44px; margin-bottom: 4px; z-index: 5; }
+	.bar .creator { min-width: 0; height: 44px; gap: 9px; }
+	.creator .avatar { width: 30px; height: 30px; flex: none; border: none; background: #ffffff30; font-size: 14px; }
+	.creator-name { font-size: 16px; font-weight: 600; }
+	.viewport { flex: 1; min-height: 0; position: relative; background: #000; }
+	.film, .viewport .stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.film:not(.native) { pointer-events: none; }
+	.viewport .stage { z-index: 2; }
+	.immersive .bar { position: absolute; left: 0; }
+	.immersive .bar .touch { filter: drop-shadow(0 1px 3px #0008); }
+	.resume { width: 60px; height: 60px; border-radius: 50%; background: #11121780; pointer-events: none; }
+	.wait { border-radius: 999px; background: rgba(16, 17, 22, 0.68); padding: 8px 16px; font-size: 13px; }
+	.player .notice { position: absolute; top: 38%; width: 100%; padding: 0 24px; box-sizing: border-box; text-align: center; color: #f4f4f6; font-size: 15px; z-index: 4; }
+	.player .notice.pending { top: 0; padding: 0; }
+	.notice .failure-text { line-height: 22px; color: rgba(255, 255, 255, .92); }
+	.notice .pill { margin: 22px auto 10px; width: 160px; }
+	.notice .back-link { margin: 4px auto 0; padding: 0 20px; color: rgba(255, 255, 255, .82); font-size: 14px; }
+
+	.bottom { flex: none; padding: 8px 0 env(safe-area-inset-bottom); }
+	.caption-area { margin: 0 16px; }
+	.headline { font-size: 17px; line-height: 24px; font-weight: 600; }
+	.metadata { margin-top: 2px; gap: 12px; font-size: 12px; line-height: 18px; color: #c8c9d0; }
+	.tags { white-space: pre; }
+	.stamp { max-width: 46%; color: #abacb5; }
+	.timeline { position: relative; display: flex; align-items: center; height: 22px; margin: 2px 16px 0; }
 	.track { flex: 1; margin: 0; }
-	.tooltip { position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%); padding: 4px 10px; background: #080808dc; border-radius: 14px; font-size: 13px; }
-	.playback { margin: -12px 8px 6px; }
-	.time { font-size: 13px; font-variant-numeric: tabular-nums; }
-	.quality.touch { font-size: 13px; padding: 0 8px; }
-	.menu { padding: 10px 4px var(--safe); background: #111215f2; border-top: 1px solid #ffffff20; }
-	.menu .action-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; min-height: 48px; }
+	.tooltip { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); padding: 5px 12px; background: #101116d6; border-radius: 999px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.playback { margin: -4px 4px 0; }
+	.time { font-size: 13px; color: #fffffff2; font-variant-numeric: tabular-nums; }
+	.playback .quality { max-width: 23%; font-size: 12px; font-weight: 600; }
+	.actions {
+		padding: 0 4px;
+		gap: 0;
+		border-top: 1px solid #ffffff16;
+	}
+	.actions .action-item {
+		flex: 1;
+		min-width: 0;
+		height: 48px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 5px;
+		font-size: 12.5px;
+		line-height: 18px;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+	.action-item text { overflow: hidden; text-overflow: ellipsis; }
+	.action-item, .playback button, .bar button { transition: transform 120ms ease, opacity 120ms ease; }
+	.action-item:active:not([disabled]), .playback button:active, .bar button:active { transform: scale(.94); opacity: .7; }
 	.drawer { height: 46vh; }
-	.player { --split: 46vh; }
-	.film,.stage { transition: height 220ms ease, top 220ms ease; }
-	.discussing .film,.discussing .stage { top: calc(var(--top) + 44px); height: calc(var(--split) - var(--top) - 44px); bottom: auto; }
-	.discussing .shade { display: none; }
-	.discussing .resume { margin: 0; width: 58px; height: 58px; }
-	.compact-controls { position: absolute; top: calc(var(--split) - 48px); left: 14px; right: 8px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+	.discussing .viewport { flex: none; height: calc(var(--split) - var(--top) - 48px); }
+	.compact-controls { position: absolute; z-index: 5; bottom: 4px; left: 14px; right: 8px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
 	.compact-controls .touch { pointer-events: auto; background: #0006; border-radius: 50%; }
 	.compact-controls .time { padding: 3px 8px; font-size: 12px; background: #0008; border-radius: 14px; }
-	.discussion { position: absolute; top: var(--split); bottom: 0; left: 0; right: 0; background: white; color: #18181b; border-radius: 24px 24px 0 0; padding: 0 20px var(--safe); display: flex; flex-direction: column; animation: reveal 220ms ease; }
-	.discussion-head { padding-top: 10px; border-bottom: 1px solid var(--line); }
-	.discussion-head .touch { margin-right: -10px; }
-	.grip { width: 36px; height: 4px; margin: auto; border-radius: 4px; background: #d6d7db; }
+	.discussion {
+		position: absolute; z-index: 20; top: var(--split); bottom: 0; left: 0; right: 0;
+		background: white; color: #18181b; border-radius: 24px 24px 0 0;
+		padding: 0 20px var(--safe); display: flex; flex-direction: column;
+		box-shadow: 0 -8px 28px rgba(0, 0, 0, .28);
+		transform: translateY(100%);
+		transition: transform 220ms cubic-bezier(.215, .61, .355, 1);
+		visibility: hidden; pointer-events: none;
+	}
+	.discussion.open { transform: translateY(0); visibility: visible; pointer-events: auto; }
+	.discussion.closing { transform: translateY(100%); visibility: visible; pointer-events: none; }
+	.discussion.dragging { transition: none; }
+	.discussion-head { padding: 0 0 4px; border-bottom: 1px solid var(--line); }
+	.drag-handle { padding: 10px 0 6px; touch-action: none; }
+	.head-row { gap: 8px; }
+	.heading-drag { padding: 6px 0; touch-action: none; }
+	.discussion-head .close-btn { margin-right: -8px; flex: none; }
+	.close-icon { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #f2f3f5; }
+	.grip { width: 38px; height: 4px; margin: 0 auto; border-radius: 4px; background: #d6d7db; }
 	.conversation { flex: 1; height: 0; min-height: 0; }
-	@keyframes reveal { from { transform: translateY(100%); } to { transform: translateY(0); } }
 	.option.row { width: 100%; min-height: 56px; padding: 8px 0; gap: 12px; text-align: left; border-bottom: 1px solid var(--line); }
 	.thumb { width: 56px; height: 68px; border-radius: 12px; }
-	@media (max-height: 600px) { .summary,.tags,.stamp { display: none; } }
+	@media (max-height: 600px) {
+		.metadata { display: none; }
+	}
+	@media (max-width: 350px) {
+		.actions .action-item { gap: 3px; font-size: 12px; }
+	}
 </style>

@@ -1,132 +1,177 @@
 <template>
-	<view class="between tools">
-		<view class="row switch">
-			<text class="current">时光轴</text>
-			<button hover-class="none" aria-label="共同相册" @click="archive('album')">相册</button>
+	<view class="story-shell">
+		<hako-journal-tools v-if="!space.demo" :active="0" @switch="archive('album')" @search="archive('search')" @create="emit('create')" />
+
+		<view v-if="store.scope" class="quick-grid">
+			<button hover-class="none" class="quick-card memory-card row" @click="archive(history ? 'memories' : 'calendar')">
+				<view class="fill">
+					<view class="quick-title">{{ history ? '往年今日' : '回忆日历' }}</view>
+					<view class="quick-sub">{{ history ? historyLabel : '按日期回顾' }}</view>
+				</view>
+				<image class="quick-art" :src="artwork + (history ? 'life/story-memories.webp' : 'life/story-calendar.webp')" mode="aspectFit" aria-hidden="true" />
+			</button>
+			<button hover-class="none" class="quick-card row" @click="archive('drafts')">
+				<view class="fill">
+					<view class="quick-title">草稿箱</view>
+					<view class="quick-sub">{{ draftCount ? draftCount + ' 篇待续' : '私密暂存' }}</view>
+				</view>
+				<image class="quick-art" :src="artwork + 'life/story-drafts.webp'" mode="aspectFit" aria-hidden="true" />
+			</button>
 		</view>
-		<view class="row">
-			<button hover-class="none" class="touch center" aria-label="搜索日常" @click="archive('search')"><hako-icon name="search" /></button>
-			<button hover-class="none" class="touch center" aria-label="日历" @click="archive('calendar')"><hako-icon name="calendar" /></button>
-			<button class="center create" hover-class="none" @click="emit('create')"><hako-icon name="add" :size="16" color="#fff" />记录</button>
-		</view>
-	</view>
-	<view v-if="store.scope" class="row shortcuts">
-		<button hover-class="none" v-if="history" class="row" @click="archive('memories')"><hako-icon name="history" :size="16" :color="theme.accent" />往年今日</button>
-		<button hover-class="none" class="row" @click="archive('drafts')"><hako-icon name="edit" :size="16" :color="theme.accent" />草稿箱<text v-if="draftCount" class="draft-count">{{ draftCount }}</text></button>
-	</view>
-	<button hover-class="none" v-if="items.length && store.recordsFailed && !store.moreRecords" class="row retry center" @click="store.loadRecords(true)">
-		<hako-icon name="retry" :size="16" :color="theme.accent" />记录同步失败，点此重试
-	</button>
-	<view v-for="(entry,i) in feed" :key="entry.story.id">
-		<view v-if="!i || feed[i-1].date !== entry.date" class="date row">{{ entry.label }}<text>{{ entry.caption }}</text></view>
-		<view class="panel story" hover-class="none" @click="open(entry.story)">
-			<view class="row by">
-				<image lazy-load class="face" :src="entry.first.author.avatar || (entry.first.mine ? store.avatar : space.partnerAvatar)" mode="aspectFill" />
-				<text class="author ellipsis">{{ entry.first.author.name }}</text><text class="muted">{{ entry.time }}</text>
-				<hako-icon v-if="entry.story.favorite" class="saved" name="bookmarkOn" :size="16" :color="theme.accent" />
-				<button hover-class="none" class="center more" aria-label="管理记录" @click.stop="open(entry.story,'&manage=1')"><hako-icon name="more" /></button>
-			</view>
-			<view v-if="entry.story.anniversaryDate" class="row occasion"><hako-icon name="calendar" :size="16" color="#c94876"/>在一起的纪念日</view>
-			<view v-if="entry.first.body" class="body">{{ entry.folded ? entry.excerpt : entry.first.body }}</view>
-			<button hover-class="none" v-if="entry.excerpt" class="touch accent expand" @click.stop="expanded[entry.story.id] = entry.folded">{{ entry.folded ? '展开全文' : '收起' }}</button>
-			<view v-if="entry.first.photos.length" class="mosaic" :class="{ pair:entry.first.photos.length===2, many:entry.first.photos.length>2 }">
-				<button hover-class="none" v-for="(photo,n) in entry.first.photos.slice(0,3)" :key="photo.id" class="tile"
-					:aria-label="(photo.kind === 'video' ? '视频' : '照片') + '，第 ' + (n+1) + ' 项'" @click.stop="open(entry.story,'&preview='+photo.id)">
-					<hako-photo :src="photo.thumb" />
-					<view v-if="n===2 && entry.first.photos.length>3" class="count center">+{{ entry.first.photos.length-3 }}</view>
-					<view v-if="photo.kind==='video'" class="play center"><hako-icon name="play" :size="14" color="#fff" />{{ duration(photo.durationMs) }}</view>
+
+		<button
+			hover-class="none"
+			v-if="items.length && store.recordsFailed && !store.moreRecords"
+			class="row retry center"
+			@click="store.loadRecords(true)"
+		>
+			<hako-icon name="retry" :size="16" :color="theme.accent" />
+			<text>记录同步失败，点此重试</text>
+		</button>
+
+		<view v-for="(month, i) in months" :key="month.key" class="month">
+			<view class="between date-head">
+				<text>{{ month.label }}</text>
+				<button v-if="!i && history" hover-class="none" class="row calendar" aria-label="回忆日历" @click="archive('calendar')">
+					<hako-icon name="calendar" :size="18" color="#101d32" />
+					<text>日历</text>
 				</button>
 			</view>
-			<button hover-class="none" v-if="entry.story.order" class="row order" @click.stop="kitchen('menu','mealId='+entry.story.order.id)">
-				<hako-icon name="pot" color="#be6515" :size="17" />双人厨房
-				<text class="fill ellipsis">{{ entry.dishes }}</text>
-				<hako-icon name="next" color="#a65b19" :size="15" />
-			</button>
-			<view class="row meta">
-				<hako-icon v-if="entry.story.location" name="pin" color="#627393" :size="15" />
-				<text class="fill ellipsis">{{ entry.context }}</text>
-				<button hover-class="none" class="row" :aria-label="entry.story.liked?'取消喜欢':'喜欢'" @click.stop="like(entry.story)">
-					<hako-icon :name="entry.story.liked ? 'heartOn' : 'heart'" :color="entry.story.liked?'#ee5062':'#526486'" />
-					{{ entry.story.likeCount || '' }}
-				</button>
-				<button hover-class="none" class="row" aria-label="回应" @click.stop="open(entry.story,'&reply=1')"><hako-icon name="chat" color="#526486" />{{ entry.story.replyCount || '' }}</button>
+			<view class="flow-grid">
+				<view v-for="(column, side) in month.columns" :key="side" class="flow-column">
+					<view v-for="card in column" :key="card.id" class="flow-card"
+						@touchstart="managing = false" @longpress="manage(card.story)" @click="read(card.story, card.photo)">
+						<view class="cover" :class="{ paper: !card.photo }">
+							<view v-if="card.photo && card.ratio" class="flow-cover" :style="{ paddingTop: (100 / card.ratio) + '%' }">
+								<view class="flow-image"><hako-photo :src="card.photo" mode="aspectFit" /></view>
+							</view>
+							<hako-photo v-else-if="card.photo" :src="card.photo" mode="widthFix" />
+							<view v-else class="paper-body">
+								<text class="quote" aria-hidden="true">“</text>
+								<view class="words">{{ card.title }}</view>
+							</view>
+							<view class="row date-tag">
+								<hako-icon v-if="card.story?.anniversaryDate" name="heartOn" :size="13" color="#eb6482" />
+								{{ card.date }}
+							</view>
+							<view v-if="card.count > 1" class="row media-total">
+								<hako-icon name="copy" :size="13" color="#fff" />{{ card.count }}
+							</view>
+							<view v-if="card.duration" class="row video-time">
+								<hako-icon name="play" :size="12" color="#fff" />{{ duration(card.duration) }}
+							</view>
+						</view>
+						<view v-if="card.photo && card.title" class="flow-title">{{ card.title }}</view>
+						<view v-if="card.story?.location" class="row location">
+							<hako-icon name="pin" :size="14" color="#71717a" />
+							<text class="ellipsis">{{ card.story.location }}</text>
+						</view>
+						<view class="flow-meta">
+							<template v-if="card.story">
+								<view class="row faces">
+									<image v-for="part in card.story.views" :key="part.author.id" class="flow-face"
+										:src="part.author.avatar || (part.mine ? store.avatar : space.partnerAvatar)" mode="aspectFill" lazy-load />
+								</view>
+								<text class="flow-author">{{ card.story.views.length > 1 ? '我们' : card.story.views[0].author.name }}</text>
+								<hako-icon v-if="card.story.favorite" name="bookmarkOn" :size="14" :color="theme.accent" />
+								<button class="flow-action" hover-class="none" :aria-label="card.story.liked ? '取消喜欢' : '喜欢'"
+									@click.stop="like(card.story)" @longpress.stop>
+									<hako-icon :name="card.story.liked ? 'heartOn' : 'heart'" :size="17" :color="card.story.liked ? '#ff726c' : '#71717a'" />
+									<text v-if="card.story.likeCount">{{ card.story.likeCount }}</text>
+								</button>
+							</template>
+							<template v-else>
+								<image class="flow-face" :src="store.avatar" mode="aspectFill" />
+								<text class="flow-author">{{ store.me }}</text>
+							</template>
+						</view>
+					</view>
+				</view>
 			</view>
-			<button hover-class="none" v-if="entry.other" class="row second" @click.stop="open(entry.story,'&second=1')">
-				<image lazy-load class="face" :src="entry.other.author.avatar || (entry.other.mine?store.avatar:space.partnerAvatar)" mode="aspectFill" />
-				<text class="author ellipsis">{{ entry.other.author.name }}</text><text class="fill ellipsis">{{ entry.other.body || '补充了一个视角' }}</text>
-				<view v-if="entry.other.photos.length" class="small"><hako-photo :src="entry.other.photos[0].thumb" /></view>
-				<hako-icon name="next" :size="14" color="#647593" />
-			</button>
 		</view>
 	</view>
 </template>
+
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { type PropType, computed, ref, watch } from 'vue'
 	import { archiveRecords } from '@/api/record-archive'
 	import { beijingDate, markStory, type Story } from '@/api/records'
 	import { showError } from '@/api/validation'
 	import { kitchen, personal } from '@/utils/navigation'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
+	import HakoJournalTools from '@/components/hako-journal-tools/hako-journal-tools.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
 	import { useTheme } from '@/composables/useTheme'
 	import { useDinner } from '@/stores/dinner'
 	import { useSpace } from '@/stores/space'
-	const props = defineProps({ items: { type:Array as PropType<Story[]>,required:true }, shown:Number })
-	const emit = defineEmits<{ create: [] }>()
+	import { storyMonths, type JournalItem } from './story-flow'
+
+	const props = defineProps({ items: { type: Array as PropType<JournalItem[]>, required: true }, shown: Number })
+	const emit = defineEmits<{ create: []; preview: [photo: string] }>()
 	const { theme } = useTheme()
 	const store = useDinner()
 	const space = useSpace()
 	const busy = ref(false)
-	const expanded = ref<Record<string,boolean>>({})
-	const history = ref(false)
+	const historyLabel = ref('')
+	const history = computed(() => !!historyLabel.value)
 	const draftCount = ref(0)
-	watch(() => store.scope,() => {
-		history.value = false
+
+	watch(() => store.scope, () => {
+		historyLabel.value = ''
 		draftCount.value = 0
-		expanded.value = {}
 	})
-	watch([() => store.scope, () => props.shown],async ([scope],_,onCleanup) => {
+
+	watch([() => store.scope, () => props.shown], async ([scope], _, onCleanup) => {
 		if (!scope) return
 		let current = true
 		onCleanup(() => { current = false })
+		const today = beijingDate(Date.now()).slice(0, 10)
 		const [past, drafts] = await Promise.allSettled([
-			archiveRecords(scope,'memories',{ date:beijingDate(Date.now()).slice(0,10), limit:1 }),
-			archiveRecords(scope,'drafts',{ limit:1 })
+			archiveRecords(scope, 'memories', { date: today, limit: 1 }),
+			archiveRecords(scope, 'drafts', { limit: 1 })
 		])
 		if (!current) return
-		history.value = past.status === 'fulfilled' && (past.value.total > 0 || !!past.value.anniversary)
-		draftCount.value = drafts.status === 'fulfilled' ? drafts.value.total : 0
-	},{ immediate:true })
-	function archive(tab:string) {
-		if (!store.scope) return personal('space')
-		kitchen('archive','tab=' + tab)
-	}
-	function open(s:Story, query = '') { kitchen('record','record=' + s.id + query) }
-	function duration(ms:number) {
-		const seconds = Math.ceil(ms / 1000)
-		return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0')
-	}
-	const feed = computed(() => props.items.map(story => {
-		const [date,time] = beijingDate(story.occurredAt).split(' ')
-		const day = Number(date.slice(5,7))+'月'+Number(date.slice(8))+'日'
-		const body = story.views[0].body
-		const lines = body.split('\n',5)
-		const excerpt = lines.length > 4 || body.length > 96 ? [...lines.slice(0,4).join('\n')].slice(0,92).join('').trimEnd()+'…' : ''
-		const relative = date === beijingDate(Date.now()).slice(0,10) ? '今天'
-			: date === beijingDate(Date.now()-86400000).slice(0,10) ? '昨天' : ''
-		return {
-			story, date, time, label:relative || day, caption:relative ? day : date.slice(0,4)+'年',
-			excerpt, folded:!!excerpt && !expanded.value[story.id],
-			first:story.views[0], other:story.views[1],
-			dishes:story.order?.dishes.map(dish => dish.name).join('、'),
-			context:[story.location, ...story.tags.map(tag => '#'+tag)].filter(Boolean).join('  ')
+		historyLabel.value = ''
+		if (past.status === 'fulfilled') {
+			const memory = past.value.items[0]
+			if (memory) {
+				const years = Number(today.slice(0, 4)) - Number(beijingDate(memory.occurredAt).slice(0, 4))
+				historyLabel.value = years === 1 ? '去年的今天' : years + ' 年前的今天'
+			} else if (past.value.anniversary) historyLabel.value = '在一起的日子'
 		}
-	}))
-	async function like(story:Story) {
+		draftCount.value = drafts.status === 'fulfilled' ? drafts.value.total : 0
+	}, { immediate: true })
+
+	function archive(tab: string) {
+		if (!store.scope) return personal('space')
+		kitchen('archive', 'tab=' + tab)
+	}
+	let managing = false
+	function manage(story?: Story) {
+		if (!story) return
+		managing = true
+		kitchen('record', 'record=' + story.id + '&manage=1')
+	}
+	function read(story: Story | undefined, photo: string) {
+		if (managing) return
+		if (story) kitchen('record', 'record=' + story.id)
+		else emit('preview', photo)
+	}
+	function duration(seconds: number) {
+		return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+	}
+
+	const months = computed(() => {
+		const width = (Math.min(uni.getWindowInfo().windowWidth, 480) - 24 - 10) / 2
+		return storyMonths(props.items, store.today, width)
+	})
+
+	async function like(story: Story) {
 		if (busy.value) return
 		busy.value = true
 		try {
-			const changed = await markStory(store.scope,story.id,{ liked:!story.liked })
+			const changed = await markStory(store.scope, story.id, { liked: !story.liked })
 			const row = store.memories.find(m => m.id === story.id)
 			if (row && 'liked' in row && row.liked !== changed.liked) {
 				row.liked = changed.liked
@@ -136,42 +181,80 @@
 		finally { busy.value = false }
 	}
 </script>
+
 <style scoped>
-	.tools { padding: 4px 2px; }
-	.switch { background:#ffffff69;border-radius:30px;padding:3px;font-size:14px; }
-	.switch button,.current { padding:0 14px;line-height:44px; }
-	.current { background:#fff;border-radius:24px;color:var(--accent);font-weight:600;box-shadow:0 2px 8px #274e9420; }
-	.tools .create { background:var(--accent);color:white;font-size:15px;font-weight:600;border-radius:26px;height:44px;padding:0 15px;gap:4px; }
-	.shortcuts { gap:20px;padding:0 6px; }
-	.shortcuts button,.meta button,.more,.order { min-height:44px;gap:5px;color:#4c6281;font-size:13px; }
-	.draft-count { padding:1px 6px;border-radius:11px;font-size:12px;line-height:18px;font-weight:600;color:var(--accent);background:white; }
-	.retry { width:100%;min-height:44px;color:var(--accent);gap:6px;font-size:14px; }
-	.by .more { margin-left:auto;margin-right:-8px;min-width:44px; }
-	.saved { margin-left:6px; }
-	.date { font-weight:700;font-size:18px;gap:8px;margin:12px 5px 9px; }
-	.date text { color:#667896;font-size:13px;font-weight:400; }
-	.story { padding:8px 16px 4px;margin-bottom:14px; }
-	.face { height:32px;width:32px;flex:none;border-radius:50%; }
-	.author { font-size:14px;max-width:40%;font-weight:650;margin:0 8px; }
-	.by .muted { font-size:13px; }
-	.body { white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:4px 2px 9px; }
-	.occasion { font-size:14px;color:#c94876;gap:5px;margin:6px 2px; }
-	.expand { font-size:14px;margin:-8px 2px 4px; }
-	.mosaic { height:min(52vw,250px);display:grid;gap:4px;overflow:hidden;border-radius:16px; }
-	.mosaic.pair,.mosaic.many { height:min(42vw,210px); }
-	.pair {grid-template-columns:1fr 1fr;}
-	.many {grid-template-columns:3fr 2fr;grid-template-rows:repeat(2,1fr);}
-	.many .tile:first-child {grid-row:span 2;}
-	.tile { position:relative;overflow:hidden;width:100%;height:100%; }
-	.count { position:absolute;inset:0;color:white;background:#10162c57;font-size:20px;font-weight:600; }
-	.play { position:absolute;bottom:6px;right:6px;gap:2px;color:white;background:#10162c99;padding:2px 7px 2px 4px;border-radius:16px;font-size:12px; }
-	.story .order { width:100%;margin-top:10px;padding:0 10px;border-radius:14px;color:#9a4c0a;background:#fff5e8;gap:6px;font-size:13px;font-weight:600; }
-	.order text { color:#826044;font-weight:400; }
-	.meta { color:#607291;font-size:13px;gap:4px; }
-	.meta button { min-width:44px;justify-content:center; }
-	.story .second { width:100%;background:var(--tint);border-radius:14px;text-align:left;font-size:13px;padding:8px;margin-bottom:10px; }
-	.second .author { max-width:26%; }
-	.second .face { width:26px;height:26px; }
-	.small { width:44px;height:36px;flex:none;overflow:hidden;border-radius:9px;margin:0 5px; }
-	@media(max-width:355px){.switch button,.current{padding:0 8px}.tools .create{padding:0 10px}.story{padding:8px 12px 4px}}
+	@import '../../styles/waterfall.css';
+	.quick-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+		margin-bottom: 8px;
+	}
+	.quick-grid .quick-card {
+		background: linear-gradient(110deg, #f5f7ff, #e8edff 52%);
+		border-radius: 18px;
+		padding: 0 4px 0 14px;
+		min-height: clamp(76px, 21vw, 92px);
+		text-align: left;
+		box-shadow: inset 0 0 0 1px #ffffff80;
+	}
+	.quick-grid .memory-card { background: linear-gradient(110deg, #fff5eb, #ffefdf 52%); }
+	.quick-card:active { opacity: .78; }
+	.quick-art {
+		width: 46%;
+		height: clamp(64px, 19vw, 88px);
+		flex: none;
+	}
+	.quick-title { font-size: 16px; font-weight: 650; color: #101d32; }
+	.quick-sub { margin-top: 4px; font-size: 13px; color: #656d80; }
+	.retry {
+		width: 100%;
+		min-height: 44px;
+		color: var(--accent);
+		gap: 6px;
+		font-size: 14px;
+		background: #ffffff;
+		border-radius: 16px;
+		margin-bottom: 12px;
+	}
+	.month + .month { margin-top: 8px; }
+	.date-head { min-height: 52px; padding: 0 4px; font-size: 19px; font-weight: 650; color: #101d32; }
+	.date-head .calendar { gap: 5px; min-height: 44px; font-size: 14px; font-weight: 400; color: #101d32; }
+	.flow-grid .flow-card { border-radius: 16px; padding-bottom: 0; }
+	.flow-card:active { opacity: .88; }
+	.cover { position: relative; }
+	.cover .flow-cover { border-radius: 0; }
+	.date-tag, .media-total, .video-time {
+		position: absolute; gap: 3px; padding: 0 7px; height: 23px;
+		border-radius: 12px; font-size: 12px; line-height: 1; pointer-events: none;
+	}
+	.date-tag {
+		left: 8px; top: 8px; color: #27272a; font-weight: 500;
+		background: rgba(255,255,255,.87); box-shadow: inset 0 0 0 1px #ffffff8c;
+		-webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+	}
+	.media-total, .video-time { right: 8px; color: #fff; background: #10172799; }
+	.media-total { top: 8px; }
+	.video-time { bottom: 8px; }
+	.flow-card .flow-title { margin: 8px 10px 0; font-weight: 400; }
+	.location { gap: 3px; padding: 5px 10px 0; line-height: 17px; color: #71717a; font-size: 12px; }
+	.flow-card .flow-meta { min-height: 44px; }
+	.flow-card .flow-action { margin-block: 0; }
+	.flow-action:active { transform: scale(.92); }
+	.faces .flow-face + .flow-face { margin-left: -6px; box-shadow: 0 0 0 2px white; }
+	.paper { background: linear-gradient(145deg, var(--tint), #fff 115%); }
+	.paper-body { padding: 46px 12px 14px; }
+	.quote { position: absolute; top: 6px; right: 12px; font: 52px/1 Georgia, serif; color: var(--accent); opacity: .32; }
+	.words {
+		display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5;
+		overflow: hidden; overflow-wrap: anywhere; white-space: pre-line;
+		font-size: 15px; line-height: 22px; color: #27272a;
+	}
+	@media (max-width: 355px) {
+		.quick-grid .quick-card { padding-left: 10px; }
+		.quick-title { font-size: 15px; }
+		.quick-sub { font-size: 12px; }
+		.quick-art { width: 42%; }
+		.date-head { font-size: 18px; }
+	}
 </style>

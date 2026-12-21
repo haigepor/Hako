@@ -18,7 +18,7 @@ export function invalidateReads() {
 
 export function readLifetime(path: string, guest: boolean) {
 	const resource = path.split('?')[0]
-	if (/^\/(auth|ai|images|notifications)\/|\/(sync|meal-sync|current|invitations|sessions|devices|download|no-water-image)(\/|$)/.test(resource)) return 0
+	if (/^\/(auth|ai|images|notifications|users\/me)(\/|$)|\/(sync|meal-sync|current|invitations|sessions|devices|download|no-water-image)(\/|$)/.test(resource)) return 0
 	if (/\/(ledger|board|trips)(\/|$)/.test(resource)) return 4000
 	if (/^\/(ideas|maps|discover|recipes)(\/|$)/.test(resource)) return guest ? 120000 : 30000
 	return 12000

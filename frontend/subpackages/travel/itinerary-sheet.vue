@@ -29,7 +29,7 @@
 				<!-- #ifdef MP-WEIXIN -->
 				<view v-if="picks.length > 1" class="between touch">
 					<text>用 AI 比较分日方案</text>
-					<switch :checked="ai" :color="theme.accent" :disabled="busy" @change="ai = !ai" />
+					<switch :checked="ai" :color="theme.accent" :disabled="busy" @change="onAiChange" />
 				</view>
 				<view v-if="ai && picks.length > 1" class="hint">只发送站点编号、距离和时间约束，不发送地名、坐标或备注。AI 不可用时显示本地建议。</view>
 				<!-- #endif -->
@@ -90,6 +90,10 @@
 	const selected = computed(() => new Set(picks.value.map(placeKey)))
 	const fits = computed(() => picks.value.length >= count.value && picks.value.length <= limit.value)
 	const ai = ref(false)
+	function onAiChange(e: Event) {
+		const detail = (e as unknown as { detail?: { value?: boolean } }).detail
+		ai.value = detail ? Boolean(detail.value) : !ai.value
+	}
 	const generating = ref(false)
 	const busy = computed(() => props.saving || generating.value)
 	const api = travel(props.spaceId)

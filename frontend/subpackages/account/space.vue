@@ -1,5 +1,5 @@
 <template>
-	<view class="life couple" :class="page" :style="{ '--accent': theme.accent }">
+	<view class="life couple" :class="page" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header :title="page === 'paired' && justPaired ? '配对成功' : titles[page]" intercept @back="previous" />
 		<view v-if="space.failed" class="space-unavailable">
 			<image class="house" :src="pictures.invite" mode="aspectFit" />
@@ -21,7 +21,7 @@
 							<text>我的邀请码</text>
 							<view class="row validity"><hako-icon name="time" :size="15" color="#697488" />{{ validity }}</view>
 						</view>
-						<button class="between code" hover-class="pressed" :aria-label="'复制邀请码 ' + space.invitation.code" @click="copy">
+						<button class="between code" hover-class="pressed" :aria-label="'复制邀请码 ' + space.invitation.code" @click="copy()">
 							<text class="digits">{{ space.invitation.code }}</text>
 							<view class="copy center soft">
 								<hako-icon :name="copied ? 'check' : 'copy'" :color="theme.accent" :size="17" />{{ copied ? '已复制' : '复制' }}
@@ -70,7 +70,7 @@
 		<template v-else-if="space.pair">
 			<view v-if="page === 'paired'" class="panel keepsake">
 				<view class="dinner-scene">
-					<image src="/subpackages/account/static/paired-dinner.jpg" mode="aspectFit" aria-hidden="true" />
+					<image :src="artwork + 'account/paired-dinner.webp'" mode="aspectFit" aria-hidden="true" />
 				</view>
 				<view class="center partners">
 					<view class="person">
@@ -176,10 +176,6 @@
 	import InvitationPoster from './invitation-poster.vue'
 
 	const pictures = { invite: artwork + 'account/invite.jpg' }
-	// #ifdef H5
-	// 本机预览不在 CDN 的来源白名单内，直接使用同版公开插画。
-	pictures.invite = new URL('../../../artwork/cdn/v2/account/invite.jpg', import.meta.url).href
-	// #endif
 	const { theme } = useTheme()
 	const auth = useAuthStore()
 	const dinner = useDinner()
@@ -227,11 +223,16 @@
 		try { await space.refresh() }
 		finally { checking = false }
 	}, 1000)
-	onUnmounted(() => clearInterval(timer))
+	let copyTimer: ReturnType<typeof setTimeout> | undefined
+	onUnmounted(() => {
+		clearInterval(timer)
+		clearTimeout(copyTimer)
+	})
 	let nativeShare = false
 	// #ifdef MP-WEIXIN
 	nativeShare = true
 	// #endif
+	const loaded = ref(false)
 	let incoming = ''
 	let fromCard = false
 	let shown = false
@@ -241,28 +242,29 @@
 		if (!token || expired.value || space.demo || page.value !== 'invite') return { title: 'Hako', path: '/pages/index/index' }
 		return { ...shareCard, path: '/subpackages/account/space?code=' + token }
 	})
+	// 仅从未配对切换到已配对时庆祝；首次读到已有空间时直接展示纪念日。
+	watch([loaded, () => auth.busy, () => space.signedIn, () => space.pair && space.pair.id], ([ready], [, , , previousPair]) => {
+		if (!ready || auth.busy) return
+		if (!space.signedIn) { account('login', incoming ? 'code=' + incoming : '', true); return }
+		if (space.pair) {
+			justPaired.value = previousPair === null
+			page.value = 'paired'
+			sheet.value = ''
+			if (incoming) error.value = '你已经关联了双人空间'
+			incoming = ''
+		} else if (space.pair === null) {
+			page.value = incoming ? 'join' : 'invite'
+			sheet.value = ''
+			if (incoming) { code.value = incoming; incoming = ''; checkCode() }
+		}
+	}, { immediate: true })
 	onLoad(q => {
 		if (q?.code && /^\d{6}$/.test(q.code)) {
 			incoming = q.code
 			fromCard = true
 			page.value = 'join'
 		}
-		// 仅从未配对切换到已配对时庆祝；首次读到已有空间时直接展示纪念日。
-		watch([() => auth.busy, () => space.signedIn, () => space.pair && space.pair.id], (_, [, , previousPair]) => {
-			if (auth.busy) return
-			if (!space.signedIn) { account('login', incoming ? 'code=' + incoming : '', true); return }
-			if (space.pair) {
-				justPaired.value = previousPair === null
-				page.value = 'paired'
-				sheet.value = ''
-				if (incoming) error.value = '你已经关联了双人空间'
-				incoming = ''
-			} else if (space.pair === null) {
-				page.value = incoming ? 'join' : 'invite'
-				sheet.value = ''
-				if (incoming) { code.value = incoming; incoming = ''; checkCode() }
-			}
-		}, { immediate: true })
+		loaded.value = true
 	})
 	onHide(() => { visible = false })
 	onShow(() => {
@@ -296,11 +298,16 @@
 			copied.value = false
 		})
 	}
-	function copy() {
+	function copy(onSuccess?: () => void) {
 		if (!space.invitation || expired.value) return
 		uni.setClipboardData({
 			data: space.invitation.code,
-			success() { copied.value = true; setTimeout(() => { copied.value = false }, 2400) },
+			success() {
+				copied.value = true
+				clearTimeout(copyTimer)
+				copyTimer = setTimeout(() => { copied.value = false }, 2400)
+				onSuccess?.()
+			},
 			fail() { error.value = '复制失败，请手动输入' }
 		})
 	}
@@ -362,9 +369,15 @@
 		if (sheet.value === 'invalid') return inputCode()
 		if (sheet.value === 'input') return checkCode()
 		if (sheet.value === 'share') {
-			if (space.demo) feedback.value = '交互预览，不会发送邀请'
-			else { copy(); feedback.value = '请将邀请码发给微信好友' }
-			close()
+			if (space.demo) {
+				feedback.value = '交互预览，不会发送邀请'
+				close()
+			} else {
+				copy(() => {
+					feedback.value = '请将邀请码发给微信好友'
+					close()
+				})
+			}
 		} else if (sheet.value === 'remove') {
 			void save(async id => {
 				if (!space.demo) await api.unlink(id)
@@ -415,7 +428,7 @@
 	.space-unavailable .pill { width: 168px; margin: 24px auto; }
 	.couple.invite {
 		--paper: #f5f7fb;
-		background: linear-gradient(180deg, var(--tint), #d6eaff 26%, var(--paper) 56%);
+		background: linear-gradient(180deg, var(--tint) 0%, var(--paper) 56%);
 		padding-bottom: var(--safe);
 	}
 	.invitation { padding-top: clamp(20px,4.5vh,52px); }
@@ -469,7 +482,7 @@
 	.partners { --portrait: clamp(54px,16vw,72px); position: relative; margin: 18px auto 14px; max-width: 332px; }
 	.person { width: 44%; font-size: 16px; font-weight: 600; }
 	.person .avatar { width: var(--portrait); height: var(--portrait); margin: 0 auto 6px; border-width: 3px; box-shadow: 0 2px 9px #77492e24; }
-	.bond { position: absolute; top: 0; height: var(--portrait); width: calc(44% - var(--portrait) - 16px); gap: 6px; }
+	.bond { position: absolute; left: 50%; transform: translateX(-50%); top: 0; height: var(--portrait); width: calc(44% - var(--portrait) - 16px); gap: 6px; }
 	.bond::before, .bond::after { content: ''; flex: 1; border-top: 1px dashed #edb8a6; }
 	.wish { font-size: clamp(19px,5.8vw,25px); line-height: 1.45; font-weight: 700; color: #342720; }
 	.days { gap: 8px; color: #453932; font-size: 18px; font-weight: 600; }
@@ -484,12 +497,12 @@
 	.settings .notice { margin: 10px 22px 0; line-height: 1.6; }
 	.options { margin-top: 20px; }
 	.options .entry { height: 61px; }
-	.toggle { width: 49px; height: 30px; border-radius: 16px; background: #d6d9e1; padding: 2px; box-sizing: border-box; }
-	.toggle view { width: 26px; height: 26px; border-radius: 50%; background: white; box-shadow: 0 2px 4px #0002; }
+	.toggle { width: 49px; height: 30px; border-radius: 16px; background: #d6d9e1; padding: 2px; box-sizing: border-box; transition: background-color 180ms ease; }
+	.toggle view { width: 26px; height: 26px; border-radius: 50%; background: white; box-shadow: 0 2px 4px #0002; transition: transform 180ms var(--out); }
 	.toggle.on { background: var(--accent); }
 	.on view { transform: translateX(19px); }
 	.settings .remove { height: 53px; border-radius: 28px; color: #ef444e; margin-top: 44px; font-size: 16px; font-weight: 600; }
-	.code-input { background: #eef2f8; text-align: center; font-size: 20px; height: 63px; border-radius: 16px; }
+	.code-input { background: #f4f4f6; text-align: center; font-size: 20px; height: 63px; border-radius: 16px; }
 	.tools { margin: 28px 0 67px; }
 	.message view { margin-top: 9px; }
 	@media (max-height: 730px) {

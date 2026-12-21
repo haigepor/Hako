@@ -1,21 +1,29 @@
 <template>
-	<view class="photo-frame">
-		<view v-if="!src" class="center blank"><image src="/static/life/pan.png" mode="aspectFit" aria-label="暂无菜品照片" /></view>
-		<image v-else-if="url && !failed" :key="url" :src="url" :mode="mode || 'aspectFill'" :lazy-load="!eager && !privateImage(src)" @error="onError" />
-		<button hover-class="none" v-if="failed" class="reload" @click.stop="load(src)">重新加载</button>
+	<view class="photo-frame" :class="{ natural: mode === 'widthFix', pending: !url }">
+		<view v-if="!src" class="center blank"><image class="photo" :src="artwork + 'life/pan.webp'" mode="aspectFit" aria-label="暂无菜品照片" /></view>
+		<image class="photo" v-else-if="url && !failed" :key="url" :src="url" :mode="mode || 'aspectFill'" :lazy-load="!eager && !privateImage(src)" @error="onError" />
+		<button hover-class="none" v-if="failed" class="reload center" @click.stop="retry">重新加载</button>
 	</view>
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { getCurrentInstance, onMounted, onUnmounted, ref, watch } from 'vue'
 	import { displayImage, mediaGeneration, privateImage } from '@/api/images'
-	const props = defineProps<{ src: string; eager?: boolean; fallback?: string; mode?: 'aspectFill' | 'aspectFit' }>()
+	const props = defineProps<{ src: string; eager?: boolean; fallback?: string; mode?: 'aspectFill' | 'aspectFit' | 'widthFix' }>()
 	const url = ref('')
 	const failed = ref(false)
 	let revision = 0
+	let triedFallback = false
 	function onError() {
-		if (props.fallback && url.value !== props.fallback) void load(props.fallback)
-		else failed.value = true
+		if (props.fallback && !triedFallback) {
+			triedFallback = true
+			void load(props.fallback)
+		} else failed.value = true
+	}
+	function retry() {
+		triedFallback = false
+		void load(props.src)
 	}
 	async function load(src: string) {
 		const id = ++revision
@@ -42,12 +50,14 @@
 	}
 	function prepare() {
 		disconnect()
+		triedFallback = false
 		if (props.eager || !privateImage(props.src)) return void load(props.src)
 		revision++
 		url.value = ''
 		failed.value = false
 		if (!mounted) return
-		const current = uni.createIntersectionObserver(owner)
+		const scope = (owner as unknown as { $scope?: { createIntersectionObserver?: (options?: Record<string, unknown>) => UniNamespace.IntersectionObserver } })?.$scope
+		const current = scope?.createIntersectionObserver ? scope.createIntersectionObserver({ nativeMode: true }) : uni.createIntersectionObserver(owner, { nativeMode: true })
 		observer = current
 		current.relativeToViewport({ top: 180, bottom: 280 }).observe('.photo-frame', result => {
 			if (observer !== current || result.intersectionRatio <= 0) return
@@ -66,7 +76,10 @@
 <style scoped>
 	.photo-frame { width: 100%; height: 100%; overflow: hidden; position: relative; border-radius: inherit; }
 	.blank { height: 100%; background: linear-gradient(135deg,#fff5e8,#ffe4ca); }
-	.photo-frame .blank image { width: 84%; height: 80%; }
-	.photo-frame image { width: 100%; height: 100%; }
-	.photo-frame .reload { position: absolute; inset: 0; background: #f2f4f7; color: #667085; font-size: 12px; text-align: center; }
+	.photo-frame .blank .photo { width: 84%; height: 80%; }
+	.photo-frame .photo { width: 100%; height: 100%; }
+	.photo-frame.natural { height: auto; }
+	.photo-frame.natural .photo { display: block; height: auto; }
+	.photo-frame.natural.pending, .photo-frame.natural .reload { position: relative; min-height: 88px; }
+	.photo-frame .reload { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #f2f4f7; color: #667085; font-size: 12px; text-align: center; }
 </style>

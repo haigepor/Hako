@@ -1,6 +1,6 @@
 import { ApiError } from '@/api/request'
 import { message } from '@/api/validation'
-import type { Place } from './api'
+import type { Place, Point } from './api'
 
 export function toast(title: string) { uni.showToast({ title, icon: 'none' }) }
 
@@ -26,16 +26,63 @@ export function confirm(title: string, content: string, confirmText = '确定') 
 		title, content, confirmText, success: res => resolve(res.confirm), fail: () => resolve(false)
 	}))
 }
-export function choose(done: (place: Place) => void, center?: Place) {
+export function openLocation(place: Place) {
+	// #ifdef H5
+	toast('查看地图位置请在微信小程序中打开')
+	// #endif
+	// #ifndef H5
+	uni.openLocation({
+		latitude: place.latitude,
+		longitude: place.longitude,
+		name: place.name,
+		address: place.address || '',
+		fail: () => toast('暂时无法打开地图位置')
+	})
+	// #endif
+}
+
+export function choose(done: (place: Place) => void, center?: Point | Place) {
+	// #ifdef H5
+	toast('微信地图选点请在微信小程序中使用')
+	// #endif
+	// #ifndef H5
+	const anchor = center && Number.isFinite(center.latitude) && Number.isFinite(center.longitude)
+		? { latitude: center.latitude, longitude: center.longitude }
+		: {}
 	uni.chooseLocation({
-		latitude: center?.latitude, longitude: center?.longitude,
+		...anchor,
 		success({ latitude, longitude, name, address }) {
-			done({ latitude, longitude, name: name || '地图选点', address: address || '' })
+			if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return
+			done({
+				latitude,
+				longitude,
+				name: (name || address || '地图选点').trim(),
+				address: (address || '').trim()
+			})
 		},
 		fail(err) {
-			if (!String(err?.errMsg).includes('cancel')) toast('选点不可用，可在双人地图点按添加')
+			const msg = String(err?.errMsg || '')
+			if (msg.includes('cancel')) return
+			if (/auth deny|authorize:fail|permission/i.test(msg)) {
+				uni.showModal({
+					title: '需要位置权限',
+					content: '开启位置权限后，即可在微信地图中搜索和选点。',
+					confirmText: '去设置',
+					success(res) {
+						if (!res.confirm) return
+						uni.openSetting({
+							success({ authSetting }) {
+								if (authSetting['scope.userLocation']) choose(done, center)
+							}
+						})
+					}
+				})
+				return
+			}
+			toast('选点暂时不可用，可在双人地图上点按添加')
 		}
 	})
+	// #endif
 }
 
 export function chooseOverlapping(items:{id:number; name:string}[], select:(id:number)=>void) {

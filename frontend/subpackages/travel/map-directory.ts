@@ -6,7 +6,9 @@ let selected: MapSummary | undefined
 
 export function openAtlas(map: MapSummary, spot = 0) {
 	selected = map
-	uni.navigateTo({ url: '/subpackages/travel/index?atlas=all&cityId=' + map.cityId + '&mapId=' + map.id + '&spot=' + spot })
+	const url = '/subpackages/travel/index?atlas=all&cityId=' + map.cityId + '&mapId=' + map.id + '&spot=' + spot
+	if (getCurrentPages().length >= 9) uni.redirectTo({ url })
+	else uni.navigateTo({ url })
 }
 
 export function useAtlas(visible: Ref<boolean>, cityId: Ref<string>, mapId: Ref<string>) {

@@ -26,6 +26,7 @@
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { saveToAlbum } from '@/api/record-media'
 	import { useTheme } from '@/composables/useTheme'
+	import { shareCard } from './invitation'
 	import { drawPoster, posterHeight, posterWidth } from './poster'
 
 	const props = defineProps<{ code: string; expiresAt: string; nativeShare: boolean }>()
@@ -38,10 +39,18 @@
 	onUnmounted(() => { disposed = true })
 	onMounted(render)
 
-	function render() {
+	async function render() {
 		failed.value = false
+		let src = shareCard.imageUrl
+		// #ifdef H5
+		// 画布导出需要同源图片；本地预览走素材代理。
+		if (!__HAKO_LOCAL_API__) src = new URL('../../../artwork/cdn/v3/account/invite-market.jpg', import.meta.url).href
+		// #endif
+		const image = await uni.getImageInfo({ src }).catch(() => null)
+		if (disposed) return
+		if (!image) { failed.value = true; return }
 		const ctx = uni.createCanvasContext('invitation', owner)
-		drawPoster(ctx, props)
+		drawPoster(ctx, props, image.path)
 		ctx.draw(false, () => {
 			if (disposed) return
 			uni.canvasToTempFilePath({

@@ -70,7 +70,7 @@
 			<button hover-class="none" v-if="mine" class="action row" @click="emit('edit')"><hako-icon name="edit" />{{ story.mine?'编辑记录':'编辑我的视角' }}</button>
 			<button hover-class="none" v-else class="action row" @click="emit('edit')"><hako-icon name="camera" />补上我的视角</button>
 			<button hover-class="none" class="action row" @click="toggle('favorite')"><hako-icon name="bookmark" />{{ story.favorite?'取消收藏':'收藏记录' }}</button>
-			<button hover-class="none" v-if="mine" class="action row danger" @click="remove"><hako-icon name="trash" color="#ca3847"/>{{ story.mine?'删除记录':'移除我的视角' }}</button>
+			<button hover-class="none" v-if="mine" class="action row red" @click="remove"><hako-icon name="trash" color="#ef444e"/>{{ story.mine?'删除记录':'移除我的视角' }}</button>
 		</hako-sheet>
 		<story-media v-if="preview>=0" :items="media" :start="preview" :story="story" in-detail @close="preview=-1" @favorite="emit('refresh')" />
 	</view>
@@ -242,6 +242,7 @@
 	.respond input { height: 44px; background:#f4f4f5; padding:0 16px; border-radius:24px; }
 	.respond .send { border-radius: 50%; background: #f4f4f5; font-size: 14px; }
 	.respond .ready { background: var(--accent); color: white; }
-	.action { width:100%;height:54px;gap:12px;padding-left:14px; }
-	.action.danger { color:#ca3847; }
+	.action { width:100%;height:54px;gap:12px;padding-left:14px;background:transparent; }
+	.action + .action { border-top:1px solid var(--line); }
+	.action.red { color:#ef444e; }
 </style>

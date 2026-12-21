@@ -25,12 +25,13 @@
 	</view>
 </template>
 <script setup lang="ts">
-	import { computed, ref, type PropType } from 'vue'
+	import { computed, ref, watch, type PropType } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { mediaUrl, type Profile } from '@/api/xhs'
 	import { displayText, amount, meta } from '@/utils/xhs'
 	const props = defineProps({ user: Object as PropType<Profile>, name: String, full: Boolean })
 	const failed = ref(false)
+	watch(() => props.user?.avatar, () => { failed.value = false })
 	const stats = computed(() => {
 		const s = props.user?.stats
 		if (!s) return []
@@ -42,7 +43,7 @@
 <style scoped>
 	.profile { overflow-wrap: anywhere; }
 	.bio { gap: 12px; }
-	.bio .avatar { width: 52px; height: 52px; }
+	.bio .avatar { width: 52px; height: 52px; flex: none; }
 	.info { color: #71717a; font-size: 13px; margin-top: 4px; }
 	.intro { margin-top: 12px; line-height: 1.65; font-size: 14px; white-space: pre-wrap; }
 	.full .avatar { width: 72px; height: 72px; border-width: 3px; box-shadow: 0 3px 12px #24436916; }

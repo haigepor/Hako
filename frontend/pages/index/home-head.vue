@@ -7,7 +7,8 @@
 			</button>
 			<button class="together" hover-class="none" @click="space.failed ? space.refresh() : personal('space')">
 				<view class="center love" aria-hidden="true">
-					<image class="invitation" mode="aspectFit" :src="space.pair ? '/static/life/together.png' : space.waiting ? '/static/life/invited.png' : '/static/life/invite.png'" />
+					<image v-if="space.pair" class="swallows" mode="aspectFit" src="/static/life/together.png" />
+					<space-emblem v-else :state="space.waiting ? 'waiting' : 'invite'" />
 				</view>
 				<view v-if="days" class="duration" :aria-label="'在一起' + days + '天'">
 					<view>在一起</view>
@@ -30,7 +31,7 @@
 		</view>
 		<view class="tools">
 			<button v-for="tool in tools" :key="tool.id" class="tool" :class="tool.id" hover-class="none" @click="open(tool.id)">
-				<view class="art"><image class="tool-art" src="/static/life/idea-tools.png" mode="scaleToFill" /></view>
+				<view class="art"><image class="tool-art" :src="artwork + 'life/idea-tools.webp'" mode="scaleToFill" /></view>
 				<view class="title">{{ tool.title }}</view>
 				<view class="caption ellipsis">{{ tool.caption }}</view>
 			</button>
@@ -39,12 +40,14 @@
 </template>
 
 <script setup lang="ts">
+	import { artwork } from '@/utils/artwork'
 	import { computed, ref, watch } from 'vue'
 	import { useTheme } from '@/composables/useTheme'
 	import { useDinner } from '@/stores/dinner'
 	import { useSpace } from '@/stores/space'
 	import { kitchen, personal } from '@/utils/navigation'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
+	import SpaceEmblem from './space-emblem.vue'
 	import { toolboxSummary } from '@/api/toolbox'
 	import { storyOrders } from '@/api/story-editor'
 	import { today } from '@/api/kitchen'
@@ -90,31 +93,32 @@
 	function open(id: (typeof tools.value)[number]['id']) {
 		if (id === 'cook') return kitchen('choose')
 		if (id !== 'travel' && !store.scope) return personal('space')
-		const trip = id === 'travel' && summary.value?.trip
-		uni.navigateTo({ url: '/subpackages/' + id + '/index' + (trip ? '?tripId=' + encodeURIComponent(trip.id) : '') })
+		uni.navigateTo({ url: '/subpackages/' + id + '/index' })
 	}
 </script>
 
 <style scoped>
-	.welcome { padding: 0 12px; color: #18181b; }
-	.faces { width: min(100%, 370px); margin: 0 auto 14px; justify-content: center; gap: 6px; text-align: center; font-weight: 600; font-size: 13px; }
+	.welcome { padding: 4px 12px 0; color: #18181b; }
+	.faces { width: min(100%, 370px); margin: 0 auto 24px; justify-content: center; gap: 6px; text-align: center; font-weight: 600; font-size: 13px; }
 	.faces .person { width: 24%; max-width: 92px; min-width: 0; text-align: center; }
-	.person .avatar { width: min(16vw, 64px); height: min(16vw, 64px); margin: 0 auto 4px; background: #eaf3ff; box-shadow: 0 3px 10px #4279b524; }
+	.person .avatar { width: min(16vw, 64px); height: min(16vw, 64px); margin: 0 auto 4px; background: var(--tint); box-shadow: 0 3px 10px rgba(24, 24, 27, .08); }
 	.faces .together { width: 33%; min-width: 98px; text-align: center; }
 	.together .love { height: 44px; }
-	.invitation { width: 84px; height: 40px; }
+	.swallows { width: 84px; height: 40px; }
 	.together .duration { margin-top: 2px; text-align: center; font-size: 14px; }
 	.together .hint { display: inline-block; margin: 6px 0; font-size: 13px; line-height: 28px; padding: 0 10px; border-radius: 16px; background: #ffffffb8; color: #263c60; }
 	.days { gap: 4px; white-space: nowrap; font-size: 17px; }
 	.digits { display: flex; height: 1.15em; overflow: hidden; font-size: min(9vw,36px); font-weight: 800; font-variant-numeric: tabular-nums; }
 	.digits.compact { font-size: min(6.5vw,26px); }
 	.numeral { display: block; height: 1.15em; line-height: 1.15; }
-	.tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+	.tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px; }
 	.tools .tool {
 		position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
 		height: min(19vw, 86px); padding: 0 0 0 12px; border-radius: 17px;
 		box-shadow: inset 0 0 0 1px #ffffffbd, 0 4px 12px #3343670a;
+		transition: transform 140ms var(--out), opacity 140ms ease;
 	}
+	.tools .tool:active { transform: scale(.975); opacity: .92; }
 	.tools .cook { background: linear-gradient(115deg,#fff6ed,#ffe3ce); }
 	.tools .ledger { background: linear-gradient(115deg,#f1fbf4,#d4f2e4); }
 	.tools .dates { background: linear-gradient(115deg,#fff6fb,#ffdfeb); }

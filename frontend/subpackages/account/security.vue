@@ -1,5 +1,5 @@
 <template>
-	<view class="life security" :style="{ '--accent': theme.accent }">
+	<view class="life security" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header class="nav" :title="titles[page]" intercept @back="previous" />
 		<hako-skeleton v-if="!space.signedIn" layout="profile" label="正在读取账号" />
 		<view v-else-if="page === 'main'" class="groups">
@@ -55,7 +55,7 @@
 			<view class="annotation">
 				<text v-if="error" class="error">{{ error }}</text>
 				<text v-else-if="!space.demo && page === 'email' && email" class="muted">换绑后所有设备将退出登录，账号和密码不变。</text>
-				<text v-else-if="!space.demo && page === 'password'" class="muted">密码至少 12 位，修改后所有设备需重新登录。</text>
+				<text v-else-if="!space.demo && (page === 'password' || (page === 'email' && !email))" class="muted">{{ page === 'password' ? '密码至少 12 位，修改后所有设备需重新登录。' : '请设置至少 12 位密码，绑定后可用邮箱或账号登录。' }}</text>
 			</view>
 			<button hover-class="none" class="pill" :disabled="busy || otp.length !== 6 || (!space.demo && !password)" @click="submit">{{ busy ? '正在验证…' : '确认修改' }}</button>
 		</view>
@@ -88,7 +88,7 @@
 <script setup lang="ts">
 	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
-	import { computed, ref, watch } from 'vue'
+	import { computed, onUnmounted, ref, watch } from 'vue'
 	import { onLoad } from '@dcloudio/uni-app'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
@@ -124,6 +124,8 @@
 	const selected = ref<Device>()
 	let revoke: ((id: string) => Promise<void>) | undefined
 	let leaving = false
+	let notifyTimer: ReturnType<typeof setTimeout> | undefined
+	onUnmounted(() => clearTimeout(notifyTimer))
 	const sections = computed(() => [
 		{ label: '当前设备', items: list.value.filter(d => d.current) },
 		{ label: '其他设备', items: list.value.filter(d => !d.current) }
@@ -140,11 +142,12 @@
 		]
 	] as const)
 
+	watch([() => auth.busy, () => space.signedIn], () => {
+		if (!auth.busy && !space.signedIn && !leaving) account('login','',true)
+	}, { immediate: true })
+
 	onLoad(q => {
 		if (q?.bind === 'failed') error.value = '账号登录成功，微信未绑定，请重新绑定'
-		watch([() => auth.busy, () => space.signedIn], () => {
-			if (!auth.busy && !space.signedIn && !leaving) account('login','',true)
-		}, { immediate: true })
 	})
 
 	function close() {
@@ -159,13 +162,16 @@
 		reauth.value = false
 		revoke = undefined
 		error.value = ''
+		address.value = ''
+		username.value = ''
 		password.value = ''
 		otp.value = ''
 		countdown(0)
 	}
 	function notify(text: string) {
 		feedback.value = text
-		setTimeout(() => { feedback.value = '' }, 2300)
+		clearTimeout(notifyTimer)
+		notifyTimer = setTimeout(() => { feedback.value = '' }, 2300)
 	}
 	function open(target: 'copy' | 'email' | 'wechat' | 'password' | 'devices') {
 		error.value = ''
@@ -288,6 +294,7 @@
 
 	usePullRefresh(async () => {
 		if (page.value === 'devices' && !busy.value) await devices()
+		else if (page.value === 'main' && !busy.value && space.signedIn && !space.demo) await auth.restore().catch(() => {})
 	})
 </script>
 
@@ -301,7 +308,7 @@
 	.groups .panel + .panel { margin-top: 22px; }
 	.groups .exit { height: 53px; border-radius: 27px; color: #ef444e; font-size: 16px; font-weight: 600; }
 	.groups .panel + .exit { margin-top: 34px; }
-	.feedback { width: max-content; margin: 32px auto; padding: 12px 22px; border-radius: 24px; color: white; background: #18181bd9; }
+	.feedback { width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; margin: 32px auto; padding: 12px 22px; border-radius: 24px; color: white; background: #18181bd9; animation: hako-toast-up 180ms var(--out); }
 	.binding { margin: 0 0 8px; height: 48px; gap: 10px; }
 	.groups .wx-mark { margin: 0 -2px; }
 	.device-list { padding: 25px 16px; }
@@ -310,7 +317,7 @@
 	.device-list .entry { height: 85px; }
 	.device-list .muted { margin-top: 5px; font-size: 13px; }
 	.device-list .remove { color: #ef444e; text-align: right; }
-	.form { padding: 49px 20px; }
+	.form { padding: 49px 20px calc(32px + env(safe-area-inset-bottom)); }
 	.lead { font-size: 22px; font-weight: 600; margin-bottom: 15px; }
 	.fields { display: flex; flex-direction: column; gap: 19px; margin-top: 31px; }
 	.fields :deep(.box) { background: white; }

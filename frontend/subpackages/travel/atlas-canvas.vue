@@ -28,7 +28,7 @@
 		</view>
 		<!-- #endif -->
 		<route-labels v-if="route.length && !moving" :labels="labels" :arrows="arrows" @select="activate" />
-		<view v-if="!route.length && !moving" class="annotations">
+		<view v-if="!route.length" class="annotations" :class="{ faded: moving }">
 			<view v-for="label in places.labels" :key="label.id" class="leader" :class="{ focused:label.active }" :style="{
 				left: label.x+'px', top: label.y+'px', width: label.length+'px', transform: 'rotate('+label.angle+'rad)'
 			}" />
@@ -129,9 +129,11 @@
 		})
 		// #endif
 	}
-	// 搜索栏覆盖地图上缘，将目标放在剩余可见区域的中心。
+	// 搜索栏覆盖地图上缘，将目标精准放在可见区域 [inset, height - 20] 的垂直正中。
 	function show(next:Frame) {
-		next.y -= Math.max(0,props.inset-24)/2 / 2**next.zoom
+		const visibleCenter = (props.inset + Math.max(props.inset + 40, next.height - 20)) / 2
+		const shift = visibleCenter - next.height / 2
+		next.y -= shift / 2**next.zoom
 		move(next)
 	}
 	function reset() {
@@ -335,32 +337,75 @@
 	:host { display: block; width: 100%; height: 100%; }
 	.atlas-window,.map { position: relative; width: 100%; height: 100%; overflow: hidden; }
 	.atlas-window { background: #e6f1f4; }
-	.annotations { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
-	.leader { position: absolute; background: white; height: 1.5px; transform-origin: left center; box-shadow: 0 0 2px #314f6d66; }
-	.annotations .dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid white; transform: translate(-50%,-50%); box-shadow: 0 1px 3px #773b4645; pointer-events: auto; }
+	.annotations { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; transition: opacity 160ms ease; }
+	.annotations.faded { opacity: 0; }
+	.leader { position: absolute; background: rgba(255, 255, 255, .94); height: 2px; transform-origin: left center; box-shadow: 0 1px 3px rgba(15, 23, 42, .18); }
+	.annotations .dot {
+		position: absolute; width: 10px; height: 10px; border-radius: 50%;
+		border: 2px solid #ffffff; transform: translate(-50%,-50%);
+		box-shadow: 0 2px 6px rgba(15, 23, 42, .22), 0 0 0 1px rgba(15, 23, 42, .06);
+		pointer-events: auto; transition: transform 160ms ease;
+	}
 	.annotations .dot::after { content: ''; position: absolute; inset: -8px; }
-	.leader.focused { background: var(--accent); height: 2px; box-shadow: 0 0 0 1px white; }
-	.annotations .dot.focused { width: 12px; height: 12px; background: var(--accent); border: 2px solid white; box-shadow: 0 0 0 6px var(--halo), 0 2px 6px #20335952; }
-	.annotations .dot.planned { width: 22px; height: 22px; border-width: 2px; text-align: center; color: white; font-size: 12px; line-height: 22px; font-weight: 650; z-index: 1; }
-	.annotations .place-label { pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 4px; position: absolute; padding: 0 9px 0 4px; margin: 0; border-radius: 30px; background: #fff; color: #262733; line-height: 1.25; font-size: 13px; font-weight: 500; box-sizing: border-box; box-shadow: 0 2px 5px #1a293732,0 0 0 1px #183e5612; }
+	.leader.focused { background: var(--accent); height: 2.5px; box-shadow: 0 0 0 1.5px #ffffff; }
+	.annotations .dot.focused {
+		width: 14px; height: 14px; background: var(--accent); border: 2.5px solid #ffffff;
+		box-shadow: 0 0 0 6px var(--halo), 0 3px 10px rgba(15, 23, 42, .26);
+	}
+	.annotations .dot.planned {
+		width: 24px; height: 24px; border-width: 2px; text-align: center;
+		color: #ffffff; font-size: 12px; line-height: 20px; font-weight: 700;
+		z-index: 1; box-shadow: 0 3px 8px rgba(15, 23, 42, .22);
+	}
+	.annotations .place-label {
+		pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 5px;
+		position: absolute; padding: 0 9px 0 5px; margin: 0; border-radius: 10px;
+		background: rgba(255, 255, 255, .97); color: #18181b;
+		line-height: 1.25; font-size: 12.5px; font-weight: 600; box-sizing: border-box;
+		border: 1px solid rgba(24, 24, 27, .1);
+		box-shadow: 0 3px 10px rgba(15, 23, 42, .11), 0 1px 2px rgba(15, 23, 42, .05);
+	}
 	.place-label::after { border: 0; }
-	.annotations .highlight { color: #db4156; border: 1px solid #ffb4bc; box-shadow: 0 1px 6px #cf2f4657; }
-	.annotations .rich { font-size: 14px; gap: 7px; padding: 0 12px 0 6px; box-shadow: 0 2px 9px #182e4a33,0 0 0 1px #263b500d; }
-	.annotations .place-label.focused { overflow:visible; background:var(--accent); font-size:15px; padding:0 15px 0 12px; gap:7px; border:0; color:white; box-shadow:0 0 0 2px white,0 5px 14px #153c6a52; z-index:2; }
-	.focused .pointer { position:absolute; bottom:-6px; width:14px; height:14px; transform:translateX(-50%) rotate(45deg); background:var(--accent); box-shadow:2px 2px white; }
-	.annotations .focused .mark { width:22px; height:22px; }
-	.focused .label-title { font-weight: 650; }
-	.mark,.portrait { border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; width: 19px; height: 19px; }
-	.rich .mark { width: 30px; height: 30px; }
-	.rich .portrait { width: 38px; height: 38px; }
+	.annotations .highlight {
+		background: #fff5f7; color: #be123c;
+		border: 1px solid #fecdd3;
+		box-shadow: 0 3px 10px rgba(190, 18, 60, .14);
+	}
+	.annotations .rich {
+		font-size: 13px; gap: 8px; padding: 0 11px 0 6px; border-radius: 12px;
+		border: 1px solid rgba(24, 24, 27, .09);
+		box-shadow: 0 5px 14px rgba(15, 23, 42, .14), 0 1px 2px rgba(15, 23, 42, .06);
+	}
+	.annotations .place-label.focused {
+		overflow: visible; background: #18181b; font-size: 13.5px;
+		padding: 0 12px 0 8px; gap: 6px; border: 1.5px solid #ffffff; color: #ffffff;
+		border-radius: 10px;
+		box-shadow: 0 8px 20px rgba(15, 23, 42, .26); z-index: 3;
+	}
+	.focused .pointer {
+		position: absolute; bottom: -5px; width: 10px; height: 10px; border-radius: 2px;
+		transform: translateX(-50%) rotate(45deg); background: #18181b;
+		border-right: 1.5px solid #ffffff; border-bottom: 1.5px solid #ffffff;
+	}
+	.annotations .focused .mark { width: 20px; height: 20px; background: var(--accent) !important; }
+	.focused .label-title { font-weight: 700; }
+	.mark,.portrait { border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; }
+	.rich .mark { width: 28px; height: 28px; border-radius: 7px; }
+	.rich .portrait { width: 34px; height: 34px; border-radius: 7px; border: 1px solid #ffffff; box-shadow: 0 1px 4px rgba(15, 23, 42, .12); }
 	.label-copy { flex: 1; min-width: 0; text-align: left; }
-	.label-title { font-weight: 550; }
+	.label-title { font-weight: 600; color: inherit; }
 	.label-title,.subtitle { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-	.subtitle { font-size: 12px; font-weight: 400; color: #515868; margin-top: 1px; }
-	.arrow { width: 5px; height: 5px; border-top: 1.5px solid #687181; border-right: 1.5px solid #687181; transform: rotate(45deg); flex: none; }
+	.subtitle { font-size: 11.5px; font-weight: 400; color: #71717a; margin-top: 1px; }
+	.arrow { width: 5px; height: 5px; border-top: 1.5px solid #a1a1aa; border-right: 1.5px solid #a1a1aa; transform: rotate(45deg); flex: none; }
 	.tools { position: absolute; bottom: 20px; right: 13px; z-index: 8; }
-	.atlas-window .tools button { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; margin: 0 0 8px; border-radius: 50%; background: white; box-shadow: 0 2px 9px #23406624; }
-	.atlas-window .tools .wish { font-size:11px; color:#344156; flex-direction:column; gap:2px; height:52px; border-radius:16px; line-height:1.15; }
+	.atlas-window .tools button {
+		display: flex; align-items: center; justify-content: center;
+		width: 44px; height: 44px; padding: 0; margin: 0 0 8px;
+		border-radius: 50%; background: rgba(255, 255, 255, .96);
+		border: 1px solid rgba(24, 24, 27, .07);
+		box-shadow: 0 4px 12px rgba(15, 23, 42, .12);
+	}
+	.atlas-window .tools .wish { font-size: 11px; font-weight: 500; color: #3f3f46; flex-direction: column; gap: 2px; height: 52px; border-radius: 16px; line-height: 1.15; }
 	.tools button::after,.sketch .pin::after { border: none; }
 	.tools button[disabled] { opacity: .5; }
 	/* #ifdef H5 */

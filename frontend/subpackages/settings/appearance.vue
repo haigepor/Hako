@@ -1,10 +1,10 @@
 <template>
-	<view class="life appearance" :style="{ '--accent': themes[selected].accent }">
+	<view class="life appearance" :style="{ '--accent': themes[selected].accent, '--tint': themes[selected].tint }">
 		<hako-header title="外观设置" />
 		<view class="inset">
 			<view class="heading">主题配色</view>
-			<view class="panel">
-				<button v-for="key in options" :key="key" class="entry row" hover-class="none" :aria-checked="selected === key" @click="selected = key">
+			<view class="panel" role="radiogroup" aria-label="主题配色">
+				<button v-for="key in options" :key="key" class="entry row" role="radio" hover-class="none" :aria-checked="selected === key" @click="selected = key">
 					<view class="sample" :style="{ backgroundColor: themes[key].accent }" />
 					<text class="fill">{{ themes[key].name }}</text>
 					<hako-icon v-if="selected === key" name="check" :color="themes[key].accent" :size="23" />

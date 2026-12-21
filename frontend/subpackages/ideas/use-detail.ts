@@ -1,4 +1,5 @@
 import { artwork } from '@/utils/artwork'
+import { ideaPath } from '@/utils/xhs'
 import { computed, ref, watch } from 'vue'
 import { onHide, onLoad, onShareAppMessage, onShow, onUnload } from '@dcloudio/uni-app'
 import { useAuthStore } from '@/stores/auth'
@@ -6,10 +7,6 @@ import { useSpace } from '@/stores/space'
 import { ApiError } from '@/api/request'
 import { showError } from '@/api/validation'
 import { change, detail, favorite, type Change, type Detail } from '@/api/ideas'
-
-export function ideaPath(id:string) {
-	return '/subpackages/ideas/detail?id=' + encodeURIComponent(id)
-}
 
 export function toast(title:string) {
 	uni.showToast({ title, icon:'none' })
@@ -26,9 +23,14 @@ export function useDetail() {
 	const busy = ref(false)
 	const sheet = ref<Sheet>('')
 	const spaceId = computed(() => space.demo ? '' : space.pair?.id || '')
+	const missing = computed(() => !id.value)
 	const visible = ref(false)
 	const pending = ref(false)
 	let revision = 0
+	let loadedKey = ''
+	let stale = true
+	const currentKey = () => `${id.value}|${auth.user?.userId || ''}|${spaceId.value}`
+	function markStale() { stale = true }
 
 	onLoad(query => { id.value = query?.id || '' })
 	onShow(() => { visible.value = true })
@@ -38,13 +40,17 @@ export function useDetail() {
 	// 账号或空间改变时先移除旧数据，不让迟到的请求恢复对方信息。
 	watch([() => auth.user?.userId,spaceId], () => {
 		revision++
+		loadedKey = ''
+		stale = true
 		item.value = undefined
 		sheet.value = ''
 		busy.value = false
 		pending.value = false
 	}, { flush:'sync' })
 	watch([visible,() => auth.user?.userId,spaceId],() => {
-		if (visible.value && !busy.value && !sheet.value) void load()
+		if (visible.value && !busy.value && !sheet.value && (stale || !item.value || loadedKey !== currentKey())) {
+			void load()
+		}
 	})
 	onShareAppMessage(() => {
 		const row = item.value
@@ -79,7 +85,11 @@ export function useDetail() {
 		error.value = ''
 		try {
 			const current = await detail(id.value)
-			if (request === revision) item.value = current
+			if (request === revision) {
+				item.value = current
+				loadedKey = currentKey()
+				stale = false
+			}
 		} catch (err) {
 			if (request === revision) failed(err)
 		} finally {
@@ -150,5 +160,5 @@ export function useDetail() {
 			if (request === revision) busy.value = false
 		}
 	}
-	return { item, error, busy, pending, spaceId, sheet, allow, load, save, toggleFavorite }
+	return { item, error, missing, busy, pending, spaceId, sheet, allow, load, save, toggleFavorite, markStale }
 }

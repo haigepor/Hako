@@ -1,5 +1,5 @@
 <template>
-	<view class="life categories" :style="{ '--accent': theme.accent }">
+	<view class="life categories" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<hako-header title="分类管理" :intercept="sorting || !!dialog" @back="back" />
 		<view class="inset">
 			<view class="panel row fixed-list">
@@ -15,7 +15,7 @@
 					<hako-icon v-if="!sorting" name="bars" :color="theme.accent" :size="16" />{{ sorting ? '取消' : '调整顺序' }}
 				</button>
 			</view>
-			<view v-if="rows.length" class="panel">
+			<view v-if="rows.length && !spaceWaiting" class="panel">
 				<view v-for="(item,i) in rows" :key="item.id || item.name" class="row entry"
 					:class="[rowClass(i), { dragging: moving === i }]" :style="{ '--shift': (shifts[i] || 0) + 'px' }">
 					<button class="row fill category" :disabled="sorting" hover-class="none" @click="edit(item)">
@@ -31,7 +31,7 @@
 				</view>
 			</view>
 			<hako-empty v-if="store.failure" compact failed title="分类加载失败" :hint="store.failure" action="重新加载" @action="store.refresh(false)" />
-			<hako-skeleton v-else-if="store.loading && !rows.length" label="正在加载分类" />
+			<hako-skeleton v-else-if="spaceWaiting || (store.loading && !rows.length)" label="正在加载分类" />
 			<hako-empty v-else-if="!rows.length" compact :art="artwork + 'kitchen/steps.png'"
 				title="还没有自定义分类" hint="按口味或做法，把爱吃的菜分好类。" />
 			<view v-else-if="sorting" class="notice">拖动右侧手柄排序，顺序仅保存在本机。</view>
@@ -97,6 +97,8 @@
 	import { useSpaceSync } from '@/composables/useSpaceSync'
 	import { useTheme } from '@/composables/useTheme'
 	import { useDinner, type Dish } from '@/stores/dinner'
+	import { useSpace } from '@/stores/space'
+	import { useAuthStore } from '@/stores/auth'
 	import { saveCategory, removeCategory, mergeCategory } from '@/api/kitchen'
 	import { ApiError } from '@/api/request'
 	import { message, showError } from '@/api/validation'
@@ -105,6 +107,9 @@
 	import { fixed, categoryImage } from './category-art'
 
 	const store = useDinner()
+	const space = useSpace()
+	const auth = useAuthStore()
+	const spaceWaiting = computed(() => auth.busy || (space.signedIn && space.pair === undefined && !space.failed))
 	type Category = typeof store.categories[number]
 	const { theme } = useTheme()
 	const suggestions = computed(() => ['家常菜', '快手菜', '小炒', '甜品']
@@ -261,7 +266,7 @@
 	.category { height: 100%; gap: 12px; font-size: 16px; font-weight: 500; }
 	.category[disabled] { background: transparent; color: inherit; }
 	.category image, .source image { width: 44px; height: 44px; flex: none; }
-	.dragging { background: var(--tint); }
+	.dragging { background: var(--tint); border-radius: 14px; }
 	.handle { touch-action: none; }
 	.life .notice { margin-top: 16px; color: var(--quiet); }
 	.field { margin-bottom: 12px; gap: 12px; }

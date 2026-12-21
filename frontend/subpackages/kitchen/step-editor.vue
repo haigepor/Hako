@@ -161,7 +161,7 @@
 		if (useSpace().demo) return replace(kitchenArt + 'step4.jpg')
 		picking.value = true
 		uni.chooseImage({
-			count: 1, sizeType: ['compressed'],
+			count: 1, sizeType: ['original', 'compressed'],
 			success: result => {
 				const paths = result.tempFilePaths
 				const path = Array.isArray(paths) ? paths[0] : paths

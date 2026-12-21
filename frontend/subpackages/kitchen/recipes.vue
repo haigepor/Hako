@@ -1,5 +1,5 @@
 <template>
-	<view class="life cookbook" @click="focused = false" :style="{ '--accent': theme.accent }">
+	<view class="life cookbook" @click="focused = false" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view v-if="!reading" class="recipe-nav" :class="{ raised: scrolled }">
 			<hako-header :title="id ? '菜谱详情' : '菜谱灵感'" :intercept="!id && !home" @back="reset" />
 		</view>
@@ -221,7 +221,7 @@
 	const scrolled = ref(false)
 	const { windowHeight, windowWidth } = uni.getWindowInfo()
 	// 按最矮卡片估计可见行，提前一行挂载。保留占位和标题，回滚无需重新解码。
-	const minRow = (windowWidth - 40) * 0.425 + 56
+	const minRow = (Math.min(windowWidth, 480) - 40) * 0.425 + 56
 	const reached = ref(0)
 	const imageRows = computed(() => {
 		// 精选轮播、分类和标题占据首屏上部；搜索结果从靠近顶部开始。
@@ -530,12 +530,15 @@
 		if (!item || (!item.own && !item.backup)) return []
 		const rows = item.steps.flatMap(({title,desc,minutes,seconds}) => {
 			const timer = minutes || (seconds % 60 === 0 && seconds <= 86400 ? seconds / 60 : 0)
-			const label = title.replace(/：/g, ':').slice(0,60)
-			const text = desc.replace(/[\r\n\t]+/g, ' ')
-			const size = 99 - label.length - (timer ? String(timer).length + 5 : 0)
+			const label = Array.from(title.replace(/：/g, ':')).slice(0, 60).join('')
+			const chars = Array.from(desc.replace(/[\r\n\t]+/g, ' ').trim())
+			const size = Math.max(1, 99 - label.length - (timer ? String(timer).length + 5 : 0))
+			if (!chars.length) {
+				return label ? [{ title: label, text: '', minutes: timer, photo: '' }] : []
+			}
 			const chunks = []
-			for (let offset = 0; offset < text.length; offset += size) {
-				chunks.push({ title: label, text: text.slice(offset,offset + size), minutes: offset ? 0 : timer, photo: '' })
+			for (let offset = 0; offset < chars.length; offset += size) {
+				chunks.push({ title: label, text: chars.slice(offset, offset + size).join(''), minutes: offset ? 0 : timer, photo: '' })
 			}
 			return chunks
 		})
@@ -609,7 +612,7 @@
 	.unavailable .link { min-width: 54px; gap: 4px; }
 	.pad { padding: 16px; }
 	.cookbook .error-panel { margin-top: 16px; padding-bottom: 12px; box-shadow: none; }
-	.error-panel .link,.more { text-align: center; width: 100%; }
+	.error-panel .link,.more { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; }
 	.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 11px; margin: 10px 1px 0; }
 	.flow-grid { margin-top: 8px; }
 	.cook-time { position: absolute; bottom: 8px; right: 8px; gap: 3px; padding: 3px 7px; color: white; background: #18181b99; border-radius: 14px; font-size: 12px; line-height: 16px; }

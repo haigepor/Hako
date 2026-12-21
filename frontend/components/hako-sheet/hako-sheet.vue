@@ -7,9 +7,9 @@
 					<view class="grip" />
 				</view>
 				<view class="caption">
-					<text>{{ title }}</text>
-					<button v-if="confirmText" class="sheet-action" hover-class="none" @click="emit('confirm')">{{ confirmText }}</button>
-					<button v-else aria-label="关闭" hover-class="none" @click="dismiss">
+					<text class="sheet-title">{{ title }}</text>
+					<button v-if="confirmText" class="sheet-btn sheet-action" hover-class="none" @click="emit('confirm')">{{ confirmText }}</button>
+					<button v-else class="sheet-btn" aria-label="关闭" hover-class="none" @click="dismiss">
 						<view class="close-icon"><hako-icon name="x" :size="17" color="#52525b" /></view>
 					</button>
 				</view>
@@ -70,25 +70,26 @@
 		--gutter: clamp(16px, 5vw, 20px);
 		position: relative; width: 100%; max-width: 480px; overflow-y: auto;
 		box-sizing: border-box; margin: 0 auto;
-		padding: 0 var(--gutter) max(20px, calc(env(safe-area-inset-bottom) + 8px));
-		background: #fff; color: #18181b; border-radius: 26px 26px 0 0;
+		padding: 0 var(--gutter) max(20px, calc(env(safe-area-inset-bottom) + 10px));
+		background: #fff; color: #18181b; border-radius: 20px 20px 0 0;
+		box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.14);
 		overscroll-behavior: contain; transition: transform 150ms ease-out;
 	}
 	.sheet-head {
 		position: sticky; top: 0; z-index: 2; background: white;
-		margin: 0 calc(0px - var(--gutter)); padding: 0 var(--gutter) 8px;
+		margin: 0 calc(0px - var(--gutter)); padding: 0 var(--gutter) 10px;
 	}
-	.handle { padding: 10px 0; touch-action: none; }
+	.handle { padding: 10px 0 6px; touch-action: none; }
 	.leaving .mask { opacity: 0; transition: opacity 150ms ease-in; }
 	.leaving .sheet { transform: translateY(100%) !important; }
 	@keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
 	@keyframes veil-in { from { opacity: 0; } to { opacity: 1; } }
-	.grip { width: 40px; margin: auto; height: 4px; border-radius: 3px; background: #d8dce3; }
-	.caption { display: flex; gap: 12px; justify-content: space-between; align-items: center; font-size: 19px; font-weight: 600; }
-	.caption text { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-	.caption button { flex: none; background: none; padding: 0; margin: 0 -7px 0 0; min-width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
-	.close-icon { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #f2f3f5; }
-	.caption button::after { border: 0; }
+	.grip { width: 36px; margin: auto; height: 4px; border-radius: 3px; background: #dedcd6; }
+	.caption { display: flex; gap: 12px; justify-content: space-between; align-items: center; min-height: 44px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+	.caption .sheet-title { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+	.caption .sheet-btn { flex: none; background: none; padding: 0; margin: 0 -7px 0 0; min-width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+	.close-icon { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: #f4f3ef; }
+	.caption .sheet-btn::after { border: 0; }
 	.caption .sheet-action { margin-right: -5px; font-size: 16px; font-weight: 600; color: var(--accent); }
 	@media (prefers-reduced-motion: reduce) {
 		.veil .mask, .veil .sheet { transition: none !important; animation: none !important; }

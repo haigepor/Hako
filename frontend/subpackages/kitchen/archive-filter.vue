@@ -9,11 +9,11 @@
 					</button>
 				</view>
 				<view v-if="period === '自定义'" class="row dates">
-					<picker mode="date" :value="draft.from || draft.to || today" :end="draft.to || today" @change="draft.from = String($event.detail.value)">
+					<picker class="date-picker" mode="date" :value="draft.from || draft.to || today" :end="draft.to || today" @change="draft.from = String($event.detail.value)">
 						<view class="field">{{ draft.from || '开始日期' }}</view>
 					</picker>
 					<text class="muted">至</text>
-					<picker mode="date" :value="draft.to || today" :start="draft.from" :end="today" @change="draft.to = String($event.detail.value)">
+					<picker class="date-picker" mode="date" :value="draft.to || today" :start="draft.from" :end="today" @change="draft.to = String($event.detail.value)">
 						<view class="field">{{ draft.to || '结束日期' }}</view>
 					</picker>
 				</view>
@@ -24,8 +24,22 @@
 					<hako-icon v-if="draft.person === p.id" name="check" :size="15" :color="theme.accent" />{{ p.name }}
 				</button>
 			</view>
-			<view class="heading">{{ album ? '媒体类型' : '类型' }}</view>
-			<view class="chips">
+			<template v-if="album">
+				<view class="heading">月份</view>
+				<view class="row dates">
+					<picker class="date-picker" mode="date" fields="month" :value="draftMonth || today.slice(0,7)"
+						:end="today.slice(0,7)" @change="draftMonth = String($event.detail.value)">
+						<view class="row month-field field">
+							<hako-icon name="calendar" :size="18" />
+							<text class="fill">{{ draftMonth || '全部月份' }}</text>
+							<hako-icon name="down" :size="15" />
+						</view>
+					</picker>
+					<button v-if="draftMonth" class="touch accent" hover-class="none" @click="draftMonth = ''">不限</button>
+				</view>
+			</template>
+			<view v-else class="heading">类型</view>
+			<view v-if="!album" class="chips">
 				<button hover-class="none" v-for="m in media" :key="m.label" class="chip" :class="{ chosen: draft.media === m.id }" @click="draft.media = m.id">
 					<hako-icon v-if="draft.media === m.id" name="check" :size="15" :color="theme.accent" />{{ m.label }}
 				</button>
@@ -45,7 +59,7 @@
 		</view>
 		<view class="row actions">
 			<button hover-class="none" class="pill soft" @click="reset">重置</button>
-			<button hover-class="none" class="pill" :disabled="period === '自定义' && (!draft.from || !draft.to)" @click="emit('apply',draft)">确定</button>
+			<button hover-class="none" class="pill" :disabled="period === '自定义' && (!draft.from || !draft.to)" @click="emit('apply',draft,draftMonth)">确定</button>
 		</view>
 	</hako-sheet>
 </template>
@@ -60,10 +74,12 @@
 	const props = defineProps({
 		filters: {type:Object as PropType<ArchiveFilters>, required:true},
 		today: {type:String, required:true},
+		selectedMonth: { type: String, default: '' },
 		album: Boolean
 	})
-	const emit = defineEmits<{ close: []; apply: [filters:ArchiveFilters] }>()
+	const emit = defineEmits<{ close: []; apply: [filters:ArchiveFilters, month:string] }>()
 	const { theme } = useTheme()
+	const draftMonth = ref(props.selectedMonth)
 	const draft = ref<ArchiveFilters>({...props.filters})
 	const people = [{name:'全部',id:undefined},{name:'我',id:'me'},{name:'另一半',id:'partner'}] as const
 	const media: {label:string; id:ArchiveFilters['media']}[] = [
@@ -82,7 +98,8 @@
 		draft.value.to = draft.value.from ? props.today : undefined
 	}
 	function reset() {
-		draft.value = {}
+		draftMonth.value = ''
+		draft.value = props.album ? { media: props.filters.media } : {}
 		period.value = '全部'
 	}
 </script>
@@ -94,12 +111,13 @@
 	.filter-body .toggle { width: 100%; min-height: 52px; margin-top: 12px; padding: 0 4px; }
 	.filter-body .toggle + .toggle { margin-top: 0; border-top: 1px solid var(--line); }
 	.toggle .row { gap: 9px; }
-	.track { width: 44px; height: 26px; border-radius: 16px; background: #e4e4e7; display: flex; align-items: center; }
+	.track { width: 44px; height: 26px; border-radius: 16px; background: #e4e4e7; display: flex; align-items: center; transition: background-color 180ms ease; }
 	.track.active { background: var(--accent); }
-	.knob { width: 20px; height: 20px; margin-left: 3px; background: white; border-radius: 50%; box-shadow: 0 1px 3px #18181b29; }
+	.knob { width: 20px; height: 20px; margin-left: 3px; background: white; border-radius: 50%; box-shadow: 0 1px 3px #18181b29; transition: transform 200ms var(--out); }
 	.active .knob { transform: translateX(18px); }
 	.dates { margin-top: 8px; gap: 6px; }
-	.dates picker { flex: 1; min-width: 0; }
+	.dates .date-picker { flex: 1; min-width: 0; }
 	.dates .field { padding: 12px 3px; font-size: 14px; text-align: center; }
+	.dates .month-field { text-align: left; padding-inline: 14px; gap: 10px; }
 	.actions { padding-top: 16px; }
 </style>

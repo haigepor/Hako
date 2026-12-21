@@ -5,6 +5,7 @@
 		"build:mp-weixin": "node scripts/build.mts mp-weixin",
 		"size:mp-weixin": "node scripts/package-sizes.mts",
 		"build:h5": "node scripts/build.mts h5",
+		"preview:h5": "node scripts/preview-h5.mts",
 		"typecheck": "vue-tsc --noEmit"
 	},
 	"dependencies": {

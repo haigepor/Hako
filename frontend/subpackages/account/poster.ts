@@ -1,5 +1,5 @@
 import type { Invite } from '@/api/couples'
-import { invitationLines, shareCard } from './invitation'
+import { invitationLines } from './invitation'
 
 export const posterWidth = 750
 export const posterHeight = 1000
@@ -78,7 +78,7 @@ function stamp(ctx: UniNamespace.CanvasContext) {
 	ctx.restore()
 }
 
-export function drawPoster(ctx: UniNamespace.CanvasContext, invitation: Pick<Invite, 'code' | 'expiresAt'>) {
+export function drawPoster(ctx: UniNamespace.CanvasContext, invitation: Pick<Invite, 'code' | 'expiresAt'>, illustration: string) {
 	stationery(ctx)
 	stamp(ctx)
 	ctx.setTextAlign('left')
@@ -88,7 +88,7 @@ export function drawPoster(ctx: UniNamespace.CanvasContext, invitation: Pick<Inv
 	ctx.setFillStyle(ink)
 	ctx.font = 'bold 58px sans-serif'
 	invitationLines.forEach((line, i) => ctx.fillText(line, 36, 147 + i * 72))
-	ctx.drawImage(shareCard.imageUrl, 30, 256, 690, 552)
+	ctx.drawImage(illustration, 30, 256, 690, 552)
 
 	ctx.setTextAlign('center')
 	ctx.setTextBaseline('middle')

@@ -6,7 +6,9 @@ import { account } from '@/utils/navigation'
 import { failure } from './actions'
 
 export function openNote(id: string, collected = false) {
-	uni.navigateTo({ url: '/subpackages/travel/note?id=' + id + (collected ? '&collection=1' : '') })
+	const url = '/subpackages/travel/note?id=' + id + (collected ? '&collection=1' : '')
+	if (getCurrentPages().length >= 9) uni.redirectTo({ url })
+	else uni.navigateTo({ url })
 }
 
 export const useNoteActions = defineStore('travel-notes', () => {

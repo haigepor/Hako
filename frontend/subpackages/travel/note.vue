@@ -1,5 +1,5 @@
 <template>
-	<view class="life travel reading" :style="{ '--accent': theme.accent }">
+	<view class="life travel reading" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view class="travel-header"><hako-header title="旅行笔记" :raised="scrolled" /></view>
 		<template v-if="item">
 			<view class="row author">
@@ -84,7 +84,7 @@
 	import { useAuthStore } from '@/stores/auth'
 	import { account } from '@/utils/navigation'
 	import { comments, getNote, publish, related, type Comment, type Note, type NoteDetail } from './discover'
-	import { getCatalog } from './atlas'
+	import { findMap, getCatalog } from './atlas'
 	import { failure, toast } from './actions'
 	import { art } from './guide'
 	import { openAtlas } from './map-directory'
@@ -177,8 +177,8 @@
 		if (!note || opening.value) return
 		opening.value = true
 		try {
-			const { items } = await getCatalog(note.cityId)
-			const map = items.find(m => m.id === note.linkedMapId) || items[0]
+			const linked = note.linkedMapId ? await findMap(note.cityId, note.linkedMapId).catch(() => undefined) : undefined
+			const map = linked || (await getCatalog(note.cityId)).items[0]
 			if (map) openAtlas(map)
 			else toast('这个目的地暂时没有可用地图')
 		} catch (error) {
@@ -241,6 +241,7 @@
 <style scoped>
 	@import './travel.css';
 	.reading { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+	.reading .travel-header { background: #fff; border-bottom: 1px solid #0000000a; }
 	.author,.copy { background: white; padding: 12px 16px; }
 	.face { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #edf1f5; }
 	.gallery { position: relative; background: #fff; }
