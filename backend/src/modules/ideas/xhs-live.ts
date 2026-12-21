@@ -27,7 +27,7 @@ export type LiveNote = {
 	desc: string
 	type: string
 	author: LiveAuthor
-	images: { url: string; width: number; height: number }[]
+	images: { url: string; width: number; height: number; motionUrl?: string }[]
 	stats: { likes: number | null; collects: number | null; comments: number | null; shares: number | null }
 	tags: string[]
 	publishedAt: number | null
@@ -177,6 +177,9 @@ const liveVideo = z.object({
 
 const noteImage = z.object({
 	url: z.string().transform(secureCdn),
+	motionUrl: z.string().max(4096).transform(secureCdn)
+		.pipe(z.string().regex(/^https:\/\/sns-video(?:-[a-z0-9]+)*\.xhscdn\.com\/[^\s\\]+$/i))
+		.optional().catch(undefined),
 	width: z.number().nullish().transform(value => value ?? 0),
 	height: z.number().nullish().transform(value => value ?? 0)
 })

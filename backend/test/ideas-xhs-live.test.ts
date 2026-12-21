@@ -75,6 +75,20 @@ test('搜索剥离 xsecToken，缓存 token 供详情请求携带', async () => 
 	})
 })
 
+test('逐图实况只接受视频 CDN，地址失效不影响静态图或其他图片', async () => {
+	const live = createXhsLive({ baseUrl: base, fetchImpl: async () => reply({
+		ok: true, data: { note: {
+			id, title: '相册', desc: '', type: 'normal',
+			images: ['http://sns-video-v6.xhscdn.com/clip', 'https://example.com/x', 'not-a-url']
+				.map((motionUrl, i) => ({ url: 'https://img.example/' + i, motionUrl }))
+		} }
+	}) })
+	const note = await live.note(id)
+	assert.deepEqual(note.images.map(image => image.motionUrl),
+		['https://sns-video-v6.xhscdn.com/clip', undefined, undefined])
+	assert.equal(note.video, null)
+})
+
 test('详情响应容忍可选字段缺省，未缓存 token 时不带 token 参数', async () => {
 	const requests: URL[] = []
 	const fetchImpl: typeof fetch = async input => {

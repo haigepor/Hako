@@ -45,7 +45,23 @@ const downloadQuery = z.object({
 			(url.hostname === 'ci.xiaohongshu.com' || url.hostname === 'xhscdn.com' || url.hostname.endsWith('.xhscdn.com')))
 })
 const maxBytes = 256 * 1024 * 1024
+const rangePattern = /^bytes=\d{1,12}-\d{0,12}$/
+const proxyLimits = new Map<string, number[]>()
 const downloadError = () => new BusinessError(502, 'xhs_download_failed')
+
+function checkProxyRate(ip: string) {
+	const now = Date.now()
+	const windowStart = now - 60_000
+	if (proxyLimits.size > 1000) {
+		for (const [key, times] of proxyLimits) {
+			if (!times.length || times[times.length - 1] < windowStart) proxyLimits.delete(key)
+		}
+	}
+	const recent = (proxyLimits.get(ip) ?? []).filter(t => t >= windowStart)
+	if (recent.length >= 120) throw new BusinessError(429, 'rate_limited')
+	recent.push(now)
+	proxyLimits.set(ip, recent)
+}
 
 // 部分视频 CDN 将 MP4 标为通用二进制。播放器可能从任意偏移起播，单独校验同一资源的文件头。
 async function isMp4(url: URL, total: string | null) {
@@ -212,9 +228,14 @@ export async function xhsRoutes(app: FastifyInstance) {
 		return { url: result }
 	})
 	async function proxy(req: FastifyRequest, reply: FastifyReply, inline: boolean) {
+		checkProxyRate(req.ip || 'unknown')
 		const { url } = parse(downloadQuery, req.query)
 		const headers = new Headers({ 'Accept-Encoding': 'identity' })
-		if (req.headers.range) headers.set('Range', req.headers.range)
+		if (req.headers.range !== undefined) {
+			const rangeHeader = typeof req.headers.range === 'string' ? req.headers.range.trim() : ''
+			if (!rangePattern.test(rangeHeader)) throw new BusinessError(400, 'invalid_request')
+			headers.set('Range', rangeHeader)
+		}
 		const response = await fetch(url, { headers, redirect: 'manual', signal: AbortSignal.timeout(120_000) })
 			.catch(() => { throw downloadError() })
 		const { status, body } = response
