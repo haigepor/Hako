@@ -76,6 +76,17 @@ export function getCatalog(cityId: string, offset = 0, q = '', category = '', so
 	}, { auth: 'public' })
 }
 
+// 广东周边游的这组 image_small 是蓝色分类标记。跳过已核实的占位图，避免每次打开地图发出 16 个无效请求。
+const categoryMarkers = new Set([
+	55419, 55425, 55428, 55433, 55448, 55450, 55451, 55452,
+	55453, 55454, 55455, 55736, 55737, 55818, 55820, 55823
+])
+
+function photoUrl(mapId: string, cityId: string, spotId: number, hasPhoto: boolean) {
+	if (!hasPhoto || (mapId === '521' && categoryMarkers.has(spotId))) return ''
+	return `${apiOrigin}/api/maps/${mapId}/cover?cityId=${cityId}&spotId=${spotId}`
+}
+
 export function searchPlaces(cityId: string, query: string, offset: number) {
 	const path = `/search/places?cityId=${numericId(cityId)}&q=${encodeURIComponent(query)}&offset=${offset}` as const
 	return request(path, value => {
@@ -89,7 +100,7 @@ export function searchPlaces(cityId: string, query: string, offset: number) {
 			if (!map || map.cityId !== cityId || !Number.isSafeInteger(id) || id < 1) return invalid()
 			const p = object(raw.place)
 			const place = { ...point(p), name: label(p.name), address: str(p.address) }
-			const photo = bool(raw.hasPhoto) ? `${apiOrigin}/api/maps/${map.id}/cover?cityId=${cityId}&spotId=${id}` : ''
+			const photo = photoUrl(map.id, cityId, id, bool(raw.hasPhoto))
 			return { map, id, place, photo, tag: str(raw.tag), rank: num(raw.rank), heat: num(raw.heat) }
 		})
 		const scanned = num(data.scanned)
@@ -109,7 +120,7 @@ export function findMap(cityId: string, id: string) {
 		list(value, summary).find(map => map.id === id) ?? invalid(), { auth: 'public' })
 }
 
-function parseAtlas(value: unknown, cover: string): Atlas {
+function parseAtlas(value: unknown, mapId: string, cityId: string): Atlas {
 	const data = object(value)
 	const layers = list(data.layers, raw => {
 		const layer = object(raw)
@@ -127,7 +138,7 @@ function parseAtlas(value: unknown, cover: string): Atlas {
 		const place = { ...point(p), name: label(p.name), address: str(p.address) }
 		const membership = list(spot.layers, label)
 		if (!membership.length || membership.some(key => !known.has(key))) invalid()
-		const photo = spot.hasPhoto !== undefined && bool(spot.hasPhoto) ? cover + id : ''
+		const photo = photoUrl(mapId, cityId, id, spot.hasPhoto !== undefined && bool(spot.hasPhoto))
 		return {
 			id, place, layers: membership, tips: list(spot.tips, label),
 			tag: str(spot.tag ?? ''), heat: num(spot.heat ?? 0), photo
@@ -147,6 +158,5 @@ function parseAtlas(value: unknown, cover: string): Atlas {
 export function getAtlas(id: string, cityId: string): Promise<Atlas> {
 	const path = `/maps/${numericId(id)}` as const
 	const query = '?cityId=' + numericId(cityId)
-	const cover = apiOrigin + '/api' + path + '/cover' + query + '&spotId='
-	return request(`${path}${query}`, value => parseAtlas(value, cover), { auth: 'public' })
+	return request(`${path}${query}`, value => parseAtlas(value, id, cityId), { auth: 'public' })
 }
