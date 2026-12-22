@@ -185,7 +185,7 @@
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import StoryFields from './story-fields.vue'
 	import StoryLibrary from './story-library.vue'
-	import StoryMediaViewer from './story-media.vue'
+	import StoryMediaViewer from '@/components/hako-story-media/hako-story-media.vue'
 
 	const props = defineProps({
 		space: { type: String, required: true },

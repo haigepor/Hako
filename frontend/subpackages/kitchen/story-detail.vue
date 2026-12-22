@@ -89,7 +89,7 @@
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
-	import StoryMedia from './story-media.vue'
+	import StoryMedia from '@/components/hako-story-media/hako-story-media.vue'
 	const props = defineProps({
 		story: { type:Object as PropType<Story>,required:true },
 		space: { type:String,required:true },

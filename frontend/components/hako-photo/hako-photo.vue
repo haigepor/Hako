@@ -57,7 +57,9 @@
 		failed.value = false
 		if (!mounted) return
 		const scope = (owner as unknown as { $scope?: { createIntersectionObserver?: (options?: Record<string, unknown>) => UniNamespace.IntersectionObserver } })?.$scope
-		const current = scope?.createIntersectionObserver ? scope.createIntersectionObserver({ nativeMode: true }) : uni.createIntersectionObserver(owner, { nativeMode: true })
+		// 照片刚好贴边时交叉比例为 0，进入视口后需要再次触发加载。
+		const options = { nativeMode: true, thresholds: [0, 0.01] }
+		const current = scope?.createIntersectionObserver ? scope.createIntersectionObserver(options) : uni.createIntersectionObserver(owner, options)
 		observer = current
 		current.relativeToViewport({ top: 180, bottom: 280 }).observe('.photo-frame', result => {
 			if (observer !== current || result.intersectionRatio <= 0) return

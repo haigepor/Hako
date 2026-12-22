@@ -9,7 +9,7 @@
 		<image v-else-if="store.tab === 2" class="journal-sky" :src="artwork + 'life/story-sky.webp'" mode="scaleToFill" aria-hidden="true" />
 		<image v-else-if="themeId === 'lake'" class="sky tab-backdrop" :src="artwork + 'life/morning.webp'" mode="scaleToFill" aria-hidden="true" />
 		<hako-header :title="store.tab === 0 ? 'Hako' : store.tab === 2 ? (space.demo && memories.length ? '' : '我们的日常') : tabs[store.tab].label"
-			:brand="store.tab <= 2" :joined="store.tab === 0" :raised="store.tab === 0 ? ideasStuck : scrolled" root>
+			:brand="store.tab <= 2" :joined="store.tab === 0" :raised="store.tab === 0 ? ideasStuck : store.tab !== 2 && scrolled" root>
 			<view v-if="store.tab === 2 && !(space.demo && memories.length)" class="journal-heart" aria-hidden="true">
 				<hako-icon name="journalHeart" :size="32" :color="theme.accent" />
 			</view>
@@ -20,76 +20,85 @@
 				<hako-icon name="add" :size="17" :color="theme.accent" />记录
 			</button>
 		</view>
-		<scroll-view v-if="store.tab === 0 || store.tab === 2" :key="store.tab" scroll-y class="content" refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull"
-			:show-scrollbar="false" :scroll-into-view="ideasAnchor" :lower-threshold="280" @scroll="onScroll($event.detail.scrollTop)" @scrolltolower="feed?.more()">
-			<home-head v-if="store.tab === 0" :shown="shown" />
-			<view class="journal">
-				<story-feed v-if="store.tab === 2" :items="memories" :shown="shown" @create="startRecord" @preview="preview" />
-				<view v-if="store.tab === 0" class="row journal-title">
-					<view class="row fill journal-heading">
-						<text>我们的日常</text>
-						<hako-icon name="journalHeart" :size="22" :color="theme.accent" />
+		<view v-if="store.tab === 2 && !space.demo" class="journal-bar">
+			<hako-journal-tools :active="albumOpen ? 1 : 0" @switch="switchJournal"
+				@search="store.scope ? kitchen('archive','tab=search') : personal('space')" @create="startRecord" />
+		</view>
+		<view v-if="store.tab === 0 || store.tab === 2" class="journal-deck">
+			<scroll-view :key="store.tab" scroll-y class="content" :class="{ 'pane-hidden': albumOpen }" :aria-hidden="albumOpen" refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull"
+				:show-scrollbar="false" :scroll-into-view="ideasAnchor" :lower-threshold="280" @scroll="onScroll($event.detail.scrollTop)" @scrolltolower="feed?.more()">
+				<home-head v-if="store.tab === 0" :shown="shown" />
+				<view class="journal">
+					<story-feed v-if="store.tab === 2" :items="memories" :shown="shown" @preview="preview" />
+					<view v-if="store.tab === 0" class="row journal-title">
+						<view class="row fill journal-heading">
+							<text>我们的日常</text>
+							<hako-icon name="journalHeart" :size="22" :color="theme.accent" />
+						</view>
+						<button v-if="memories.length" class="row touch all" hover-class="none" @click="store.tab = 2">
+							全部<hako-icon name="next" :size="14" color="#71717a" />
+						</button>
+						<button v-if="memories.length" class="center touch" aria-label="发布记录" hover-class="none" @click="startRecord">
+							<view class="pill publish"><hako-icon name="add" color="#fff" :size="17" />记录</view>
+						</button>
 					</view>
-					<button v-if="memories.length" class="row touch all" hover-class="none" @click="store.tab = 2">
-						全部<hako-icon name="next" :size="14" color="#71717a" />
+					<view v-if="memories.length && store.tab === 0" class="moments">
+						<button v-for="(item, i) in memories" :key="item.id || i" class="moment" :class="{ note: !item.photo }" hover-class="none" @click="read(item)">
+							<view v-if="item.photo" class="moment-image">
+								<hako-photo eager :src="item.photo" />
+								<view v-if="item.photos && item.photos.length > 1" class="row media-count">
+									<hako-icon name="copy" color="#fff" :size="14" />{{ item.photos.length }}
+								</view>
+							</view>
+							<view v-else class="center words"><hako-icon name="book" :color="theme.accent" :size="24" /></view>
+							<view class="moment-copy">
+								<view class="moment-title">{{ item.title }}</view>
+								<view class="row moment-date">
+									<hako-icon name="calendar" :size="14" :color="item.photo ? '#fff' : '#656e7e'" />
+									{{ momentDate(item.time) }}
+								</view>
+							</view>
+						</button>
+					</view>
+					<hako-skeleton v-else-if="waiting && !memories.length" layout="journal" label="正在加载日常" :rows="1" />
+					<button v-else-if="!memories.length" class="diary-empty" hover-class="none" @click="recordsUnavailable ? retryRecords() : startRecord()">
+						<image class="diary-art" :src="artwork + 'life/diary.webp'" mode="aspectFit" />
+						<view class="diary-title">{{ recordsUnavailable ? '日常加载失败' : '记下第一篇日常' }}</view>
+						<view class="diary-hint">{{ recordsUnavailable ? '检查网络后再试试。' : '拍张照片，写两句日常。' }}</view>
+						<view v-if="recordsUnavailable" class="pill diary-action">
+							<hako-icon name="retry" color="#fff" :size="18" />重新加载
+						</view>
+						<view v-else class="pill diary-action">
+							<hako-icon :name="space.signedIn && !space.pair ? 'add' : 'camera'" color="#fff" :size="18" />
+							{{ !space.signedIn ? '登录后记录' : !space.pair ? '邀请另一半' : '写第一篇' }}
+						</view>
 					</button>
-					<button v-if="memories.length" class="center touch" aria-label="发布记录" hover-class="none" @click="startRecord">
-						<view class="pill publish"><hako-icon name="add" color="#fff" :size="17" />记录</view>
+					<button hover-class="none" v-if="store.tab === 2 && store.moreRecords" class="center more-records" :disabled="store.recordsLoading" @click="store.loadRecords()">
+						{{ store.recordsLoading ? '加载中…' : store.recordsFailed ? '重新加载' : '更早的日常' }}
+					</button>
+					<button v-if="past" class="row past" hover-class="none" @click="openPast">
+						<view v-if="past.photo" class="past-print">
+							<view class="past-photo"><hako-photo :src="past.photo" /></view>
+						</view>
+						<image v-else class="past-art" :src="artwork + 'life/story-memories.webp'" mode="aspectFit" aria-hidden="true" />
+						<view class="fill">
+							<view class="row past-heading">
+								<text>往年今日</text>
+								<text class="past-year">{{ past.year }}年</text>
+							</view>
+							<view class="past-title ellipsis">{{ past.title }}</view>
+						</view>
+						<hako-icon name="next" :size="17" color="#92745c" />
 					</button>
 				</view>
-				<view v-if="memories.length && store.tab === 0" class="moments">
-					<button v-for="(item, i) in memories" :key="item.id || i" class="moment" :class="{ note: !item.photo }" hover-class="none" @click="read(item)">
-						<view v-if="item.photo" class="moment-image">
-							<hako-photo eager :src="item.photo" />
-							<view v-if="item.photos && item.photos.length > 1" class="row media-count">
-								<hako-icon name="copy" color="#fff" :size="14" />{{ item.photos.length }}
-							</view>
-						</view>
-						<view v-else class="center words"><hako-icon name="book" :color="theme.accent" :size="24" /></view>
-						<view class="moment-copy">
-							<view class="moment-title">{{ item.title }}</view>
-							<view class="row moment-date">
-								<hako-icon name="calendar" :size="14" :color="item.photo ? '#fff' : '#656e7e'" />
-								{{ momentDate(item.time) }}
-							</view>
-						</view>
-					</button>
+				<view v-if="store.tab === 0" id="ideas-start">
+					<idea-feed ref="feed" :stuck="ideasStuck" @restart="restartFeed" />
 				</view>
-				<hako-skeleton v-else-if="waiting && !memories.length" layout="journal" label="正在加载日常" :rows="1" />
-				<button v-else-if="!memories.length" class="diary-empty" hover-class="none" @click="recordsUnavailable ? retryRecords() : startRecord()">
-					<image class="diary-art" :src="artwork + 'life/diary.webp'" mode="aspectFit" />
-					<view class="diary-title">{{ recordsUnavailable ? '日常加载失败' : '记下第一篇日常' }}</view>
-					<view class="diary-hint">{{ recordsUnavailable ? '检查网络后再试试。' : '拍张照片，写两句日常。' }}</view>
-					<view v-if="recordsUnavailable" class="pill diary-action">
-						<hako-icon name="retry" color="#fff" :size="18" />重新加载
-					</view>
-					<view v-else class="pill diary-action">
-						<hako-icon :name="space.signedIn && !space.pair ? 'add' : 'camera'" color="#fff" :size="18" />
-						{{ !space.signedIn ? '登录后记录' : !space.pair ? '邀请另一半' : '写第一篇' }}
-					</view>
-				</button>
-				<button hover-class="none" v-if="store.tab === 2 && store.moreRecords" class="center more-records" :disabled="store.recordsLoading" @click="store.loadRecords()">
-					{{ store.recordsLoading ? '加载中…' : store.recordsFailed ? '重新加载' : '更早的日常' }}
-				</button>
-				<button v-if="past" class="row past" hover-class="none" @click="openPast">
-					<view v-if="past.photo" class="past-print">
-						<view class="past-photo"><hako-photo :src="past.photo" /></view>
-					</view>
-					<image v-else class="past-art" :src="artwork + 'life/story-memories.webp'" mode="aspectFit" aria-hidden="true" />
-					<view class="fill">
-						<view class="row past-heading">
-							<text>往年今日</text>
-							<text class="past-year">{{ past.year }}年</text>
-						</view>
-						<view class="past-title ellipsis">{{ past.title }}</view>
-					</view>
-					<hako-icon name="next" :size="17" color="#92745c" />
-				</button>
+			</scroll-view>
+			<view v-if="store.tab === 2 && albumVisited && !space.demo" class="album-pane" :class="{ 'pane-hidden': !albumOpen }" :aria-hidden="!albumOpen">
+				<story-album ref="albumPane" :initial-month="initialMonth" :refreshing="refreshing" @refresh="pull" @overlay="albumOverlay = $event" />
 			</view>
-			<view v-if="store.tab === 0" id="ideas-start">
-				<idea-feed ref="feed" :stuck="ideasStuck" @restart="restartFeed" />
-			</view>
-		</scroll-view>
+		</view>
 		<scroll-view v-else-if="store.tab === 1" class="content" scroll-y refresher-enabled :refresher-triggered="refreshing" @refresherrefresh="pull" :show-scrollbar="false" @scroll="scrolled = $event.detail.scrollTop > 0">
 			<toolbox :shown="shown" />
 		</scroll-view>
@@ -123,7 +132,7 @@
 		</scroll-view>
 		<hako-gallery v-if="gallery >= 0" class="viewer" :photos="fullPhotos" :thumbnails="photos" :start="gallery" @close="gallery = -1" />
 		<idea-filters v-if="store.tab === 0 && ideas.panel" />
-		<hako-main-nav :active="store.tab" @select="store.tab = $event" />
+		<hako-main-nav v-if="!albumOpen || !albumOverlay" :active="store.tab" @select="store.tab = $event" />
 	</view>
 </template>
 
@@ -132,10 +141,12 @@
 	import { artwork } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue'
-	import { onShow } from '@dcloudio/uni-app'
+	import { onLoad, onShow } from '@dcloudio/uni-app'
 	import { useSpaceSync } from '@/composables/useSpaceSync'
 	import HakoMainNav from '@/components/hako-main-nav/hako-main-nav.vue'
 	import { tabs } from '@/components/hako-main-nav/tabs'
+	import HakoJournalTools from '@/components/hako-journal-tools/hako-journal-tools.vue'
+	import StoryAlbum from './story-album.vue'
 	import StoryFeed from './story-feed.vue'
 	import type { JournalItem } from './story-flow'
 	import { beijingDate, type Story } from '@/api/records'
@@ -159,7 +170,34 @@
 	const feed = ref<InstanceType<typeof IdeaFeed>>()
 	const space = useSpace()
 	const auth = useAuthStore()
-	useSpaceSync('records')
+	const albumOpen = ref(false)
+	const albumVisited = ref(false)
+	const albumOverlay = ref(false)
+	const initialMonth = ref('')
+	const albumPane = ref<InstanceType<typeof StoryAlbum>>()
+
+	function switchJournal(index: number) {
+		albumOpen.value = index === 1
+		if (albumOpen.value) albumVisited.value = true
+	}
+	onLoad(options => {
+		if (options?.journal !== 'album') return
+		store.tab = 2
+		const month = options.month || ''
+		initialMonth.value = /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month) && month <= beijingDate(Date.now()).slice(0, 7) ? month : ''
+		switchJournal(1)
+	})
+	watch([() => store.tab, () => space.demo], ([tab, demo]) => {
+		if (tab === 2 && !demo) return
+		albumOpen.value = albumVisited.value = albumOverlay.value = false
+		initialMonth.value = ''
+	})
+
+	// 两个面板共用一条日常同步连接，首次进入相册前不请求媒体。
+	useSpaceSync({ records: async () => {
+		const [, , synced] = await Promise.all([store.loadRecords(true), space.refresh(), albumPane.value?.reload()])
+		return !store.recordsFailed && !space.failed && synced !== false
+	} })
 	const shown = ref(0)
 	const scrolled = ref(false)
 	const ideasStuck = ref(false)
@@ -193,6 +231,7 @@
 		skyOpacity.value = 1
 	})
 	function onScroll(top: number) {
+		if (store.tab === 2) return
 		if (store.tab !== 0) {
 			scrolled.value = top > 0
 			return
@@ -314,6 +353,7 @@
 	const { refreshing, pull } = usePullRefresh(async () => {
 		if (space.signedIn && !space.demo) await space.refresh()
 		shown.value++
+		if (albumOpen.value) return albumPane.value?.reload()
 		await Promise.all([store.tab === 0 ? feed.value?.reload() : undefined,
 			(store.tab === 0 || store.tab === 2) && store.scope ? store.loadRecords(true) : undefined])
 	})
@@ -415,7 +455,13 @@
 	}
 
 	.main .sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+	.journal-bar { flex: none; position: relative; padding: 12px 12px 0; }
+	.journal-deck { flex: 1; min-height: 0; position: relative; }
 	.content { flex: 1; height: 0; min-height: 0; z-index: 1; }
+	.journal-deck .content { height: 100%; }
+	.album-pane { position: absolute; inset: 0; }
+	.timeline .content, .album-pane { transition: opacity 160ms ease-out; }
+	.journal-deck .pane-hidden { visibility: hidden; opacity: 0; pointer-events: none; }
 	.home .journal {
 		padding: 20px 12px 16px;
 		background: linear-gradient(transparent, var(--color-background) 100px);
@@ -507,7 +553,7 @@
 	.past-title { margin-top: 5px; font-size: 14px; line-height: 20px; color: #68564a; }
 	.timeline-title { z-index: 1; font-size: 21px; font-weight: 700; padding: 21px 18px 12px; }
 	.timeline-title .pill { height: 40px; width: 104px; }
-	.timeline .journal { padding: 12px 12px calc(100px + var(--safe)); }
+	.timeline .journal { padding: 0 12px calc(100px + var(--safe)); }
 	.main .panel { padding: 2px 0; }
 	.main .entry { height: 57px; box-sizing: border-box; }
 	.profile { padding: 21px 16px calc(124px + var(--safe)); }

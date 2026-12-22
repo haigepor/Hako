@@ -1,7 +1,5 @@
 <template>
 	<view class="story-shell">
-		<hako-journal-tools v-if="!space.demo" :active="0" @switch="archive('album')" @search="archive('search')" @create="emit('create')" />
-
 		<view v-if="store.scope" class="quick-grid">
 			<button hover-class="none" class="quick-card memory-card row" @click="archive(history ? 'memories' : 'calendar')">
 				<view class="fill">
@@ -100,7 +98,6 @@
 	import { showError } from '@/api/validation'
 	import { kitchen, personal } from '@/utils/navigation'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
-	import HakoJournalTools from '@/components/hako-journal-tools/hako-journal-tools.vue'
 	import HakoPhoto from '@/components/hako-photo/hako-photo.vue'
 	import { useTheme } from '@/composables/useTheme'
 	import { useDinner } from '@/stores/dinner'
@@ -108,7 +105,7 @@
 	import { storyMonths, type JournalItem } from './story-flow'
 
 	const props = defineProps({ items: { type: Array as PropType<JournalItem[]>, required: true }, shown: Number })
-	const emit = defineEmits<{ create: []; preview: [photo: string] }>()
+	const emit = defineEmits<{ preview: [photo: string] }>()
 	const { theme } = useTheme()
 	const store = useDinner()
 	const space = useSpace()
