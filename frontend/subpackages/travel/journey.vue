@@ -77,7 +77,7 @@
 							<place-thumb :place="s.place" :size="64" />
 							<view class="grow">
 								<view class="strong spot-title"><text v-if="s.at" class="at">{{ s.at }} · </text>{{ s.place.name }}</view>
-								<view class="timing">建议停留 {{ stay(s.minutes) }}</view>
+								<view class="timing">停留 {{ stay(s.minutes) }}</view>
 								<view v-if="s.note" class="memo-text">{{ s.note }}</view>
 							</view>
 						</button>
@@ -101,7 +101,7 @@
 			</view>
 			<hako-trip-reminder v-if="trip.spaceId" :space-id="trip.spaceId" :trip-id="trip.id" :version="trip.version" :title="trip.title" />
 		</view>
-		<spot-notes v-if="relatedPlace" :near="relatedPlace" topic="攻略" />
+		<spot-notes v-if="relatedPlace" :near="relatedPlace" :places="shownPlaces" topic="攻略" />
 		<view v-if="!current || current.stops.length" class="row footer">
 			<button hover-class="none" v-if="current && current.stops.length > 1" class="pill soft grow recommend" :disabled="busy" @click="form='consent'"><hako-icon name="glints" :size="17" :color="theme.accent"/>AI 推荐顺序</button>
 			<button hover-class="none" class="pill grow" :disabled="busy" @click="add"><hako-icon :name="current ? 'add' : 'calendar'" color="#fff" :size="18" />{{ current ? '添加站点' : '选择一天' }}</button>
@@ -111,21 +111,27 @@
 		<hako-sheet travel v-if="form === 'stop' && selected" :title="selected.place.name" @close="close">
 			<view class="between stop-meta-row">
 				<place-thumb :place="selected.place" :size="44" />
-				<text class="hint grow stop-addr">第 {{ index+1 }} 天 · 第 {{ position+1 }} 站{{ selected.place.address ? ' · '+selected.place.address : '' }}</text>
+				<view class="grow">
+					<picker :disabled="busy || current.stops.length < 2" :range="stationNames" :value="position" @change="move(Number($event.detail.value) - position)">
+						<view class="row stop-index">第 {{ index+1 }} 天 · 第 {{ position+1 }} 站<hako-icon v-if="current.stops.length > 1" name="down" :size="14" :color="theme.accent" /></view>
+					</picker>
+					<view v-if="selected.place.address" class="stop-addr">{{ selected.place.address }}</view>
+				</view>
 				<view class="row stop-head-actions">
 					<button hover-class="none" class="center head-pill" :style="{ color: theme.accent }" @click="openLocation(selected.place)">
 						<hako-icon name="pin" :size="13" :color="theme.accent" /><text>位置</text>
 					</button>
-					<button hover-class="none" v-if="spaceId" class="center head-pill" :class="{ marked: mine(selected.place) }" :style="mine(selected.place) ? { borderColor: theme.accent + '55', color: theme.accent, backgroundColor: theme.accent + '10' } : undefined" @click="emit('wish',selected.place)">
+					<button hover-class="none" v-if="spaceId" class="center head-pill" :class="{ marked: mine(selected.place) }" :style="mine(selected.place) ? { color: theme.accent, backgroundColor: theme.tint } : undefined" @click="emit('wish',selected.place)">
 						<hako-icon :name="mine(selected.place) ? 'bookmarkOn' : 'bookmark'" :size="13" :color="mine(selected.place) ? theme.accent : '#52525b'" /><text>{{ mine(selected.place) ? '已想去' : '想去' }}</text>
 					</button>
 				</view>
 			</view>
 			<stop-fields :note="selected.note" :at="selected.at" :duration="duration" :signed-in="auth.signedIn" :shared="!!trip.spaceId"
+				:previous="current.stops[position-1]" :next="current.stops[position+1]"
 				@note="selected.note=$event" @at="selected.at=$event" @duration="duration=$event" />
 			<view class="row order-row">
-				<button hover-class="none" class="center order-btn" :disabled="position <= 0" @click="move(-1)"><view class="up"><hako-icon name="down" :size="14" /></view>上移</button>
-				<button hover-class="none" class="center order-btn" :disabled="position >= current.stops.length - 1" @click="move(1)"><hako-icon name="down" :size="14" />下移</button>
+				<button hover-class="none" class="center order-btn" :disabled="busy || position <= 0" @click="move(-1)"><view class="up"><hako-icon name="down" :size="14" /></view>上移</button>
+				<button hover-class="none" class="center order-btn" :disabled="busy || position >= current.stops.length - 1" @click="move(1)"><hako-icon name="down" :size="14" />下移</button>
 				<picker v-if="days.length>1" :range="dayLabels" :value="index" @change="moveDay(Number($event.detail.value))"><view class="center order-btn move-day"><hako-icon name="swap" :size="14" :color="theme.accent" />移到其他天</view></picker>
 			</view>
 			<view class="row sticky-sheet-actions">
@@ -269,6 +275,7 @@
 	// #endif
 	import { choose, toast, confirm, failure, openLocation } from './actions'
 	import StopFields from './stop-fields.vue'
+	import { reordered } from './route-edit'
 	import { useAuthStore } from '@/stores/auth'
 	import SpotNotes from './spot-notes.vue'
 	import { dayColor } from './atlas-geometry'
@@ -323,6 +330,7 @@
 	})
 	const shown = computed(() => current.value ? [current.value] : days.value)
 	const inspected = ref<Place>()
+	const shownPlaces = computed(() => shown.value.flatMap(day => day.stops.map(stop => stop.place)))
 	const relatedPlace = computed(()=>{
 		const stops = shown.value.flatMap(d=>d.stops)
 		const key = inspected.value && placeKey(inspected.value)
@@ -335,6 +343,7 @@
 	const form = ref('')
 	const selected = ref<Stop>()
 	const position = ref(0)
+	const stationNames = computed(() => current.value?.stops.map((s,i) => '第 ' + (i+1) + ' 站 · ' + s.place.name) ?? [])
 	const picks = ref<Place[]>([])
 	const pickNumbers = computed(() => Object.fromEntries(picks.value.map((place,i) => [placeKey(place),i+1])))
 	const title = ref(''), start = ref(''), duration = ref('')
@@ -418,10 +427,10 @@
 	function move(offset: number) {
 		const s = changedStop()
 		if (!s) return
+		if (!offset || busy.value) return
 		const stops = [...current.value.stops]
-		stops.splice(position.value,1)
-		stops.splice(position.value + offset,0,s)
-		commit({ ...current.value, stops })
+		stops[position.value] = s
+		commit({ ...current.value, stops: reordered(stops,position.value,position.value + offset) }, true)
 	}
 	function moveDay(day: number) {
 		const s = changedStop(), t = props.trip
@@ -523,21 +532,14 @@
 	.origin-copy { gap: 6px; min-width: 0; }
 	.origin-edit { flex: none; font-weight: 550; }
 	.ask { margin-top: 16px; }
-	.stop-meta-row { gap: 8px; margin-bottom: 12px; align-items: center; }
-	.stop-addr { font-size: 12px; line-height: 1.5; color: #627389; }
-	.stop-head-actions { gap: 6px; flex: none; }
-	.head-pill {
-		height: 30px; padding: 0 9px; gap: 3px; border-radius:24px;
-		background: #f2f7fc; border: 1px solid #dfeaf6;
-		font-size: 12px; font-weight: 600; color: #29415a; box-sizing: border-box;
-	}
-	.order-row { gap: 8px; margin: 12px 0 6px; flex-wrap: wrap; }
-	.order-btn {
-		height: 34px; padding: 0 13px; border-radius:24px;
-		background: #f2f7fc; border: 1px solid #dfeaf6;
-		font-size: 12.5px; font-weight: 500; color: #29415a;
-	}
-	.order-btn.move-day { color: var(--accent); border-color: var(--tint); background: var(--tint); font-weight: 600; }
+	.stop-meta-row { gap:10px; margin-bottom:18px; }
+	.stop-index { min-height:32px; gap:4px; font-size:14px; font-weight:600; color:#27272a; }
+	.stop-addr { margin-top:3px; font-size:12px; line-height:17px; color:#71717a; }
+	.stop-head-actions { gap:4px; flex:none; }
+	.head-pill { height:44px; padding:0 8px; gap:3px; border-radius:20px; background:#f5f7fa; border:6px solid transparent; border-width:6px 0; background-clip:padding-box; font-size:12px; font-weight:550; color:#3f3f46; box-sizing:border-box; }
+	.order-row { margin-top:14px; gap:8px; }
+	.order-btn { flex:1; height:44px; padding:0 8px; gap:4px; border-radius:14px; background:#f5f7fa; font-size:13px; color:#3f3f46; }
+	.order-btn.move-day { color:var(--accent); background:var(--tint); font-weight:600; }
 	.sticky-sheet-actions {
 		position: sticky; bottom: calc(0px - max(20px, env(safe-area-inset-bottom) + 10px)); z-index: 3;
 		gap: 10px; margin: 12px calc(0px - clamp(16px, 5vw, 20px)) calc(0px - max(20px, calc(env(safe-area-inset-bottom) + 10px)));
@@ -546,7 +548,7 @@
 	}
 	.sheet-remove {
 		height: 44px; padding: 0 18px; border-radius:24px; flex: none;
-		background: #fff5f6; border: 1px solid #fecdd3;
+		background: #fff1f3;
 		color: #be123c; font-size: 14px; font-weight: 600;
 	}
 	.sheet-save {
@@ -583,7 +585,6 @@
 	.day-caption { margin:-3px 0 14px; }
 	.clear-origin { margin:auto; }
 	.journey .order-row { justify-content:space-between; gap:4px; }
-	.journey .order-btn { flex:1; min-height:38px; padding:0 10px; gap:4px; background:transparent; border:none; }
 	.journey .comparison.suggested { box-shadow: inset 0 0 0 1px var(--accent); background:var(--tint); }
 	.journey .pick-list .field,.journey .origin-wishes .field { padding:8px 0; background:white; border-bottom:1px solid #edf3fa; border-radius:0; margin:0; gap:12px; }
 	.pick-list,.origin-wishes { margin:8px 0 15px; }

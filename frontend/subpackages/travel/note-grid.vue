@@ -21,19 +21,21 @@
 					</button>
 				</view>
 			</view>
+			<hako-skeleton v-if="loading" layout="feed-card" label="正在加载更多笔记" />
 		</view>
 	</view>
 </template>
 
 <script setup lang="ts">
 	import { computed, ref, type PropType } from 'vue'
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
 	import { waterfall } from '@/utils/waterfall'
 	import type { Note } from './discover'
 	import { openNote, useNoteActions } from './note-actions'
 
-	const props = defineProps({ items: { type: Array as PropType<Note[]>, required: true } })
+	const props = defineProps({ loading: Boolean, items: { type: Array as PropType<Note[]>, required: true } })
 	const { theme } = useTheme()
 	const actions = useNoteActions()
 	const broken = ref<Record<string, boolean>>({})
@@ -45,10 +47,4 @@
 	@import '../../styles/waterfall.css';
 	.excerpt { box-sizing: border-box; padding: 12px; background: linear-gradient(135deg,#fff,var(--tint)); }
 	.excerpt text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; white-space: normal; font-size: 14px; line-height: 21px; color: #42526b; }
-	.flow-grid { gap: 12px; }
-	.flow-grid .flow-card { background: transparent; box-shadow: none; border-radius: 0; margin-bottom: 4px; }
-	.flow-cover { border-radius: 15px; }
-	.flow-title { margin: 9px 2px 7px; font-size: 15px; color: #152339; font-weight: 630; line-height: 1.45; }
-	.flow-meta { padding: 0 2px; color: #647388; }
-	.flow-meta .flow-action { margin-right: 0; padding-right: 0; }
 </style>

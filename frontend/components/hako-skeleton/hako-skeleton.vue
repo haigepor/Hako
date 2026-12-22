@@ -1,7 +1,7 @@
 <template>
 	<view class="placeholders" :class="layout" :aria-label="label" aria-busy="true">
-		<template v-if="layout === 'feed' || layout === 'grid'">
-			<view v-for="(column, side) in columns" :key="side" class="column">
+		<template v-if="layout === 'feed' || layout === 'grid' || layout === 'feed-card'">
+			<view v-for="(column, side) in layout === 'feed-card' ? [[112]] : columns" :key="side" class="column">
 				<view v-for="(ratio, index) in column" :key="index" class="card">
 					<view class="shade" :style="{ paddingTop: ratio + '%' }" />
 					<view class="copy">
@@ -43,7 +43,7 @@
 	withDefaults(defineProps<{
 		label: string
 		rows?: number
-		layout?: 'list' | 'feed' | 'grid' | 'note' | 'video' | 'ledger' | 'dates' | 'menu' | 'journal' | 'dish' | 'comment' | 'profile'
+		layout?: 'list' | 'feed' | 'grid' | 'feed-card' | 'note' | 'video' | 'ledger' | 'dates' | 'menu' | 'journal' | 'dish' | 'comment' | 'profile'
 	}>(), { rows: 3, layout: 'list' })
 	const columns = [[125, 96, 112], [85, 125, 116]]
 </script>
@@ -60,7 +60,7 @@
 	.line + .line { margin-top: 9px; }
 	.short { width: 46%; height: 10px; }
 	.title { height: 19px; margin-bottom: 18px; }
-	.feed, .grid { display: flex; align-items: flex-start; gap: 11px; padding: 0; }
+	.feed, .grid, .feed-card { display: flex; align-items: flex-start; gap: 11px; padding: 0; }
 	.column { flex: 1; min-width: 0; }
 	.card { border-radius: 16px; background: white; overflow: hidden; margin-bottom: 12px; }
 	.card > .shade { border-radius: 0; }

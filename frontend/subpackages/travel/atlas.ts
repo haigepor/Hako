@@ -76,14 +76,13 @@ export function getCatalog(cityId: string, offset = 0, q = '', category = '', so
 	}, { auth: 'public' })
 }
 
-// 广东周边游的这组 image_small 是蓝色分类标记。跳过已核实的占位图，避免每次打开地图发出 16 个无效请求。
-const categoryMarkers = new Set([
-	55419, 55425, 55428, 55433, 55448, 55450, 55451, 55452,
-	55453, 55454, 55455, 55736, 55737, 55818, 55820, 55823
-])
+// 仅处理景点照片，笔记媒体代理和插画保持各自的地址。
+export function spotThumbnail(url: string) {
+	return url.startsWith(apiOrigin + '/api/maps/') && url.includes('&spotId=') ? url + '&size=thumb' : url
+}
 
-function photoUrl(mapId: string, cityId: string, spotId: number, hasPhoto: boolean) {
-	if (!hasPhoto || (mapId === '521' && categoryMarkers.has(spotId))) return ''
+export function photoUrl(mapId: string, cityId: string, spotId: number, hasPhoto: boolean) {
+	if (!hasPhoto) return ''
 	return `${apiOrigin}/api/maps/${mapId}/cover?cityId=${cityId}&spotId=${spotId}`
 }
 
@@ -155,8 +154,20 @@ function parseAtlas(value: unknown, mapId: string, cityId: string): Atlas {
 	return { layers, spots, days, route: sequence(data.route) }
 }
 
-export function getAtlas(id: string, cityId: string): Promise<Atlas> {
+export function getAtlas(id: string, cityId: string, deferPhotos = false): Promise<Atlas> {
 	const path = `/maps/${numericId(id)}` as const
-	const query = '?cityId=' + numericId(cityId)
+	const query = '?cityId=' + numericId(cityId) + (deferPhotos ? '&photos=defer' : '')
 	return request(`${path}${query}`, value => parseAtlas(value, id, cityId), { auth: 'public' })
+}
+
+export function getPhotoIndex(mapId: string, cityId: string) {
+	return request(`/maps/${numericId(mapId)}/photos?cityId=${numericId(cityId)}`, value => {
+		const counts = new Map<number, number>()
+		for (const row of list(object(value).items, object)) {
+			const id = num(row.id), count = num(row.count)
+			if (!Number.isSafeInteger(id) || id < 1 || !Number.isInteger(count) || count < 1 || count > 6) invalid()
+			counts.set(id, count)
+		}
+		return counts
+	}, { auth: 'public' })
 }

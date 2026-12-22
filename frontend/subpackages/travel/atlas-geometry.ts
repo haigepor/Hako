@@ -94,7 +94,10 @@ function groupPoints<T extends StopPoint>(frame: Frame, spots: T[], selected: nu
 	const groups: Group<T>[] = []
 	for (const [index,spot] of spots.entries()) {
 		const { x,y } = screenPoint(frame,spot.place)
+		// 原生地图拖动时，屏幕外的站点也要按当前比例尺聚合，不能突然切回单个序号。
+		// #ifdef H5
 		if (x < 0 || y < 0 || x > frame.width || y > frame.height) continue
+		// #endif
 		const member = { spot, number: index+1 }
 		const active = spot.id === selected
 		let distance = gap ** 2
@@ -233,10 +236,7 @@ function exclusions(frame:Frame, inset:number) {
 		{ x:0, y:0, width:frame.width, height:inset },
 		{ x:0, y:frame.height-30, width:frame.width, height:30 }
 	]
-	let toolsHeight = 130
-	// #ifdef H5
-	toolsHeight = 232
-	// #endif
+	const toolsHeight = frame.height - inset < 232 ? 130 : 232
 	occupied.push({ x:frame.width-62, y:frame.height-toolsHeight, width:62, height:toolsHeight })
 	return occupied
 }
@@ -297,28 +297,37 @@ export function directionArrows(frame:Frame, lines:{points:Point[];color:string}
 	return arrows
 }
 
-export function placePins(frame: Frame, spots: Spot[], selected: number, inset: number, chosen: number[]) {
+function spacing(frame: Frame) {
+	// 城市全览先留出道路和地名，放大到街区后再展开较近的点。
+	return frame.zoom < 11 ? 34 : frame.zoom < 14 ? 26 : 19
+}
+
+function prioritized(frame: Frame, spots: Spot[], selected: number, inset: number, chosen: number[]) {
 	const order = new Map(chosen.map((id,i) => [id,i+1]))
-	const points = spots.map(spot => ({
+	return spots.map(spot => ({
 		...screenPoint(frame, spot.place), spot, active: spot.id === selected, number: order.get(spot.id),
 		priority: spot.heat + (spot.photo ? 90 : 0) + (spot.tag === 'red' ? 80 : 0)
 	})).filter(p => p.active
 		? p.x >= -8 && p.y >= Math.max(24, inset - 12) && p.x <= frame.width + 8 && p.y <= frame.height - 6
 		: p.x >= 0 && p.y >= inset && p.x <= frame.width && p.y <= frame.height - 10)
 		.sort((a,b) => Number(b.active)-Number(a.active) || Number(!!b.number)-Number(!!a.number) || b.priority-a.priority)
+}
+
+export function placePins(frame: Frame, spots: Spot[], selected: number, inset: number, chosen: number[]) {
+	const points = prioritized(frame,spots,selected,inset,chosen)
 	const occupied = exclusions(frame,inset)
 	const dots: (XY & { id: number; active: boolean; color:string; number?:number })[] = []
 	const names = new Set<string>()
 	const labels = []
 	const area = frame.width * Math.max(80, frame.height - inset)
-	const limit = Math.max(4, Math.round(area/11200))
+	const limit = Math.max(3, Math.round(area / (frame.zoom < 12 ? 22500 : 15000)))
 	const features = Math.max(1, Math.round(area/54000))
 	let richCount = 0
 	for (const p of points) {
 		const { spot, x, y, active, number } = p
 		const category = symbol(spot)
 		const dot = { id: spot.id, x, y, active, number, color: category.color }
-		if (!active && dots.some(d => Math.hypot(d.x-x,d.y-y) < (d.active || d.number || number ? 24 : 17))) continue
+		if (!active && dots.some(d => Math.hypot(d.x-x,d.y-y) < (d.active ? 46 : number ? 24 : spacing(frame)))) continue
 		if (!active && occupied.some(b => overlaps(b,{x:x-2,y:y-2,width:4,height:4}))) continue
 		dots.push(dot)
 		const radius = number ? 12 : active ? 9 : 3
@@ -338,8 +347,8 @@ export function placePins(frame: Frame, spots: Spot[], selected: number, inset: 
 				textWidth(subtitle, 11.5)
 			)
 			// 左右内边距、圆点、间距和描边计入避让矩形，给粗体字留出舍入余量。
-			const width = Math.min(frame.width - 14, labelW + (active ? 42 : 38))
-			const height = active ? 36 : subtitle ? 46 : 30
+			const width = Math.min(frame.width - 14, labelW + (active ? 52 : 49))
+			const height = active ? 40 : subtitle ? 46 : 34
 			let slot = placeLabel(frame, dot, width, height, occupied, active && number ? 22 : active || number ? 16 : 12)
 			// 选中点在紧凑地图视口中决不丢弃：逐步收缩间距并允许紧贴目标点两侧/上方展示。
 			if (!slot && active) {
@@ -369,4 +378,74 @@ export function placePins(frame: Frame, spots: Spot[], selected: number, inset: 
 		}
 	}
 	return { labels, dots }
+}
+
+// 小程序只用屏幕距离做避让。圆点、序号和地名都由同一个原生 marker 定位。
+type MapPin = {
+	id: number; point: Point; name: string; color: string
+	number?: string; group?: boolean; active?: boolean
+	icon?: ReturnType<typeof symbol>['icon']
+}
+
+export function mapMarkers(frame: Frame, pins: MapPin[], inset?: number) {
+	const occupied = inset === undefined ? [
+		{ x:frame.width-65, y:0, width:65, height:58 },
+		{ x:0, y:0, width:136, height:54 }
+	] : exclusions(frame,inset)
+	const positions = pins.map(pin => screenPoint(frame,pin.point))
+	for (const [i,p] of positions.entries()) {
+		if (!pins[i].number && !pins[i].active) continue
+		const radius = pins[i].active ? 30 : 17
+		occupied.push({ x:p.x-radius, y:p.y-radius, width:2*radius, height:2*radius })
+	}
+	const shownNames = new Set<string>()
+	const labelLimit = Math.max(3, Math.round(frame.width * (frame.height - (inset ?? 0)) / (frame.zoom < 12 ? 22500 : 15000)))
+	return pins.flatMap(({id,point,name,color,number,active,group,icon},i) => {
+		const { x,y } = positions[i]
+		const fixed = !!number || !!active
+		const radius = (spacing(frame) - 5) / 2
+		const dot = { x:x-radius, y:y-radius, width:radius*2, height:radius*2 }
+		const badge = { x:x-14, y:y-14, width:28, height:28 }
+		if (!fixed && occupied.some(box => overlaps(box,dot))) return []
+		const title = shorten(name,active || frame.zoom >= 15 ? 14 : 10)
+		const width = textWidth(title,active ? 14 : 13) + 24
+		const rect = { x:x-width/2, y:y-58, width, height:35 }
+		const show = !!title && (active || ((fixed || (!shownNames.has(title) && shownNames.size < labelLimit)) &&
+			rect.x >= 3 && rect.x+width <= frame.width-3 &&
+			rect.y >= 3 && rect.y+rect.height < frame.height &&
+			!occupied.some(box => overlaps(box,rect) || (!fixed && overlaps(box,badge)))))
+		if (!fixed) occupied.push(show ? badge : dot)
+		if (show) {
+			occupied.push(rect)
+			shownNames.add(title)
+		}
+
+		// 原生 label 的行高因平台而异，只用它显示序号。普通点使用正方形图标，留透明点击边距。
+		const size = number ? 36 : active ? 40 : show ? 32 : 20
+		const image = number ? 'anchor' : show && icon ? 'pin-' + icon : 'pin-dot'
+		return {
+			id, latitude:point.latitude, longitude:point.longitude,
+			iconPath:'/subpackages/travel/static/' + image + '.png', width:size, height:size,
+			anchor:{ x:.5, y:.5 }, zIndex:active ? 100 : number ? 10 : show ? 5 : 1,
+			...(number ? { label:{
+				content:number, color:group ? color : '#ffffff',
+				bgColor:group ? '#ffffff' : color, borderColor:group ? color : '#ffffff',
+				borderRadius:18, borderWidth:2, padding:6,
+				fontSize:14, anchorX:0, anchorY:-16, textAlign:'center'
+			} } : {}),
+			...(show ? { callout:{
+				content:title, display:'ALWAYS', fontSize:active ? 14 : 13, padding:7, borderRadius:16,
+				borderWidth:1, borderColor:active ? '#ffffff' : '#d9e2eb',
+				bgColor:active ? color : '#ffffff', color:active ? '#ffffff' : '#14273f'
+			} } : {})
+		}
+	})
+}
+
+export function placeMarkers(frame: Frame, spots: Spot[], selected: number, inset: number, chosen: number[], accent: string) {
+	const pins = prioritized(frame,spots,selected,inset,chosen).map(({spot,number,active}) => ({
+		id:spot.id, point:spot.place, name:spot.place.name, active,
+		number:number?.toString(), color:accent, icon:symbol(spot).icon
+	}))
+	return mapMarkers(frame,pins,inset)
 }

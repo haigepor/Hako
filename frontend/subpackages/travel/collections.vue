@@ -13,7 +13,7 @@
 						<button class="row grow read" hover-class="none" @click="openNote(item.id,true)">
 							<image v-if="item.preview?.cover && !broken[item.id]" class="cover" mode="aspectFill"
 								:src="item.preview.cover" lazy-load @error="broken[item.id] = true" />
-							<view v-else class="center cover"><hako-icon name="book" :color="theme.accent" :size="24" /></view>
+							<image v-else class="cover" mode="aspectFill" :src="fallbackCover" />
 							<view class="grow">
 								<view class="hint meta">{{ item.preview ? item.preview.byline : '暂无摘要，点此尝试打开' }}</view>
 								<view class="strong title">{{ item.preview?.title || '旅行笔记 #' + item.id }}</view>
@@ -45,6 +45,7 @@
 	import { useTheme } from '@/composables/useTheme'
 	import { useAuthStore } from '@/stores/auth'
 	import { account } from '@/utils/navigation'
+	import { fallbackCover } from './breeze'
 	import { collections, type Collection } from './discover'
 	import { confirm } from './actions'
 	import { openNote, useNoteActions } from './note-actions'

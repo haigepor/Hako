@@ -15,7 +15,7 @@
 			<template v-else-if="exploring">
 				<city-atlas v-if="atlas && summary" :summary="summary" :key="spaceId+mapId" :atlas="atlas" :initial="entry" :spot-id="spotId" :board="board"
 					:busy="busy" :failed="failed" :scrolled="scrolled" @back="goBack" @wish="wish" @plan="planAtlas" @refresh="reload" />
-				<view v-else class="map-status center"><button hover-class="none" v-if="mapError" class="pill soft" @click="loadAtlas">地图加载失败，重新加载</button><text v-else>正在加载地图…</text></view>
+				<view v-else class="map-status center"><button hover-class="none" v-if="mapError" class="pill soft" @click="loadAtlas">地图加载失败，重新加载</button><hako-skeleton v-else layout="note" label="正在加载地图" /></view>
 			</template>
 			<view v-else>
 				<travel-mast :compact="!!search.trim()" :scene="tab === 'discover' ? 'discover' : tab === 'map' ? 'atlas' : 'trips'"
@@ -79,16 +79,15 @@
 							<travel-prompt v-if="!wishDay.stops.length && !syncing && !failed" :image="both ? 'hearts' : 'folded-map'"
 								:title="search ? '没有找到这个地点' : both ? '还没有共同想去的地方' : '第一站想去哪儿？'"
 								:action="both || search ? '查看全部想去地点' : '去精选地图挑一站'" @press="browseWishes" />
-							<view v-for="(s,i) in wishDay.stops" :key="placeKey(s.place)" class="row wish-card">
-								<image v-if="placeCover(s.place)" class="wish-num" mode="aspectFill" :src="placeCover(s.place)" @error="forgetCover(s.place)" />
-								<view v-else class="center wish-num accent">{{ i < 9 ? '0' : '' }}{{ i+1 }}</view>
+							<view v-for="s in wishDay.stops" :key="placeKey(s.place)" class="row wish-card">
+								<place-thumb :place="s.place" :size="53" />
 								<button hover-class="none" class="grow wish-copy" @click="details(s.place)">
 									<view class="strong ellipsis">{{ s.place.name }}</view>
 									<view class="hint">{{ intent(s.place) }}{{ s.place.address ? ' · ' + s.place.address : '' }}</view>
 								</button>
 								<button hover-class="none" class="chip blue wish-add" @click="insert(s)"><hako-icon name="add" :size="14" :color="theme.accent" />行程</button>
 							</view>
-							<spot-notes v-if="wishFocus" :near="wishFocus" topic="攻略" />
+							<spot-notes v-if="wishFocus" :near="wishFocus" :places="wishes" topic="攻略" />
 						</template>
 					</template>
 					<hako-skeleton v-if="findingCity" layout="grid" label="正在匹配附近城市" />
@@ -178,7 +177,7 @@
 		</hako-sheet>
 		<hako-sheet travel v-if="sheet === 'place' && point" :title="custom ? '标记新地点' : '地点详情'" @close="close">
 			<view class="place-sheet">
-				<image v-if="!custom" class="trip-cover" mode="aspectFill" :src="placeCover(point) || breeze('postcard')" @error="forgetCover(point)" />
+				<image v-if="!custom" class="trip-cover" mode="aspectFill" :src="placeCover(point) || fallbackCover" @error="forgetCover(point)" />
 				<view v-if="custom" class="row field place-input-row">
 					<hako-icon name="pin" :size="18" :color="theme.accent" />
 					<input class="grow" v-model="point.name" maxlength="80" placeholder="给这个地点起个名字" />
@@ -269,7 +268,7 @@
 	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import TravelMast from './travel-mast.vue'
 	import PlaceThumb from './place-thumb.vue'
-	import { breeze, forgetCover, loadTravelInk, placeCover, tripScene } from './breeze'
+	import { breeze, fallbackCover, forgetCover, loadTravelInk, placeCover, tripScene } from './breeze'
 	import { computed, ref, watch } from 'vue'
 	import { onLoad, onShow, onHide, onUnload, onReachBottom, onPageScroll } from '@dcloudio/uni-app'
 	import HakoJourneyNav from '@/components/hako-journey-nav/hako-journey-nav.vue'
@@ -804,7 +803,6 @@
 	.map-switch .active::before { content: ''; position: absolute; bottom: 0; width: 35px; height: 5px; border-top: 3px solid var(--accent); border-radius: 60%; transform: rotate(-4deg); }
 	.switch-count { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--tint); color: var(--accent); font-size: 12px; font-weight: 600; line-height: 20px; box-sizing: border-box; }
 	.wish-card { min-height: 75px; gap: 12px; border-bottom: 1px solid #edf2f8; }
-	.wish-num { flex: none; width: 53px; height: 53px; border-radius: 13px; background: var(--tint); font-size: 17px; font-weight: 650; }
 	.wish-copy { text-align: left; min-width: 0; min-height: 48px; }
 	.wish-copy .strong { font-size: 16px; }
 	.wish-copy .hint { margin-top: 4px; font-size: 12px; }

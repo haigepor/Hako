@@ -7,10 +7,7 @@
 		<view class="places" :class="{ compact }">
 			<view v-if="compact && total" class="hint">已查 {{ scanned }} / {{ total }} 张地图</view>
 			<button v-for="(hit,i) in visible" :key="hit.key" class="row place" :class="{ main: !compact && !i }" hover-class="none" @click="openAtlas(hit.map,hit.id)">
-				<image v-if="hit.cover && !broken[hit.key]" class="icon" mode="aspectFill" :src="hit.cover" lazy-load @error="broken[hit.key] = true" />
-				<view v-else class="center icon" :style="{ backgroundColor: hit.color + '18' }">
-					<hako-icon :name="hit.icon" :color="hit.color" :size="21" />
-				</view>
+				<place-thumb :place="hit.place" :cover="hit.cover" :size="!compact && !i ? 52 : 48" />
 				<view class="grow">
 					<view class="strong single">{{ hit.place.name }}</view>
 					<view class="hint single">{{ hit.description }}</view>
@@ -40,9 +37,9 @@
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { searchPlaces, type PlaceMatch } from './atlas'
 	import { openAtlas } from './map-directory'
-	import { placeArt, rememberCover } from './breeze'
+	import PlaceThumb from './place-thumb.vue'
+	import { placeCover, rememberCover } from './breeze'
 	import { placeKey } from './guide'
-	import { symbol } from './atlas-geometry'
 
 	const props = defineProps({
 		cityId: { type:String, required:true }, query: { type:String, required:true },
@@ -69,11 +66,10 @@
 			const same = (occurrences.get(hit.map.id + ':' + name) ?? 0) > 1
 			const description = same ? address || hit.map.title + ' · ' + latitude.toFixed(4) + ', ' + longitude.toFixed(4)
 				: hit.rank === 1 ? address : hit.map.title
-			const cover = hit.photo || placeArt(name) || (i === 0 && hit.rank === 4 ? props.preview : '')
-			return { ...hit, key: placeKey(hit.place), ...symbol(hit), description, cover }
+			const cover = hit.photo || placeCover(hit.place) || (i === 0 && hit.rank === 4 ? props.preview : '')
+			return { ...hit, key: placeKey(hit.place), description, cover }
 		})
 	})
-	const broken = ref<Record<string,boolean>>({})
 	const scanned = ref(0)
 	const total = ref(0)
 	const offset = ref<number | null>(0)
@@ -153,7 +149,6 @@
 	watch([() => props.cityId, () => props.query], () => {
 		stop()
 		hits.value = []
-		broken.value = {}
 		missing.value = {}
 		limit.value = 3
 		scanned.value = total.value = offset.value = 0
@@ -176,17 +171,14 @@
 	.matches:not(.embedded) { background:white; border-radius:22px; padding:6px 15px; margin:4px 0 18px; box-shadow:0 3px 14px #1b426209; }
 	.places:not(.compact) { padding:0; }
 	.places .place.main { padding:8px 0; gap:12px; }
-	.main .icon { width:52px; height:52px; border-radius:13px; }
 	.main .strong { font-size: 17px; line-height: 1.35; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 	.main .hint { margin-top: 6px; }
 	.locate { flex: none; border-radius: 18px; font-size: 13px; font-weight: 600; color: var(--accent); padding: 0 10px; height: 34px; gap: 3px; }
 	@media(max-width:355px) {
-		.main .icon { width: 48px; height: 54px; }
 		.main .strong { font-size: 16px; }
 	}
 	.places { border-radius: 18px; background: white; padding: 0 14px; }
 	.matches .place { width: 100%; min-height: 65px; text-align: left; gap: 11px; }
-	.icon { flex: none; width: 48px; height: 48px; border-radius: 13px; }
 	.single { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.place .hint { margin-top: 3px; }
 	.place + .place,.place + .more { border-top: 1px solid #edf0f5; }

@@ -10,7 +10,7 @@
 		<button hover-class="none" v-for="tag in labels" :key="tag.id" class="label" :class="{ rich:tag.rich && !broken[tag.photo] }"
 			:aria-label="tag.number+' '+tag.name" @click.stop="emit('select',tag.id)"
 			:style="{ left:tag.rect.x+'px', top:tag.rect.y+'px', width:tag.rect.width+'px', height:tag.rect.height+'px', borderColor:tag.color+'55' }">
-			<image v-if="tag.rich && !broken[tag.photo]" class="thumb" mode="aspectFill" :src="tag.photo" @error="broken[tag.photo]=true" />
+			<image v-if="tag.rich && !broken[tag.photo]" class="thumb" mode="aspectFill" :src="spotThumbnail(tag.photo)" @error="broken[tag.photo]=true" />
 			<text class="number" :style="{ backgroundColor:tag.color }">{{ tag.number }}</text>
 			<text class="title">{{ tag.title }}</text>
 		</button>
@@ -19,6 +19,7 @@
 
 <script setup lang="ts">
 	import { ref, type PropType } from 'vue'
+	import { spotThumbnail } from './atlas'
 	import type { RouteLabel, directionArrows } from './atlas-geometry'
 
 	defineProps({

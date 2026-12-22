@@ -4,7 +4,7 @@
 			<button v-if="lead" class="row hero" hover-class="none" @click="openAtlas(lead)">
 				<image v-if="leadCover && failedCover !== leadCover" class="cover" :src="leadCover"
 					mode="aspectFill" @error="failedCover = leadCover" />
-				<image v-else class="cover" :src="breeze('lake')" mode="aspectFill" />
+				<image v-else class="cover" :src="fallbackCover" mode="aspectFill" />
 				<view class="grow">
 					<view class="hero-title">{{ lead.title }}</view>
 					<view class="small">{{ description(lead) }}</view>
@@ -36,16 +36,16 @@
 				<button hover-class="none" v-if="search" class="row accent small touch jump" @click="emit('browse')">查看地图<hako-icon name="next" :color="theme.accent" :size="14" /></button>
 			</view>
 			<topic-tabs v-if="!search" :labels="topics" :active="topic" @select="topic = $event" />
-			<note-grid v-if="notes.length" :items="notes" />
+			<note-grid v-if="notes.length" :items="notes" :loading="noteBusy" />
 		</template>
 
-		<hako-skeleton v-if="busy && !hasItems" layout="grid" label="正在加载旅行内容" />
+		<hako-skeleton v-if="busy && (maps || !hasItems)" :layout="maps ? 'list' : 'feed'" :rows="hasItems ? 1 : 3" label="正在加载旅行内容" />
 		<travel-prompt v-else-if="error" image="folded-map" :title="maps ? '地图加载失败' : '笔记加载失败'" action="重新加载" @press="more" />
 		<view v-else-if="!hasItems && search" class="center hint touch">{{ maps ? '没有匹配的地图' : '没有匹配的笔记' }}</view>
 		<travel-prompt v-else-if="!hasItems" image="folded-map" :title="maps ? '没有找到相关地图' : '没有找到相关笔记'"
 			:action="search || topic !== '推荐' || category ? '清除筛选' : '换个目的地'" @press="reset" />
-		<button hover-class="none" v-else class="end center touch hint" :disabled="busy || !hasMore" @click="more">
-			{{ busy ? '正在加载…' : hasMore ? '加载更多' : '已经到底了' }}
+		<button hover-class="none" v-else-if="!busy" class="end center touch hint" :disabled="!hasMore" @click="more">
+			{{ hasMore ? '加载更多' : '已经到底了' }}
 		</button>
 		<button hover-class="none" v-if="error && !hasItems" class="end center touch accent" @click="emit('cities')">切换目的地</button>
 	</view>
@@ -59,7 +59,7 @@
 	import { getCatalog, type MapSummary } from './atlas'
 	import { discover, type Note, type Destination } from './discover'
 	import { photoSubject } from './guide'
-	import { breeze, mapArt } from './breeze'
+	import { fallbackCover } from './breeze'
 	import { openAtlas } from './map-directory'
 	import MapGrid from './map-grid.vue'
 	import NoteGrid from './note-grid.vue'
@@ -90,7 +90,7 @@
 	const mapError = ref(false)
 	const showLead = computed(() => !props.maps && !props.search && !props.hasTrip)
 	const lead = computed(() => catalog.value[0])
-	const leadCover = computed(() => lead.value && mapArt(lead.value.title,true))
+	const leadCover = computed(() => lead.value?.coverUrl || '')
 	function description(item: MapSummary) {
 		const size = item.count ? item.count + ' 处' : item.layerCount + ' 个图层'
 		return item.durationDays ? size + ' · 建议 ' + item.durationDays + ' 天' : size

@@ -26,27 +26,27 @@
 			</button>
 			<text class="caption">直线距离示意</text>
 		</view>
-		<!-- #endif -->
-		<route-labels v-if="route.length && !moving" :labels="labels" :arrows="arrows" @select="activate" />
-		<view v-if="!route.length" class="annotations" :class="{ faded: moving }">
+		<route-labels v-if="route.length" :labels="labels" :arrows="arrows" @select="activate" />
+		<view v-if="!route.length" class="annotations">
 			<view v-for="label in places.labels" :key="label.id" class="leader" :class="{ focused:label.active }" :style="{
 				left: label.x+'px', top: label.y+'px', width: label.length+'px', transform: 'rotate('+label.angle+'rad)'
 			}" />
 			<view v-for="dot in places.dots" :key="dot.id" class="dot" :class="{ focused: dot.active, planned: !!dot.number }"
-				:style="{ left: dot.x+'px', top: dot.y+'px', backgroundColor: dot.active || dot.number ? theme.accent : dot.color }"
+				:style="{ left: dot.x+'px', top: dot.y+'px', backgroundColor: dot.active || dot.number ? theme.accent : '#4785bb' }"
 				@click.stop="selectPlace(dot.id)">{{ dot.number || '' }}</view>
 			<button v-for="tag in places.labels" :key="tag.id" class="place-label" hover-class="none"
 				:class="{ rich:tag.rich, highlight:tag.highlight, focused:tag.active }" :aria-pressed="tag.active" :aria-label="tag.title"
 				:style="{ left:tag.rect.x+'px', top:tag.rect.y+'px', width:tag.rect.width+'px', height:tag.rect.height+'px' }"
 				@click.stop="selectPlace(tag.id)">
 				<view v-if="tag.pointer" class="pointer" :style="{ left:tag.offset+'px' }" />
-				<view class="mark" :style="{ backgroundColor:tag.active ? '#fff' : tag.color }" />
+				<image class="mark" mode="aspectFit" :src="'/subpackages/travel/static/pin-' + tag.icon + '.png'" />
 				<view class="label-copy">
 					<view class="label-title">{{ tag.title }}</view>
 					<view v-if="tag.subtitle" class="subtitle">{{ tag.subtitle }}</view>
 				</view>
 			</button>
 		</view>
+		<!-- #endif -->
 		<view class="tools" :class="{ compact: frame.height - inset < 232 }">
 			<button class="wish" hover-class="none" :aria-selected="saved" @click.stop="emit('toggleSaved')">
 				<hako-icon :name="saved ? 'bookmarkOn' : 'bookmark'" :size="19" :color="saved ? theme.accent : '#344156'" />
@@ -55,10 +55,8 @@
 			<button hover-class="none" aria-label="复位地图视野" @click.stop="reset">
 				<hako-icon name="overview" :size="22" :color="theme.accent" />
 			</button>
-			<!-- #ifdef H5 -->
 			<button hover-class="none" aria-label="放大地图" :disabled="frame.zoom >= maxZoom" @click.stop="zoom(1)"><hako-icon name="add" /></button>
 			<button hover-class="none" aria-label="缩小地图" :disabled="frame.zoom <= 5" @click.stop="zoom(-1)"><hako-icon name="minus" /></button>
-			<!-- #endif -->
 		</view>
 	</view>
 </template>
@@ -71,7 +69,7 @@
 	import { useTheme } from '@/composables/useTheme'
 	import type { Spot } from './atlas'
 	import type { Point } from './api'
-	import { centered, corners, districtView, directionArrows, stationLabels, fit, fromRegion, placePins, routePins, maxZoom, screenPoint, type Frame } from './atlas-geometry'
+	import { centered, corners, districtView, directionArrows, stationLabels, fit, fromRegion, mapMarkers, placeMarkers, placePins, routePins, maxZoom, screenPoint, type Frame } from './atlas-geometry'
 
 	const props = defineProps({
 		center: { type: Object as PropType<Point>, required: true },
@@ -95,31 +93,55 @@
 	const frame = ref(centered(startSize,startPoint,startZoom))
 	const visible = computed(() => props.route.length ? props.route : props.spots)
 	const pins = computed(() => routePins(frame.value,props.route,props.selected))
+	// #ifdef H5
 	const stations = computed(()=>pins.value.map(({id,x,y,name,text,members})=>({
 		id,x,y,name,number:text,color:theme.value.accent,photo:members[0].spot.photo
 	})))
-	const labels = computed(()=>moving.value ? [] : stationLabels(frame.value,stations.value,[props.route.map(s=>s.place)],props.inset))
+	const labels = computed(()=>stationLabels(frame.value,stations.value,[props.route.map(s=>s.place)],props.inset))
 	const numbered = computed(()=>pins.value.filter(p=>!labels.value.some(l=>l.id===p.id)))
 	const arrows = computed(()=>directionArrows(frame.value,[{points:props.route.map(s=>s.place),color:theme.value.accent}],labels.value))
 	const places = computed(() => placePins(frame.value,props.spots,props.selected,props.inset,props.chosen))
-	const moving = ref(false)
+	// #endif
+	let zoomTimer: ReturnType<typeof setTimeout>
+	let pendingZoom: number | undefined
+	function cancelZoom() {
+		clearTimeout(zoomTimer)
+		pendingZoom = undefined
+	}
+	function zoom(step: number) {
+		// 连续点按只做一次原生镜头动画，避免旧的视野回调打断下一次缩放。
+		pendingZoom = Math.max(5, Math.min(maxZoom, Math.round(pendingZoom ?? frame.value.zoom) + step))
+		clearTimeout(zoomTimer)
+		zoomTimer = setTimeout(() => {
+			const view = frame.value
+			const zoom = pendingZoom
+			if (zoom === undefined) return
+			const spot = visible.value.find(s => s.id === props.selected)
+			if (spot) return show(centered(view, spot.place, zoom))
+			const offset = (props.inset - 20) / 2
+			const y = view.y + offset * (2**-view.zoom - 2**-zoom)
+			move({ ...view, y, zoom })
+		}, 90)
+	}
 	function selectPlace(id: number) {
+		if (id === props.selected) return focus()
 		if (Date.now() >= ignoreTapUntil) emit('select',id)
 	}
 	let mounted = false
 	let ignoreTapUntil = 0
 
 	function move(next: Frame) {
+		cancelZoom()
 		frame.value = next
 		// #ifndef H5
 		// 只有用户操作或外部指令改变原生地图。regionchange 只读取视野，不回写中心或缩放。
-		moving.value = true
 		const request = ++moveVersion
 		regionVersion++
 		target = next
 		clearTimeout(regionTimer)
 		context.includePoints({
-			points: corners(next), padding: [0,0,0,0],
+			// 原生地图会向下取整；留少量余量，避免边界误差导致缩小两级。
+			points: corners({ ...next, zoom:next.zoom + .12 }), padding: [0,0,0,0],
 			complete() { if (request === moveVersion) readRegion() }
 		})
 		// #endif
@@ -176,10 +198,11 @@
 				const bounds = fit(frame.value,props.spots,props.center)
 				const local = districtView(frame.value,props.spots,props.center)
 				if (local) show(local)
-				else if (action === 'fit' || bounds.zoom > 13 || !places.value.labels.length) reset()
-				// #ifndef H5
-				else readRegion()
-				// #endif
+				else if (action === 'fit' || bounds.zoom > 13 || !visible.value.some(spot => {
+					const { x,y } = screenPoint(frame.value,spot.place)
+					return x > 0 && x < frame.value.width && y > props.inset && y < frame.value.height
+				})) reset()
+				else show({ ...frame.value })
 			}
 			// #ifndef H5
 			else readRegion()
@@ -195,6 +218,7 @@
 	})
 	onUnmounted(() => {
 		mounted = false
+		cancelZoom()
 		// #ifndef H5
 		clearTimeout(regionTimer)
 		// #endif
@@ -224,7 +248,7 @@
 			context.getRegion({ success({ southwest,northeast }) {
 				if (!mounted || version !== regionVersion) return
 				const next = fromRegion(frame.value,southwest,northeast)
-				if (!next) { moving.value = false; return }
+				if (!next) return
 				// includePoints 的 complete 可能早于镜头动画结束，此时 getRegion 仍是上一个地点。
 				// 等范围中心和缩放接近本次目标再采用；部分开发者工具不再触发 end，补读一次。
 				if (target) {
@@ -234,48 +258,42 @@
 					}
 				}
 				target = undefined
-				moving.value = false
 				const old = frame.value
 				if (Math.abs(next.zoom-old.zoom) < .001 &&
 					Math.hypot(next.x-old.x,next.y-old.y) * 2**old.zoom < .5) return
 				frame.value = next
-			}, fail() { moving.value = false } })
+			} })
 		},settled ? 450 : 80)
 	}
 	function regionChanged(event: { type?: string; causedBy?:string; detail?: { type?: string; causedBy?:string } }) {
 		const cause = event.detail?.causedBy ?? event.causedBy
 		if (cause === 'drag' || cause === 'scale' || cause === 'gesture') {
+			cancelZoom()
 			target = undefined
 			moveVersion++
 		}
 		if ((event.detail?.type ?? event.type) === 'begin') {
-			moving.value = true
 			clearTimeout(regionTimer)
 			regionVersion++
 		} else if (mounted) readRegion()
 	}
-	function markerTap(event: { detail: { markerId: number } }) {
-		activate(event.detail.markerId)
+	function markerTap(event: { detail?: { markerId?: number }; markerId?: number }) {
+		const id = event.detail?.markerId ?? event.markerId
+		if (id === undefined) return
+		if (props.route.length) activate(id)
+		else selectPlace(id)
 	}
-	const markers = computed(() => numbered.value.map(pin => {
-		const group = pin.members.length > 1
+	const markers = computed(() => {
 		const accent = theme.value.accent
-		const size = pin.text ? 36 : 28
-		return {
-			id: pin.id, latitude: pin.point.latitude, longitude: pin.point.longitude,
-			iconPath: '/subpackages/travel/static/anchor.png', width: size, height: size,
-			anchor: { x: .5,y: .5 }, zIndex: pin.active ? 100 : group ? 10 : 1,
-			label: {
-				content: pin.text.length===1 ? '\u2002'+pin.text+'\u2002' : pin.text || '●', color: group ? accent : '#ffffff',
-				bgColor: group ? '#ffffff' : accent, borderColor: group ? accent : '#ffffff',
-				borderWidth: pin.active ? 3 : 2, borderRadius: 20, padding: pin.text ? 6 : 4,
-				fontSize: pin.text ? 14 : 10, anchorX: 0, anchorY: pin.text ? -17 : -11, textAlign: 'center'
-			}
-		}
-	}))
+		if (!props.route.length) return placeMarkers(frame.value,props.spots,props.selected,props.inset,props.chosen,accent)
+		return mapMarkers(frame.value,pins.value.map(pin => ({
+			id:pin.id, point:pin.point, name:pin.name, active:pin.active,
+			number:pin.text, color:accent, group:pin.members.length > 1
+		})),props.inset)
+	})
 	const lines = computed(() => props.route.length < 2 ? [] : [{
 		points: props.route.map(({ place }) => ({ latitude: place.latitude, longitude: place.longitude })),
-		color: theme.value.accent+'ca', width: 3, borderColor: '#ffffff', borderWidth: 1
+		color: theme.value.accent+'ca', width: 3, arrowLine:true, borderColor: '#ffffff', borderWidth: 1
 	}])
 	// #endif
 
@@ -308,12 +326,11 @@
 			}
 		})
 	})
-	function zoom(step: number) {
-		frame.value.zoom = Math.max(5,Math.min(maxZoom,frame.value.zoom + step))
-	}
+
 	type Pointer = { clientX: number; clientY: number }
 	let start: (Pointer & Frame) | undefined
 	function begin(p: Pointer) {
+		cancelZoom()
 		start = { ...frame.value, clientX: p.clientX, clientY: p.clientY }
 	}
 	function drag(p: Pointer) {
@@ -333,7 +350,6 @@
 	.atlas-window,.map { position: relative; width: 100%; height: 100%; overflow: hidden; }
 	.atlas-window { background: #e6f1f4; }
 	.annotations { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; transition: opacity 160ms ease; }
-	.annotations.faded { opacity: 0; }
 	.leader { position: absolute; background: rgba(255, 255, 255, .94); height: 2px; transform-origin: left center; box-shadow: 0 1px 3px rgba(15, 23, 42, .18); }
 	.annotations .dot {
 		position: absolute; width: 10px; height: 10px; border-radius: 50%;
@@ -383,7 +399,7 @@
 		border-right: 1.5px solid #ffffff; border-bottom: 1.5px solid #ffffff;
 	}
 	.focused .label-title { font-weight: 700; }
-	.mark { width: 7px; height: 7px; flex: none; border-radius: 50%; }
+	.mark { flex:none; width:28px; height:28px; margin-left:-5px; }
 	.label-copy { flex: 1; min-width: 0; text-align: left; }
 	.label-title { font-weight: 600; color: inherit; }
 	.label-title,.subtitle { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
@@ -399,10 +415,10 @@
 	.atlas-window .tools .wish { font-size: 11px; font-weight: 500; color: #3f3f46; flex-direction: column; gap: 2px; height: 52px; border-radius: 16px; line-height: 1.15; }
 	.tools button::after,.sketch .pin::after { border: none; }
 	.tools button[disabled] { opacity: .5; }
-	/* #ifdef H5 */
 	.atlas-window .tools button:nth-child(3) { margin-bottom:0; border-radius: 22px 22px 0 0; }
 	.atlas-window .tools button:nth-child(4) { border-radius: 0 0 22px 22px; margin-bottom: 0; border-top: 1px solid #edf1f6; }
 	.tools.compact button:nth-child(n+3) { display:none; }
+	/* #ifdef H5 */
 	.sketch { touch-action:none; user-select:none; cursor:grab; background:radial-gradient(#6296b129 1px,transparent 1.2px) 0 0/22px 22px,radial-gradient(ellipse at 5% 10%,#e0f3ea,transparent 63%),radial-gradient(ellipse at 98% 94%,#d9edff,transparent 68%),#f4f7fb; }
 	.range,.band { position: absolute; pointer-events: none; }
 	.band { inset: 0 auto auto 0; transform: translate(-50%,-50%); border: 1px solid #80a7c440; border-radius: 50%; }

@@ -19,11 +19,11 @@
 
 ## 静态图放在哪里
 
-主包只保留默认头像、微信标志、双燕和海报信封。厨房分包保留厨师帽，旅行分包保留地图锚点。首页天空、快捷入口、记录页插画、邀请卡、双人空间横幅和厨房示例照片使用 CDN。微信需要把 `https://img.haioup.top` 加到 downloadFile 合法域名。海报与裁剪先取本地图片路径，不把网络 URL 直接交给微信画布。
+主包只保留默认头像、微信标志、双燕和海报信封。厨房分包保留厨师帽，旅行分包保留透明锚点、地图圆点和 6 个由 Heroicons 栅格化的分类标记，供原生地图直接加载。首页天空、快捷入口、记录页插画、邀请卡、双人空间横幅和厨房示例照片使用 CDN。微信需要把 `https://img.haioup.top` 加到 downloadFile 合法域名。海报与裁剪先取本地图片路径，不把网络 URL 直接交给微信画布。
 
 公开素材位于 OSS 的 `hako-images-assets/hako/ui/v3/`。微信端由 [artwork.ts](../frontend/utils/artwork.ts) 指向 CDN，例如[账本插画](https://img.haioup.top/hako/ui/v3/ledger/book.png)。
 
-旅行模块通过 [breeze.ts](../frontend/subpackages/travel/breeze.ts) 加载 [travel/breeze-v1/](https://img.haioup.top/hako/ui/v3/travel/breeze-v1/discover.webp) 下的 10 张 WebP（4 张页头、2 张手写标题、4 张行程插画）。[travel/breeze-v2/](https://img.haioup.top/hako/ui/v3/travel/breeze-v2/harbor.webp) 另含 15 张方形主题图、3 张大图和动态标题所用的 Ma Shan Zheng 字体子集（[OFL 许可](https://img.haioup.top/hako/ui/v3/travel/breeze-v2/OFL.txt)）。这些文件从 CDN 加载，不放进小程序包。资源使用一年不可变缓存，换图时新建版本目录并更新引用。
+旅行模块通过 [breeze.ts](../frontend/subpackages/travel/breeze.ts) 加载 [travel/breeze-v1/](https://img.haioup.top/hako/ui/v3/travel/breeze-v1/discover.webp) 下的 10 张 WebP（4 张页头、2 张手写标题、4 张行程插画）。[travel/breeze-v2/](https://img.haioup.top/hako/ui/v3/travel/breeze-v2/harbor.webp) 另含 15 张方形主题图、3 张大图和动态标题所用的 Ma Shan Zheng 字体子集（[OFL 许可](https://img.haioup.top/hako/ui/v3/travel/breeze-v2/OFL.txt)）。缺图时统一显示 [breeze-v3/plane.webp](https://img.haioup.top/hako/ui/v3/travel/breeze-v3/plane.webp)，不再按地点名套用主题照片。这些文件从 CDN 加载，不放进小程序包。资源使用一年不可变缓存，换图时新建版本目录并更新引用。
 
 [仓库中的 v3 目录](../artwork/cdn/v3/)只保留 H5 画布构建所需的 `account/invite-market.jpg` 和 `kitchen/{cover,closeup,table}.jpg`。无需下载整套素材即可构建。[H5 预览服务](../frontend/scripts/preview-h5.mts) 优先读取本地同版文件，缺少时向 CDN 请求。切换版本时同步修改客户端、预览服务及邀请海报和裁剪示例的画布路径。
 
@@ -34,7 +34,7 @@
 | kitchen | 172 | 菜谱封面、步骤、作者插画、分类、食材和空状态 |
 | life | 29 | 天空、工具箱、记录页插画、示例日常及大图 |
 | account | 12 | 登录、注册、配对、隐私说明 |
-| travel | 36 | 原有 6 个文件、两套 breeze 资源（28 张 WebP、字体和许可） |
+| travel | 37 | 原有 6 个文件、三套 breeze 资源（29 张 WebP、字体和许可） |
 | ideas | 4 | 手记贴纸、野餐篮和头像占位图 |
 | dates、ledger、settings、根目录 | 各 1 | 日历、账本、收藏空状态、微信标志 |
 

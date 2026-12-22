@@ -1,5 +1,5 @@
 <template>
-	<view class="travel discoveries" :class="{ loading:busy, detail }" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
+	<view class="travel discoveries" :class="{ detail }" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view class="between heading">
 			<view class="grow">
 				<view class="row headline">{{ detail ? '相关攻略与笔记' : '相关笔记' }}<hako-icon v-if="detail" name="book" :size="19" :color="theme.accent" /></view>
@@ -7,7 +7,7 @@
 			</view>
 			<button hover-class="none" class="row touch small accent" @click="back"><view class="center up"><hako-icon name="down" :size="16" :color="theme.accent" /></view>返回地图</button>
 		</view>
-		<view v-if="busy" class="row"><view class="grow skeleton" /><view class="grow skeleton" /></view>
+		<hako-skeleton v-if="busy" layout="feed" :rows="2" label="正在加载相关笔记" />
 		<button hover-class="none" v-else-if="error" class="center hint retry" @click="load">笔记加载失败，点此重试</button>
 		<view v-else-if="!items.length" class="center hint retry">还没有匹配到这里的笔记</view>
 		<note-grid v-else :items="items" />
@@ -16,6 +16,8 @@
 
 <script setup lang="ts">
 	import { computed, ref, watch, type PropType } from 'vue'
+	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
+	import { getAtlas, getCatalog } from './atlas'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
 	import type { Place } from './api'
@@ -27,7 +29,7 @@
 	const props = defineProps({
 		detail: Boolean,
 		cityId:String, city:String, topic:{ type:String, required:true }, name:String, tag:String, mapId:String,
-		near:Object as PropType<Place>
+		near:Object as PropType<Place>, places:Array as PropType<Place[]>
 	})
 	const emit = defineEmits<{ map: []; cover: [url: string]; notes: [items: Note[]] }>()
 	const cityName = ref(props.city)
@@ -60,6 +62,28 @@
 		emit('map')
 		uni.pageScrollTo({ scrollTop:0, duration:250 })
 	}
+	// 行程不保存图片地址。冷启动只读取同城公开地图，按地点名和坐标在本地找回原图。
+	let requestedCity = ''
+	async function loadPhotos(city: string) {
+		if (requestedCity === city || !props.places?.some(place => !placeCover(place))) return
+		requestedCity = city
+		try {
+			const maps = await getCatalog(city)
+			const map = maps.items.find(item => item.origin === 'official')
+			if (!map || requestedCity !== city) return
+			const atlas = await getAtlas(map.id,city)
+			if (requestedCity !== city) return
+			for (const spot of atlas.spots) {
+				if (spot.photo) rememberCover(spot.place,spot.photo)
+			}
+		} catch {
+			// 地图不可用不影响笔记查询，下次切换地点时可重试。
+			if (requestedCity === city) requestedCity = ''
+		}
+	}
+	function matchCover(name: string) {
+		return items.value.find(note => note.cover && (note.title.includes(name) || note.location.split(/[,，]/)[0].includes(name)))?.cover
+	}
 	let ticket = 0
 	async function load() {
 		const key = ++ticket
@@ -75,6 +99,7 @@
 				if (key !== ticket) return
 				city = region?.id
 				cityName.value = region?.name
+				if (city) void loadPhotos(city)
 			} else if (!city && props.city) {
 				city = (await destinations(props.city)).find(r=>r.name===props.city)?.id
 			}
@@ -95,12 +120,19 @@
 			items.value = [...matches.values()].sort((a,b)=>b.weight-a.weight).map(row=>row.note)
 			emit('notes', items.value)
 			// 私人地点只在已加载的同城笔记里匹配，不把名称或坐标发给搜索服务。
-			const place = props.near
-			const keyName = place?.name.trim() || term
-			if (keyName && (props.mapId || (place && keyName.length >= 3 && !placeCover(place)))) {
-				const match = items.value.find(note => note.cover && (note.title.includes(keyName) || note.location.split(/[,，]/)[0].includes(keyName)))
-				if (match && place) rememberCover(place,match.cover)
-				else if (match) emit('cover',match.cover)
+			if (props.near) {
+				for (const place of props.places || [props.near]) {
+					const name = place.name.trim()
+					if (name.length < 3 || placeCover(place)) continue
+					const url = matchCover(name)
+					if (!url) continue
+					// 跨城路线中可能有同名地点，不能套用当前城市的笔记封面。
+					const region = await nearbyCity(place)
+					if (key !== ticket) return
+					if (region?.id === city && !placeCover(place)) rememberCover(place,url)
+				}
+			} else if (props.mapId && term) {
+				emit('cover',matchCover(term) || '')
 			}
 			error.value = !items.value.length && results.some(r=>r.status==='rejected')
 		} catch {
@@ -117,9 +149,8 @@
 	@import './travel.css';
 	.discoveries { padding:16px 16px calc(24px + env(safe-area-inset-bottom)); background:#f5f8fc; }
 	.discoveries.detail { padding:18px 18px calc(95px + env(safe-area-inset-bottom)); background:white; }
-	.loading { min-height:90vh; }
 	.heading { margin-bottom:14px; }
 	.heading .hint { margin-top:3px; }
 	.up { transform:rotate(180deg); }
-	.skeleton,.discoveries .retry { background:white; height:168px; border-radius:16px; width:100%; }
+	.discoveries .retry { background:white; height:168px; border-radius:16px; width:100%; }
 </style>

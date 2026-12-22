@@ -23,7 +23,6 @@
 			:scale="14" :markers="markers" :polyline="lines"
 			@markertap="select" @labeltap="select" @callouttap="select" @poitap="poiTap" @tap="tap" />
 		<view v-else class="placeholder center">添加地点后，在这里查看地图</view>
-		<route-labels v-if="frame" :labels="labels" :arrows="arrows" @select="inspect" />
 		<view v-if="center" class="summary">
 			<view class="legend"><view class="key" :style="{ backgroundColor:color(0) }">{{ independent ? '想去' : days.length>1 ? '全览' : 'DAY '+(dayIndex+1) }}</view>{{ total }} {{ independent ? '处' : '站' }}</view>
 			<button hover-class="none" class="expand" :aria-label="expanded ? '收起地图' : '展开地图'" :aria-expanded="expanded" @click="expanded = !expanded">
@@ -37,9 +36,8 @@
 <script setup lang="ts">
 	import { computed, getCurrentInstance, onMounted, onUnmounted, ref, watch, type PropType } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
-	import RouteLabels from './route-labels.vue'
 	import { chooseOverlapping } from './actions'
-	import { dayColor, frameForBounds, fromRegion, routePins, stationLabels, directionArrows, type Frame } from './atlas-geometry'
+	import { centered, dayColor, frameForBounds, fromRegion, routePins, mapMarkers, type Frame } from './atlas-geometry'
 	import { useTheme } from '@/composables/useTheme'
 	import type { Day, Place, Point, Road } from './api'
 	import { path } from './guide'
@@ -86,31 +84,13 @@
 	const owner = getCurrentInstance()?.proxy
 	const size = ref<{width:number;height:number}>()
 	const manualView = ref<Frame>()
-	const moving = ref(false)
 	const frame = computed(()=>{
-		if (moving.value || !size.value) return
+		if (!size.value) return
 		if (manualView.value) return manualView.value
 		const [ne,sw] = bounds.value
 		return ne && sw ? frameForBounds(size.value,ne,sw) : undefined
 	})
-	const visiblePins = computed(()=>frame.value ? routePins(frame.value,locations.value,0,props.days.length>1 ? 56 : 17) : [])
-	const pins = computed(()=>{
-		if (!size.value) return []
-		const visible = visiblePins.value
-		const grouped = new Set(visible.flatMap(pin=>pin.members.map(m=>m.spot.id)))
-		// 视野外的编号仍保留原生锚点，拖入新区域时不必等下一次 getRegion。
-		const outside = locations.value.filter(s=>!grouped.has(s.id)).map(spot=>({
-			id:spot.id, point:spot.place, members:[{spot}]
-		}))
-		return [...visible,...outside]
-	})
-	const stations = computed(()=>visiblePins.value.map(({id,x,y,name,members})=>{
-		const {day,index} = members[0].spot
-		return { x,y,id,name,color:color(day), photo:'', number:markerLabel(day,index).trim() }
-	}))
-	const labels = computed(()=>frame.value ? stationLabels(frame.value,stations.value,props.independent ? [] : props.days.map(path)) : [])
-	const arrows = computed(()=>frame.value && !props.independent && !props.road
-		? directionArrows(frame.value,props.days.map((day,i)=>({ points:path(day), color:color(i) })),labels.value) : [])
+	const pins = computed(() => frame.value ? routePins(frame.value,locations.value,0,props.days.length > 1 ? 56 : 36) : [])
 	const bounds = computed(() => {
 		const points = [...locations.value.map(({place})=>({ latitude:place.latitude, longitude:place.longitude })), ...(props.road?.points || [])]
 		if (!points.length) return []
@@ -135,87 +115,91 @@
 	let context: UniNamespace.MapContext
 	let timer: ReturnType<typeof setTimeout>
 	let revision = 0
+	let layout = 0
 	let dragging = false
+	let fitting = false
 	function cancelRead() {
 		revision++
 		clearTimeout(timer)
 	}
 	function refit() {
 		cancelRead()
-		const key = revision
+		const key = ++layout
 		dragging = false
-		moving.value = false
+		if (!locations.value.length && !props.picking) center.value = null
+		else if (!center.value) center.value = locations.value[0]?.place ?? props.fallbackCenter ?? defaultCenter
 		manualView.value = undefined
+		fitting = true
 		uni.createSelectorQuery().in(owner).select('.canvas').boundingClientRect(rect=>{
-			if (key !== revision || !rect || Array.isArray(rect) || !rect.width || !rect.height) return
+			if (key !== layout || !rect || Array.isArray(rect) || !rect.width || !rect.height) return
 			size.value = { width:rect.width,height:rect.height }
 			if (bounds.value.length<2) return
-			context.includePoints({ points:bounds.value, padding:[0,0,0,0] })
+			context.includePoints({ points:bounds.value, padding:[0,0,0,0], complete() { if (key === layout) read() } })
 		}).exec()
 	}
-	function read() {
+	function read(settled = false) {
 		cancelRead()
 		const key = revision
 		timer = setTimeout(()=>{
 			context.getRegion({ success({southwest,northeast}) {
 				if (key !== revision || !size.value) return
-				manualView.value = fromRegion(size.value,southwest,northeast) || undefined
-			}, complete() { if (key===revision) moving.value = false } })
-		},120)
+				const next = fromRegion(size.value,southwest,northeast)
+				if (!next) return
+				// includePoints 完成回调可能早于镜头动画。忽略上一帧的比例尺。
+				if (fitting && !settled && frame.value && Math.abs(next.zoom - frame.value.zoom) > 1) {
+					read(true)
+					return
+				}
+				fitting = false
+				manualView.value = next
+			} })
+		},settled ? 450 : 100)
 	}
-	function manual() { dragging = true }
-	// 自动取景后 getRegion 可能仍是上一天的视野。只在用户拖动或缩放后读回。
+	function manual() {
+		dragging = true
+		fitting = false
+	}
+	// 自动取景、手势和开发者工具滚轮都需要读回实际视野，只更新分组，不回写镜头。
 	function regionChanged(e:{ type?:string; detail?:{type?:string} }) {
-		if (!dragging) return
-		if ((e.detail?.type ?? e.type)==='begin') {
-			cancelRead()
-			moving.value = true
-		} else read()
+		if ((e.detail?.type ?? e.type) === 'begin') cancelRead()
+		else read()
 	}
 	onMounted(()=>{
 		context = uni.createMapContext('journey',owner)
 		refit()
 	})
-	onUnmounted(cancelRead)
-	watch([expanded,bounds],refit,{ flush:'post' })
+	onUnmounted(() => {
+		layout++
+		cancelRead()
+	})
+	watch([expanded,() => bounds.value.map(p => p.latitude+','+p.longitude).join(';')],refit,{ flush:'post' })
 	const markers = computed(() => {
-		const base = pins.value.filter(pin=>!labels.value.some(l=>l.id===pin.id)).map(({id,point,members}) => {
-			const { day,index } = members[0].spot
+		if (!size.value) return []
+		const base = pins.value.map(({id,point,members}) => {
+			const { day,index,place } = members[0].spot
 			const group = members.length > 1
-			const sameDay = members.every(m=>m.spot.day===day)
-			const tint = sameDay ? color(day) : '#34445b'
-			const prefix = sameDay && props.days.length>1 ? 'D'+(day+1)+'·' : ''
+			const sameDay = members.every(m => m.spot.day === day)
+			const prefix = sameDay && props.days.length > 1 ? 'D'+(day+1)+'·' : ''
 			return {
-				id, latitude: point.latitude, longitude: point.longitude,
-				iconPath: '/subpackages/travel/static/anchor.png', width:36, height:36, anchor:{ x:.5, y:.5 },
-				label:{
-					content: group ? prefix+members.length+(props.independent ? '处' : '站') : markerLabel(day,index),
-					color: group ? tint : '#ffffff', fontSize:14, bgColor: group ? '#ffffff' : tint,
-					borderColor: group ? tint : '#ffffff', borderWidth:2,
-					borderRadius:18, padding:6, anchorX:0, anchorY:-16, textAlign:'center'
-				}
+				id, point, name:group ? '' : place.name, group,
+				color:sameDay ? color(day) : '#34445b',
+				number:group ? prefix+members.length+(props.independent ? '处' : '站') : markerLabel(day,index)
 			}
 		})
-		if (props.draftPin) {
-			base.push({
-				id: draftMarkerId, latitude: props.draftPin.latitude, longitude: props.draftPin.longitude,
-				iconPath: '/subpackages/travel/static/anchor.png', width: 36, height: 36, anchor: { x: .5, y: .5 },
-				label: {
-					content: '新选点', color: '#ffffff', fontSize: 13, bgColor: theme.value.accent,
-					borderColor: '#ffffff', borderWidth: 2,
-					borderRadius: 18, padding: 6, anchorX: 0, anchorY: -16, textAlign: 'center'
-				}
-			})
-		}
-		return base
+		if (props.draftPin) base.push({
+			id:draftMarkerId, point:props.draftPin, name:'', group:false, color:theme.value.accent, number:'新选点'
+		})
+		return mapMarkers(frame.value || centered(size.value,center.value || defaultCenter,14),base)
 	})
 	const lines = computed(() => props.independent ? [] : props.days.map((d,i) => ({
 		points: props.road?.points || path(d).map(({ latitude, longitude }) => ({ latitude, longitude })),
-		color: props.road ? color(i) : color(i)+'ca', width: props.road ? 6 : 3, borderWidth: 1, borderColor: '#ffffff'
+		color: props.road ? color(i) : color(i)+'ca', width: props.road ? 6 : 3, arrowLine:true, borderWidth: 1, borderColor: '#ffffff'
 	})).filter(line => line.points.length > 1))
-	function select(e: { detail: { markerId: number } }) {
-		const pin = pins.value.find(p=>p.id===e.detail.markerId)
-		if (!pin || pin.members.length===1) return inspect(e.detail.markerId)
+	function select(e: { detail?: { markerId?: number }; markerId?: number }) {
+		const id = e.detail?.markerId ?? e.markerId
+		if (id === undefined) return
+		const pin = pins.value.find(p=>p.id===id)
+		if (!pin || pin.members.length===1) return inspect(id)
 		chooseOverlapping(pin.members.map(({spot})=>({
 			id:spot.id, name:markerLabel(spot.day,spot.index)+'  '+spot.place.name
 		})),inspect)

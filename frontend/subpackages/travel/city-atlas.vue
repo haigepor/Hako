@@ -6,9 +6,14 @@
 					:route="line" :fit-key="fitKey" :saved="mode === 'saved' && !term" @select="select"
 					@toggle-saved="change(mode === 'saved' && !term ? 'all' : 'saved')" />
 			</view>
-			<view v-if="reading" class="spot-panorama" @click="previewDetail">
-				<image v-if="displayCover" :src="displayCover" class="hero-photo" mode="aspectFill" @error="photoFailed" />
-				<image v-else :src="breeze('coast')" class="hero-photo" mode="aspectFill" aria-hidden="true" />
+			<view v-if="reading" class="spot-panorama">
+				<swiper v-if="gallery.length" class="gallery" :current="slide" :duration="220" @change="slide = $event.detail.current">
+					<swiper-item v-for="(src,i) in gallery" :key="src">
+						<image class="hero-photo" mode="aspectFill" :src="src" :data-src="src" @error="photoFailed" @click="previewDetail(i)" />
+					</swiper-item>
+				</swiper>
+				<image v-else :src="fallbackCover" class="hero-photo" mode="aspectFill" aria-hidden="true" />
+				<text v-if="gallery.length > 1" class="photo-count">{{ slide + 1 }} / {{ gallery.length }}</text>
 			</view>
 			<view class="floating" :class="{ raised: scrolled }" :style="{ paddingTop: top+'px' }">
 				<view class="row toolbar" :style="{ paddingRight: toolbarRight + 'px' }">
@@ -23,7 +28,9 @@
 			<scroll-view v-if="!current && layers.length > 1" scroll-x class="layers" :style="{ top: top + 44 + 'px' }"
 				:show-scrollbar="false" :scroll-into-view="mode==='all' ? 'start' : 'layer-'+mode">
 				<view id="start" class="spacer" /><button hover-class="none" v-for="layer in layers" :key="layer.id" :id="'layer-'+layer.id" class="layer" :aria-selected="!term && mode===layer.id"
-					:class="{ active: !term && mode===layer.id }" @click="change(layer.id)">{{ layer.name }}</button>
+					:class="{ active: !term && mode===layer.id }" @click="change(layer.id)">
+					{{ layer.short || layer.name }}<text v-if="layer.count" class="layer-count">{{ layer.count }}处</text>
+				</button>
 			</scroll-view>
 		</view>
 		<view class="tray" :class="[panel,{ overview:!current, route:planning && !current }]">
@@ -70,8 +77,11 @@
 			</view>
 			<button hover-class="none" v-if="failed" class="hint accent touch" @click="emit('refresh')">收藏同步失败，点此刷新</button>
 			<template v-if="current">
-				<view v-if="displayCover && !reading" class="hero-photo-wrap" @click="previewDetail">
-					<image :key="displayCover" :src="displayCover" class="hero-photo" mode="aspectFill" @error="photoFailed" />
+				<view v-if="gallery.length && !reading" class="hero-photo-wrap">
+					<view v-for="(src,i) in gallery.slice(0,3)" :key="src" class="tile" @click="previewDetail(i)">
+						<image :src="tileSource(src,i)" :data-src="tileSource(src,i)" class="hero-photo" mode="aspectFill" @error="photoFailed" />
+						<text v-if="i === 2 && gallery.length > 3" class="extra-photos">+{{ gallery.length - 3 }}</text>
+					</view>
 				</view>
 				<scroll-view v-if="extraTips.length" :scroll-y="!reading" class="detail">
 					<view v-for="tip in extraTips" :key="tip" class="tip">{{ tip }}</view>
@@ -150,13 +160,9 @@
 						<view v-if="planning && i" class="leg">直线约 {{ separation(points[i-1].place,spot.place) }}</view>
 						<button hover-class="none" class="row grow place" @click="select(spot.id)">
 							<view v-if="line.length" class="number center">{{ String(i+1).padStart(2,'0') }}</view>
-							<template v-if="planning || !line.length">
-								<image v-if="spotPhoto(spot)" class="thumb spot-photo" :src="spotPhoto(spot)" mode="aspectFill" lazy-load @error="markBroken(spot, spotPhoto(spot))" />
-								<view v-else class="center thumb spot-fallback">
-									<text v-if="!line.length" class="fallback-idx">{{ String(i + 1).padStart(2, '0') }}</text>
-									<hako-icon :name="symbol(spot).icon === 'photo' ? 'pin' : symbol(spot).icon" :size="16" color="#6687af" />
-								</view>
-							</template>
+							<view v-if="planning || !line.length" class="thumb">
+								<place-thumb :place="spot.place" :cover="spotPhoto(spot)" :size="strip ? 54 : 52" />
+							</view>
 							<view class="grow">
 								<view class="place-name">{{ spot.place.name }}</view>
 								<template v-if="planning">
@@ -166,7 +172,9 @@
 								<view v-else-if="status(spot) || spot.tips.length" class="hint ellipsis">{{ status(spot) || spot.tips[0] }}</view>
 							</view>
 						</button>
-						<button hover-class="none" v-if="planning && i" class="touch center reorder" :disabled="syncingNotes" aria-label="上移一站" @click="move(i)"><hako-icon name="down" :size="17" /></button>
+						<picker v-if="planning && points.length > 1" :disabled="syncingNotes" :value="i" :range="routePositions" @change="move(i, Number($event.detail.value))">
+							<view class="touch center reorder" :aria-label="'调整第' + (i+1) + '站顺序'"><hako-icon name="swap" :size="17" /></view>
+						</picker>
 						<button hover-class="none" class="center touch plus" :disabled="syncingNotes" :aria-label="chosen.includes(spot.id) ? '移出路线' : '加入路线'" @click="pick(spot)">
 							<view class="center plus-icon" :class="{ added: !planning && chosen.includes(spot.id) }">
 								<hako-icon :name="planning ? 'minus' : chosen.includes(spot.id) ? 'check' : 'add'" :color="theme.accent" :size="18"/>
@@ -196,6 +204,7 @@
 		</hako-sheet>
 		<hako-sheet travel v-if="editing && current" :title="current.place.name" @close="editing=undefined">
 			<stop-fields :note="editing.note" :at="editing.at" :duration="duration" :signed-in="signedIn"
+				:previous="neighbors.previous" :next="neighbors.next"
 				@note="editing.note=$event" @at="editing.at=$event" @duration="duration=$event" />
 			<button hover-class="none" class="pill save-stop" :disabled="syncingNotes" @click="saveNote">保存安排</button>
 		</hako-sheet>
@@ -205,12 +214,14 @@
 </template>
 
 <script setup lang="ts">
-	import { computed, getCurrentInstance, ref, watch, type PropType } from 'vue'
+	import { computed, getCurrentInstance, onUnmounted, shallowRef, ref, watch, type PropType } from 'vue'
 	import { useTheme } from '@/composables/useTheme'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
-	import type { Atlas, MapSummary, Spot } from './atlas'
+	import { getPhotoIndex, photoUrl, spotThumbnail, type Atlas, type MapSummary, type Spot } from './atlas'
+	import PlaceThumb from './place-thumb.vue'
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import StopFields from './stop-fields.vue'
+	import { reordered } from './route-edit'
 	import { useStopNotes } from './stop-notes'
 	import type { Board, Place, Day, Stop } from './api'
 	import type { Note } from './discover'
@@ -218,7 +229,7 @@
 	import SpotNotes from './spot-notes.vue'
 	import { symbol } from './atlas-geometry'
 	import AtlasCanvas from './atlas-canvas.vue'
-	import { breeze, forgetCover, placeArt, rememberCover } from './breeze'
+	import { failedPhotoUrl, fallbackCover, forgetCover, placeCover, rememberCover } from './breeze'
 	import { art, placeKey, stop, stay, emptyDay, separation } from './guide'
 	import { openLocation, toast } from './actions'
 
@@ -230,9 +241,24 @@
 	})
 	const emit = defineEmits<{ back:[]; wish:[place:Place]; plan:[days:Day[], title:string]; refresh:[] }>()
 	const { theme } = useTheme()
-	const groups = props.atlas.layers.filter(l => !props.atlas.spots.every(s => s.layers.includes(l.id)))
-		.map(l => ({ id:'group-'+l.id, name:l.name }))
-	const layers = [{id:'all',name:'全部地点'}, ...groups]
+	const layers: { id: string; name: string; short?: string; count?: number }[] = [{id:'all',name:'全部地点'}]
+	const groups = props.atlas.layers.map(layer => ({
+		...layer, count: props.atlas.spots.filter(spot => spot.layers.includes(layer.id)).length
+	})).filter(group => group.count > 0 && group.count < props.atlas.spots.length)
+	for (const group of groups) {
+		const { name, count } = group
+		const same = groups.filter(item => item.name === name)
+		const layer = { id: 'group-' + group.id, name }
+		if (same.length === 1) {
+			layers.push(layer)
+			continue
+		}
+		// 同名图层可能包含不同地点，只缩短按钮文案，保留名称和原始筛选 ID。
+		const title = name.startsWith(props.summary.city) ? name.slice(props.summary.city.length) : name
+		const short = title.replace(/分布$/, '').trim() || name
+		const tied = same.filter(item => item.count === count)
+		layers.push({ ...layer, short: tied.length > 1 ? short + ' ' + (tied.indexOf(group) + 1) : short, count })
+	}
 	const daysTitle = props.atlas.days.length+' 日游'
 	if (props.atlas.days.length) layers.push({id:'days',name:daysTitle})
 	if (props.atlas.route.length) layers.push({id:'line',name:'串游'})
@@ -240,6 +266,21 @@
 	for (const spot of props.atlas.spots) {
 		if (spot.photo) rememberCover(spot.place,spot.photo)
 	}
+	// 补图只更新照片，不重建图层、镜头或路线草稿。
+	const photoCounts = shallowRef<Map<number, number>>()
+	let disposed = false
+	onUnmounted(() => { disposed = true })
+	const { id: mapId, cityId } = props.summary
+	void getPhotoIndex(mapId, cityId).then(counts => {
+		if (disposed) return
+		photoCounts.value = counts
+		for (const [id] of counts) {
+			const spot = byId.get(id)
+			if (spot && !spot.photo) rememberCover(spot.place, photoUrl(mapId,cityId,id,true))
+		}
+	}).catch(() => {
+		// 补图服务不可用时保留首屏地图自带的图片。
+	})
 	const mode = ref(layers.find(l=>l.id===props.initial || l.id==='group-'+props.initial)?.id || 'all')
 	const day = ref(Math.max(0, props.atlas.days.findIndex(stations=>stations.includes(props.spotId || 0))))
 	const query = ref('')
@@ -278,10 +319,8 @@
 	const startY = ref(0)
 	const broken = ref(new Set<string>())
 	const matchedCovers = ref<Record<number,string>>({})
-	const noteCover = ref('')
 	function onNoteCover(url: string) {
-		noteCover.value = url
-		if (url && selected.value && !matchedCovers.value[selected.value]) {
+		if (url && selected.value && !available(matchedCovers.value[selected.value])) {
 			matchedCovers.value = { ...matchedCovers.value, [selected.value]: url }
 			if (current.value && !current.value.photo) rememberCover(current.value.place,url)
 		}
@@ -291,9 +330,9 @@
 		const updates: Record<number, string> = {}
 		let changed = false
 		for (const spot of props.atlas.spots) {
-			if (spot.photo || matchedCovers.value[spot.id]) continue
-			const key = spot.place.name.split('·')[0].trim()
-			if (key.length < 2) continue
+			if (spotPhoto(spot)) continue
+			const key = spot.place.name.trim()
+			if (key.length < 3) continue
 			const hit = notes.find(n => n.cover && (n.title.includes(key) || n.location.split(/[,，]/)[0].includes(key)))
 			if (hit?.cover) {
 				updates[spot.id] = hit.cover
@@ -307,28 +346,44 @@
 		return url && !broken.value.has(url) ? url : ''
 	}
 	function spotPhoto(spot: Spot) {
-		return available(spot.photo) || available(placeArt(spot.place.name)) || available(matchedCovers.value[spot.id])
+		const src = spot.photo || photoUrl(mapId,cityId,spot.id,!!photoCounts.value?.has(spot.id))
+		return available(src) || available(placeCover(spot.place)) || available(matchedCovers.value[spot.id])
 	}
 	function markBroken(spot: Spot, url: string) {
 		broken.value.add(url)
-		if (url === spot.photo || url === matchedCovers.value[spot.id]) forgetCover(spot.place)
+		if (url === placeCover(spot.place)) forgetCover(spot.place)
 	}
-	const displayCover = computed(() => {
+	const slide = ref(0)
+	const gallery = computed(() => {
 		const spot = current.value
-		if (!spot) return ''
-		return available(spot.photo) || available(placeArt(spot.place.name, true)) || available(matchedCovers.value[spot.id]) || available(noteCover.value)
+		if (!spot) return []
+		const count = photoCounts.value?.get(spot.id)
+		if (!count) {
+			const cover = spotPhoto(spot)
+			return cover ? [cover] : []
+		}
+		const base = photoUrl(mapId,cityId,spot.id,true)
+		return Array.from({ length: count }, (_,i) => i ? base + '&slide=' + i : base).filter(available)
 	})
+	watch(selected, () => { slide.value = 0 })
+	watch(gallery, urls => { slide.value = Math.max(0, Math.min(slide.value, urls.length - 1)) })
 	const tipTags = computed(() => {
 		const first = current.value?.tips[0]
 		if (!first) return []
 		return first.split(/[、，,·]/).map(s => s.trim()).filter(Boolean).slice(0, 4)
 	})
 	const extraTips = computed(() => (current.value?.tips || []).slice(1))
-	function previewDetail() {
-		if (displayCover.value) uni.previewImage({ urls: [displayCover.value], current: displayCover.value })
+	function previewDetail(index: number) {
+		const urls = gallery.value
+		if (urls[index]) uni.previewImage({ urls, current: urls[index] })
 	}
-	function photoFailed() {
-		if (current.value) markBroken(current.value, displayCover.value)
+	function tileSource(src: string, i: number) {
+		return i ? available(spotThumbnail(src)) || src : src
+	}
+	function photoFailed(event: Event) {
+		const url = failedPhotoUrl(event)
+		if (current.value && gallery.value.includes(url)) markBroken(current.value, url)
+		else if (url) broken.value.add(url)
 	}
 	const instance = getCurrentInstance()?.proxy
 	let top = 39
@@ -476,11 +531,18 @@
 		if (planning.value) reset()
 		else if (selected.value===spot.id && pos>=0) select(0)
 	}
-	function move(i:number) {
-		if (!ready()) return
-		const ids = chosen.value.slice()
-		ids.splice(i-1,2,ids[i],ids[i-1])
-		void memo.saveDraft(ids)
+	const routePositions = computed(() => points.value.map((spot,i) => '第 ' + (i+1) + ' 站 · ' + spot.place.name))
+	const neighbors = computed(() => {
+		const order = planning.value || dayPlan.value ? points.value : resolve(chosen.value)
+		const i = order.findIndex(spot => spot.id === selected.value)
+		return {
+			previous: i > 0 ? planned(order[i-1]) : undefined,
+			next: i >= 0 && order[i+1] ? planned(order[i+1]) : undefined
+		}
+	})
+	async function move(from:number, to:number) {
+		if (from === to || !ready()) return
+		if (await memo.saveDraft(reordered(chosen.value,from,to))) toast('已移至第 ' + (to+1) + ' 站')
 	}
 	function ready() {
 		if (notesFailed.value) void memo.load()
@@ -506,7 +568,7 @@
 	.atlas { display:flex; flex-direction:column; height:100vh; }
 	.map-stage,.spot-panorama { width:100%; height:100%; }
 	.atlas.reading { height:auto; background:white; }
-	.reading .map-frame { flex:none; height:clamp(245px,77vw,345px); }
+	.reading .map-frame { flex:none; height:clamp(300px,106vw,54vh); }
 	.reading .tray { margin-top:-25px; padding:18px 18px 4px; }
 	.atlas .read-more { flex:none; color:var(--accent); height:32px; gap:2px; font-size:13px; font-weight:600; }
 	.atlas.reading .focus-name { font-size:30px; line-height:1.35; margin:4px 0 6px; padding-bottom:6px; }
@@ -532,6 +594,8 @@
 	.layers { position:absolute; z-index:4; left:0; width:100%; white-space:nowrap; height:50px; }
 	.atlas .layer { display:inline-flex; align-items:center; justify-content:center; padding:0 12px; height:36px; margin:8px 8px 6px 0; font-size:14px; }
 	.spacer { display:inline-block; width:16px; }
+	.layer-count { margin-left:5px; font-size:12px; font-weight:500; color:#58718e; }
+	.layer.active .layer-count { color:white; }
 	.atlas .layer:last-child { margin-right:16px; }
 	.atlas .layer.active { background:var(--accent); color:white; font-weight:600; }
 	.tray { flex:none; position:relative; z-index:5; padding:0 16px env(safe-area-inset-bottom); background:white; border-radius:27px 27px 0 0; margin-top:-6px; box-shadow:0 -5px 18px #213e641c; }
@@ -543,7 +607,7 @@
 	.title-row .hint,.basket { flex:none; }
 	.atlas .basket { gap:4px; font-weight:600; padding:0 10px; border-radius:20px; background:var(--tint); min-height:34px; }
 	.count { background:var(--accent); min-width:18px; line-height:18px; font-size:12px; color:#fff; border-radius:12px; }
-	.flipped,.reorder { transform:rotate(180deg); }
+	.flipped { transform:rotate(180deg); }
 	.dates { white-space:nowrap; margin-bottom:6px; }
 	.atlas .day { display:inline-block; border-radius:18px; font-size:14px; line-height:34px; padding:0 12px; }
 	.list { height:min(18vh,160px); }
@@ -552,8 +616,6 @@
 	.atlas .place { text-align:left; padding:6px 0; min-height:52px; gap:10px; }
 	.place-name { font-weight:600; white-space:normal; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 	.place .thumb { display:flex; width:52px; height:52px; border-radius:13px; flex:none; }
-	.spot-fallback { position:relative; flex-direction:column; gap:4px; background:linear-gradient(145deg,#deedff,#f3f8ff); box-sizing:border-box; }
-	.fallback-idx { font-size:14px; line-height:1; font-weight:700; color:#567494; font-variant-numeric:tabular-nums; letter-spacing:.03em; }
 	.strip { white-space:nowrap; height:76px; }
 	.strip .item { display:inline-flex; width:82%; margin-right:10px; background:#f2f7fc; border:1px solid #dfeaf6; border-radius:12px; vertical-align:top; padding:5px 4px 5px 10px; box-sizing:border-box; }
 	.strip .thumb { width:54px; height:54px; border-radius:8px; }
@@ -608,7 +670,14 @@
 		border-radius:14px; overflow: hidden;
 		background: #f2f7fc; border: 1px solid #dfeaf6;
 	}
-	.hero-photo { width: 100%; height: 100%; display: block; }
+	.hero-photo-wrap { display:flex; gap:3px; box-sizing:border-box; }
+	.tile { position:relative; flex:1; min-width:0; height:100%; }
+	.tile:first-child { flex:1.28; }
+	.spot-panorama { position:relative; overflow:hidden; }
+	.gallery,.hero-photo { width:100%; height:100%; display:block; }
+	.photo-count,.extra-photos { position:absolute; color:#fff; background:rgba(12,27,47,.52); font-weight:600; pointer-events:none; }
+	.photo-count { bottom:39px; right:17px; border-radius:16px; padding:4px 11px; font-size:12px; font-variant-numeric:tabular-nums; }
+	.extra-photos { inset:0; display:flex; justify-content:center; align-items:center; font-size:20px; }
 	.arrangement-card {
 		display: block; width: 100%; text-align: left;
 		margin-top: 10px; padding: 11px 12px; border-radius:14px;

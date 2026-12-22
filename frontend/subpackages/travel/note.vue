@@ -5,16 +5,18 @@
 			<view v-if="item" class="row author">
 				<image v-if="item.author.avatar && !failedFaces[item.author.avatar]" :src="item.author.avatar" class="face" mode="aspectFill" @error="failedFaces[item.author.avatar] = true" />
 				<view v-else class="face center"><hako-icon name="user" color="#76849a" :size="17" /></view>
-				<text class="strong ellipsis">{{ item.author.name }}</text>
-				<text class="hint ellipsis">{{ item.city }}{{ item.category ? ' · ' + item.category : '' }}</text>
+				<view class="grow">
+					<view class="strong ellipsis">{{ item.author.name }}</view>
+					<view class="hint ellipsis">{{ item.city }}{{ item.category ? ' · ' + item.category : '' }}</view>
+				</view>
 			</view>
 		</view>
 		<template v-if="item">
 			<view v-if="item.images.length" class="gallery">
-				<swiper class="slides" @change="slide = $event.detail.current">
+				<swiper class="slides" :current="slide" :duration="180" :style="{ height: slideHeight }" @change="slide = $event.detail.current">
 					<swiper-item v-for="(src,i) in item.images" :key="i">
 						<button hover-class="none" v-if="broken[i]" class="center retry" @click="broken[i] = false">图片加载失败，点击重试</button>
-						<image v-else-if="Math.abs(i - slide) <= 1" class="frame" :src="src" mode="aspectFit" @click="preview(src)" @error="broken[i] = true" />
+						<image v-else-if="Math.abs(i - slide) <= 1" class="frame" :src="src" mode="aspectFit" @load="measureImage(i,$event)" @click="preview(src)" @error="broken[i] = true" />
 					</swiper-item>
 				</swiper>
 				<text v-if="item.images.length > 1" class="position">{{ slide + 1 }} / {{ item.images.length }}</text>
@@ -23,7 +25,7 @@
 				<view class="headline">{{ item.title }}</view>
 				<text v-if="body" selectable class="prose">{{ body }}</text>
 				<button hover-class="none" class="row map-link" :disabled="opening" @click="showMap">
-					<image :src="breeze('postcard')" class="thumb" mode="aspectFill" />
+					<image :src="!thumbFailed && item.cover || fallbackCover" @error="thumbFailed = true" class="thumb" mode="aspectFill" />
 					<view class="grow">
 						<view class="strong ellipsis">{{ item.location || item.city }}</view>
 						<view class="hint">{{ opening ? '正在打开地图…' : '在' + item.city + '地图里选点排行程' }}</view>
@@ -90,7 +92,7 @@
 	import { comments, getNote, publish, related, type Comment, type Note, type NoteDetail } from './discover'
 	import { findMap, getCatalog } from './atlas'
 	import { failure, toast } from './actions'
-	import { breeze } from './breeze'
+	import { fallbackCover } from './breeze'
 	import { openAtlas } from './map-directory'
 	import { useNoteActions } from './note-actions'
 	import { travelNoticeAccepted } from './notice'
@@ -110,6 +112,16 @@
 	})
 	const state = computed(() => actions.states[id.value])
 	const slide = ref(0)
+	const thumbFailed = ref(false)
+	const ratios = ref<Record<number,number>>({})
+	const slideHeight = computed(() => {
+		const ratio = ratios.value[slide.value] || ratios.value[0] || 1.12
+		return 'min(' + Math.max(50,ratio*100) + 'vw,62vh,600px)'
+	})
+	function measureImage(index:number, event: Event) {
+		const size = (event as CustomEvent<{ width:number; height:number }>).detail
+		if (size?.width && size.height) ratios.value[index] = size.height / size.width
+	}
 	const broken = ref<Record<number, boolean>>({})
 	const unavailable = ref(false)
 	const others = ref<Note[]>([])
@@ -153,6 +165,10 @@
 				unavailable.value = true
 				return
 			}
+			slide.value = 0
+			ratios.value = {}
+			broken.value = {}
+			thumbFailed.value = false
 			item.value = detail
 		} catch {
 			unavailable.value = true
@@ -243,30 +259,34 @@
 
 <style scoped>
 	@import './travel.css';
-	.reading { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+	.life.reading { color:#18181b; background:white; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 	.reading .travel-header { background: #fff; border-bottom: 1px solid #0000000a; }
 	.author { position: absolute; z-index: 3; left: 55px; right: 104px; bottom: 0; height: 44px; gap: 8px; }
-	.author .strong { max-width: 48%; flex: none; }
-	.author .hint { min-width: 0; font-size: 12px; }
+	.author .strong { font-size:15px; font-weight:650; line-height:1.3; }
+	.author .face { width:36px; height:36px; }
+	.author .hint { color:#71717a; font-size:12px; line-height:1.35; }
 	.copy { background: white; }
 	.face { width: 30px; height: 30px; flex: none; border-radius: 50%; background: #edf1f5; }
-	.gallery { position: relative; background: #fff; }
-	.slides { height: min(111vw,51vh,530px); }
+	.gallery { position:relative; background:#f6f7fa; }
+	.slides { transition:height 180ms ease-out; }
 	.comment-field { padding:14px; background:#f2f7fc; border-radius:16px; margin:16px 0 24px; }
 	.comment-field textarea { width:100%; height:min(16vh,128px); line-height:1.65; }
 	.comment-field .hint { text-align:right; font-variant-numeric:tabular-nums; }
 	.frame,.gallery .retry { width: 100%; height: 100%; }
-	.position { position: absolute; bottom: 14px; right: 14px; font-size: 12px; color: white; padding: 4px 10px; border-radius: 16px; background: #121926a6; }
-	.copy { padding: 18px 20px; border-radius: 0 0 22px 22px; }
-	.headline { font-size: 21px; font-weight: 700; line-height: 1.4; }
-	.prose,.reply-text { white-space: pre-wrap; display: block; margin-top: 12px; font-size: 15px; line-height: 1.78; color: #384f67; }
+	.position { position: absolute; top: 14px; right: 14px; pointer-events:none; font-size: 12px; color: white; padding: 4px 10px; border-radius: 16px; background: #121926a6; }
+	.copy { padding: 18px 20px; }
+	.headline { font-size:20px; font-weight:700; line-height:1.44; color:#18181b; letter-spacing:-.01em; }
+	.prose,.reply-text { white-space: pre-wrap; display: block; margin-top: 12px; font-size:15.5px; line-height:1.82; color:#27272a; }
 	.reading .map-link { background: #f2f7fc; width: 100%; margin: 16px 0 4px; padding: 12px; border-radius: 16px; gap: 12px; }
-	.section { font-weight: 600; font-size: 17px; padding: 12px 0; }
+	.section { font-weight:700; font-size:16px; padding:12px 0; }
+	.copy .section { border-top:1px solid #f1f1f3; margin-top:20px; padding-top:18px; }
+	.recommend { background:#f5f6f8; }
+	.recommend .section { padding:6px 6px 12px; }
 	.copy .response { margin-bottom: 14px; gap: 10px; align-items: flex-start; }
 	.reply-text { margin-top: 3px; font-size: 15px; line-height: 1.6; }
-	.recommend,.status { padding: 12px 16px; }
+	.recommend,.status { padding:12px; }
 	.status { min-height: 45vh; }
-	.reading .footer { gap: 12px; font-size: 14px; }
+	.reading .footer { gap: 12px; font-size:14px; padding:9px 16px max(10px,env(safe-area-inset-bottom)); }
 	.footer .touch { gap: 4px; }
 	.footer .compose { padding: 0 12px; border-radius: 24px; height: 44px; color: #667386; background: #f3f5f8; }
 </style>

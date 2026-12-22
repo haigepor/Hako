@@ -20,10 +20,12 @@ export function useAtlas(visible: Ref<boolean>, cityId: Ref<string>, mapId: Ref<
 		if (!visible.value) return
 		mapError.value = false
 		try {
-			const map = selected?.id === mapId.value && selected.cityId === cityId.value
-				? selected : await findMap(cityId.value, mapId.value)
+			const id = mapId.value, city = cityId.value
+			const entry = selected?.id === id && selected.cityId === city ? selected : findMap(city, id)
+			const detail = city ? getAtlas(id, city, true) : Promise.resolve(entry).then(map => getAtlas(id, map.cityId, true))
+			const [map, data] = await Promise.all([entry, detail])
+			if (!visible.value || mapId.value !== id || cityId.value !== city) return
 			summary.value = map
-			const data = await getAtlas(map.id, map.cityId)
 			map.count = data.spots.length
 			atlas.value = data
 		} catch {
