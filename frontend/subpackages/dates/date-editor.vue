@@ -230,7 +230,7 @@
 	.editor .inset { padding: 14px 16px calc(104px + env(safe-area-inset-bottom)); }
 	.editor .panel { margin-top: 14px; padding: 0 16px; border-radius: 24px; }
 	.line { min-height: 56px; gap: 8px; border-bottom: 1px solid var(--line); }
-	.panel > .line:last-child, .panel > :last-child > .line { border-bottom: none; }
+	.panel > .line:last-child { border-bottom: none; }
 	.quiet, input { font-size: 14px; color: #485a77; text-align: right; }
 	.row.quiet, .place { gap: 8px; }
 	.line input { height: 44px; font-size: 15px; color: #1a253a; }
