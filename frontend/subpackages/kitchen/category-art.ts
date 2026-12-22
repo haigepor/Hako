@@ -9,6 +9,13 @@ export const foodIcons = [
 ].map(([id,name]) => ({ id,name }))
 const illustrations = foodIcons.map(item => item.id)
 
+export function menuIllustration(icon: string) {
+	if (['frequent', 'meat', 'vegetable', 'soup', 'rice'].includes(icon)) {
+		return kitchenArt + 'menu-v1/supper/' + icon + '.webp'
+	}
+	return categoryImage(icon)
+}
+
 export function categoryImage(icon: string) {
 	if (icon === 'all' || icon === 'frequent') return ''
 	return kitchenArt + 'category-' + (illustrations.includes(icon) ? icon : 'dumpling') + '.png'

@@ -3,7 +3,7 @@
 		<hako-header title="食材用量" intercept @back="back" />
 		<view class="inset amounts" :class="{ 'with-undo': removed }">
 			<view class="panel row intro">
-				<view class="media"><dish-cover :photo="dish.photo" :category="dish.category" /></view>
+				<view class="media"><dish-cover :photo="dish.photo" :category="dish.category" :source="dish.sourceRecipeId" /></view>
 				<view class="fill heading"><view class="ellipsis">{{ dish.name || '新增菜品' }}</view><view class="muted">按 1 份填写</view></view>
 				<button hover-class="none" class="chip" :aria-checked="double" :class="{ chosen: double }" @click="double = !double">{{ double ? '收起预览' : '预览 2 份' }}</button>
 			</view>

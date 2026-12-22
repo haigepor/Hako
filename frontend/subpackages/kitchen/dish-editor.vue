@@ -9,6 +9,9 @@
 				<swiper v-if="dish.photos.length" @change="slide = $event.detail.current" class="media hero" :indicator-dots="dish.photos.length > 1" :indicator-active-color="theme.accent">
 					<swiper-item v-for="(path,i) in dish.photos" :key="path"><hako-photo v-if="Math.abs(i - slide) <= 1" eager :src="path" /></swiper-item>
 				</swiper>
+				<view v-else-if="dish.sourceRecipeId" class="media hero">
+					<dish-cover photo="" :category="dish.category" :source="dish.sourceRecipeId" />
+				</view>
 				<button hover-class="none" v-else class="center hero no-photo" @click="enter('管理照片')">
 					<image :src="artwork + 'kitchen/dine.png'" mode="aspectFit" />
 					<view class="row"><hako-icon name="camera" :size="19" :color="theme.accent" />添加菜品照片</view>
@@ -58,10 +61,11 @@
 					<view v-else-if="!store.categories.length" class="muted">请先新增一个分类。</view>
 				</view>
 				<button class="panel row upload" hover-class="none" @click="enter('管理照片')">
-					<view class="media" v-if="dish.photo"><hako-photo :src="dish.photo" /></view>
+					<view class="media" v-if="dish.photo || dish.sourceRecipeId"><dish-cover :photo="dish.photo" :category="dish.category" :source="dish.sourceRecipeId" /></view>
 					<view v-else class="center badge soft"><hako-icon name="camera" :color="theme.accent" :size="23" /></view>
 					<view class="fill">{{ dish.photo ? '管理照片' : '添加照片' }}
 						<view v-if="failed" class="error">请核对照片后重新保存</view>
+						<view v-else-if="!dish.photo && dish.sourceRecipeId" class="muted">默认使用原菜谱封面</view>
 						<view v-else class="muted">{{ dish.photo ? dish.photos.length + ' / 9 张' : '最多 9 张，首张为封面' }}</view>
 					</view>
 					<hako-icon :name="dish.photo ? 'next' : 'add'" :color="theme.accent" :size="18" />
@@ -145,6 +149,7 @@
 	import { message } from '@/api/validation'
 	import { kitchen } from '@/utils/navigation'
 	import FoodPicker from './food-picker.vue'
+	import DishCover from './dish-cover.vue'
 	import { categoryImage, fixed } from './category-art'
 	import { recipePhotos, recipeSteps } from './demo-recipes'
 	import IngredientEditor from './ingredient-editor.vue'

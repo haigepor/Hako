@@ -107,7 +107,6 @@ export const useDinner = defineStore('dinner', {
 		moreRecords: false,
 		notes: {} as Record<string,string>,
 		pendingDish: undefined as Dish | undefined,
-		recipeSeed: undefined as Pick<Dish,'name' | 'ingredients' | 'steps' | 'minutes' | 'sourceRecipeId' | 'difficulty'> | undefined,
 		recent: [] as string[],
 		tab: 0,
 		me: '我', avatar: '/static/life/man.jpg', partner: '另一半',

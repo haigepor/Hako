@@ -6,6 +6,8 @@ declare namespace UniNamespace {
 }
 
 declare module '@dcloudio/uni-app' {
+	export function onReady(callback: () => void): void
+	export function onResize(callback: (event: Page.ResizeOption) => void): void
 	export function onPullDownRefresh(callback: () => void): void
 	export function onReachBottom(callback: () => void): void
 	export function onPageScroll(callback: (event: Page.PageScrollOption) => void): void

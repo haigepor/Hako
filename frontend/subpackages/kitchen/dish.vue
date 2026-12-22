@@ -47,6 +47,10 @@
 					</button>
 				</template>
 				<template #taste>
+					<view v-if="unmeasured.length" class="source-amounts">
+						<view>原菜谱补充 · 不计入买菜清单</view>
+						<text>{{ unmeasured.join('、') }}</text>
+					</view>
 					<view class="info">
 						<view class="between heading">
 							<view class="row">我的口味<text v-if="preferred && preferred === currentTaste" class="applied">已用偏好</text></view>
@@ -159,6 +163,7 @@
 
 <script setup lang="ts">
 	import { usePullRefresh } from '@/composables/usePullRefresh'
+	import { ingredientsForDish } from './recipe-import'
 	import { thumbnailPath } from '@/api/images'
 	import { artwork, kitchenArt } from '@/utils/artwork'
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
@@ -220,6 +225,12 @@
 	const originals = computed(() => dish.value ? recipePhotos(dish.value) : [])
 	// 链接的封面和步骤仅用于阅读，不能作为私人上传内容提交给厨房。
 	const linked = ref<Recipe>()
+	const unmeasured = computed(() => {
+		if (!linked.value || !dish.value) return []
+		const names = new Set(dish.value.ingredients.map(i => i.name))
+		return ingredientsForDish(linked.value.materials).pending
+			.filter(row => !names.has(row.name)).map(row => row.name + ' ' + row.original)
+	})
 	watch(() => dish.value?.sourceRecipeId, async (source, _, cleanup) => {
 		linked.value = undefined
 		if (!source) return
@@ -239,7 +250,14 @@
 	const steps = computed(() => {
 		if (!dish.value) return []
 		const own = recipeSteps(dish.value)
-		return own.length || !linked.value ? withIllustrations(own, dish.value.illustrationId) : illustratedSteps(linked.value)
+		if (!linked.value) return withIllustrations(own, dish.value.illustrationId)
+		const source = illustratedSteps(linked.value)
+		if (!own.length) return source
+		return withIllustrations(own, dish.value.illustrationId).map((step, i) => {
+			const original = source[i]
+			if (step.photo || !original || step.title !== original.title || step.text !== original.text) return step
+			return { ...step, photo: original.photo, thumbnail: original.thumbnail }
+		})
 	})
 	const viewing = ref(false)
 	const memo = ref('')
@@ -393,6 +411,8 @@
 
 <style scoped>
 	.original-recipe { gap: 6px; font-weight: 500; justify-content: flex-start; }
+	.source-amounts { padding: 12px 16px; background: #f6f7fa; border-radius: 14px; color: #626775; font-size: 13px; line-height: 21px; }
+	.source-amounts view { font-weight: 600; color: #393d46; margin-bottom: 4px; }
 	.detail {
 		--ink: #18181b;
 		--quiet: #71717a;

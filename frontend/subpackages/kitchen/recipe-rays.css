@@ -1,0 +1,10 @@
+.kitchen-rays, .kitchen-rays::before, .kitchen-rays::after {
+	width: 3px;
+	height: 8px;
+	border-radius: 3px;
+	background: #fa7b26;
+}
+.kitchen-rays { display: inline-block; position: relative; margin: 0 9px; vertical-align: top; transform: rotate(48deg); }
+.kitchen-rays::before, .kitchen-rays::after { content: ''; position: absolute; top: 3px; height: 6px; }
+.kitchen-rays::before { left: -7px; transform: rotate(-34deg); }
+.kitchen-rays::after { right: -7px; transform: rotate(34deg); }

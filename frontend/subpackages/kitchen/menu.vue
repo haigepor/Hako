@@ -38,7 +38,7 @@
 				</view>
 				<view v-for="item in rows" :key="item.id" class="row dish">
 					<view class="row fill dish-link" :role="past ? undefined : 'button'" hover-class="none" @click="!past && kitchen('dish', 'id=' + item.id)">
-						<view class="media"><dish-cover :photo="item.photo" :category="item.category" /></view>
+						<view class="media"><dish-cover :photo="item.photo" :category="item.category" :source="item.sourceRecipeId" /></view>
 						<view class="fill">
 							<view class="name">{{ item.name }}</view>
 							<view class="muted intent">{{ store.people[item.person] }} · {{ item.portions }} 份</view>
@@ -154,8 +154,8 @@
 		return [mine || other].filter(Boolean)
 	}
 	const rows = computed(() => {
-		const items = past.value ? past.value.choices.map(item => ({ ...item, category: '' }))
-			: store.selected.map(item => ({ ...item, name: item.dish.name, photo: item.dish.photo, category: item.dish.category }))
+		const items = past.value ? past.value.choices.map(item => ({ ...item, category: '', sourceRecipeId: undefined }))
+			: store.selected.map(item => ({ ...item, name: item.dish.name, photo: item.dish.photo, category: item.dish.category, sourceRecipeId: item.dish.sourceRecipeId }))
 		return items.map(item => ({ ...item, taste: taste(item) }))
 	})
 	const canRecord = computed(() => {

@@ -88,8 +88,14 @@ export function recipes(filter: Filter, page: number, mode?: RecipeMode) {
 	})
 }
 
-export function recipe(id: string) {
-	return request(`/recipes/${id}`, raw => {
+// 保存菜品会清空请求缓存；保留本次浏览已验证的公开封面，回厨房不用重新请求整篇菜谱。
+const viewedCovers = new Map<string, string>()
+export function recipeCover(id: string) {
+	return houseCover(id) || viewedCovers.get(id)
+}
+
+export async function recipe(id: string) {
+	const result = await request(`/recipes/${id}`, raw => {
 		const row = object(raw)
 		const sourceUrl = str(row.sourceUrl)
 		const item = summary(raw)
@@ -113,6 +119,8 @@ export function recipe(id: string) {
 			})
 		}
 	})
+	viewedCovers.set(id, result.cover)
+	return result
 }
 
 export type Recipe = Awaited<ReturnType<typeof recipe>>

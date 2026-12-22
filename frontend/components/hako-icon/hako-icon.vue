@@ -44,6 +44,8 @@
 	import x from 'heroicons/24/outline/x-mark.svg?raw'
 	import trash from 'heroicons/24/outline/trash.svg?raw'
 	import flame from 'heroicons/24/outline/fire.svg?raw'
+	import folder from 'heroicons/24/outline/folder.svg?raw'
+	import difficulty from 'heroicons/24/outline/chart-bar.svg?raw'
 	import book from 'heroicons/24/outline/book-open.svg?raw'
 	import users from 'heroicons/24/outline/users.svg?raw'
 	import layers from 'heroicons/24/outline/square-3-stack-3d.svg?raw'
@@ -95,7 +97,7 @@
 		home, homeOn, tools, toolsOn, history, historyOn, user, userOn, calendar, next,
 		back, arrow, add, minus, heart, heartOn, star, pot, menu, cart, edit, shield, chat,
 		search, more, camera, microphone, x, trash, flame, book, users, layers, time, settings, lock,
-		mail, phone, down
+		mail, phone, down, folder, difficulty
 	}
 	const props = withDefaults(defineProps<{
 		name: keyof typeof icons

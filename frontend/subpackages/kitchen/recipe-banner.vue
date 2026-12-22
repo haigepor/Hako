@@ -4,22 +4,25 @@
 			:interval="4800" :duration="420" @change="swipe">
 			<swiper-item v-for="item in slides" :key="item.id">
 				<button class="pick" hover-class="none" @click="emit('open', item.id)">
-					<image v-if="item.ready && item.src && !failed[item.src]" class="banner" mode="aspectFill" :src="item.src"
+					<image v-if="item.ready && item.src && !failed[item.src]" class="banner" :class="{ wide: item.wide }" mode="aspectFill" :src="item.src"
 						@error="failed[item.src] = true" />
 					<image v-else-if="item.ready" class="fallback" mode="aspectFit" :src="artwork + 'kitchen/dine.png'" />
 					<view class="shade" />
 					<view v-if="item.src && failed[item.src]" class="center retry-image" @click.stop="failed[item.src] = false">
 						<hako-icon name="retry" color="#fff" :size="16" />重试图片
 					</view>
-					<view class="row label"><hako-icon name="flame" :size="16" color="#ffb35c" />今日推荐</view>
 					<view class="caption">
-						<view class="name" :class="{ long: item.headline.length > 10 }">{{ item.headline }}</view>
+						<view class="row label"><hako-icon name="flame" :size="16" color="#e8580b" />今日推荐</view>
+						<view class="name" :class="{ long: item.headline.length > 6 }">{{ item.headline }}</view>
 						<view class="row meta">
-							<image v-if="item.ready && item.portrait" class="portrait" :src="item.portrait" mode="aspectFit" />
-							<text class="ellipsis">{{ item.byline }}</text>
-							<text v-if="item.minutes" class="duration">· {{ item.minutes }} 分钟</text>
+							<view v-if="item.minutes" class="row duration"><hako-icon name="time" :size="15" color="#68584e" />{{ item.minutes }} 分钟</view>
+							<text v-if="item.minutes && item.own">·</text>
+							<text v-if="item.own">2 人份</text>
+							<text v-else-if="!item.minutes" class="ellipsis">{{ item.byline }}</text>
 						</view>
 					</view>
+					<view class="doodle"><hako-icon name="heart" color="#fff" :size="23" /></view>
+					<view v-if="item.added" class="row saved"><hako-icon name="check" :size="14" :color="theme.accent" />已加入</view>
 				</button>
 			</swiper-item>
 		</swiper>
@@ -33,9 +36,11 @@
 	import { artwork, kitchenArt } from '@/utils/artwork'
 	import { computed, ref } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
+	import { useTheme } from '@/composables/useTheme'
 	import { houseCover, type RecipeSummary } from './recipes-api'
 
-	const props = defineProps<{ items: RecipeSummary[]; index: number; active: boolean }>()
+	const { theme } = useTheme()
+	const props = defineProps<{ items: RecipeSummary[]; index: number; active: boolean; added: string[] }>()
 	const emit = defineEmits<{ select: [index: number]; open: [id: string] }>()
 	const failed = ref<Record<string, boolean>>({})
 	const slides = computed(() => props.items.map((item, i) => {
@@ -43,7 +48,8 @@
 		// 首屏仅取当前和左右相邻图，滑动时保持可见项有图。
 		const distance = Math.abs(i - props.index)
 		const ready = distance <= 1 || distance === props.items.length - 1
-		return { ...item, ready, src: banner && !failed.value[banner] ? banner : item.cover }
+		const wide = !!banner && !failed.value[banner]
+		return { ...item, ready, wide, added: props.added.includes(item.id), src: wide ? banner : item.cover }
 	}))
 	function swipe(event: { detail: { current: number; source: string } }) {
 		if (event.detail.current !== props.index) emit('select', event.detail.current)
@@ -51,21 +57,27 @@
 </script>
 
 <style scoped>
-	.daily { position: relative; margin-top: 14px; border-radius: 23px; overflow: hidden; background: #795338; }
-	.slides { height: clamp(184px,51vw,236px); }
-	.daily .pick { display: block; position: relative; width: 100%; height: 100%; color: white; text-align: left; }
-	.banner, .shade { position: absolute; inset: 0; width: 100%; height: 100%; }
-	.shade { background: linear-gradient(to top,rgba(25,14,4,.79),rgba(22,13,5,.31) 43%,transparent 82%); }
+	.daily { position: relative; margin-top: 14px; border-radius: 18px; overflow: hidden; background: #ffeed9; }
+	.slides { height: clamp(124px,32vw,150px); }
+	.daily .pick { display: block; position: relative; width: 100%; height: 100%; color: #231c18; text-align: left; }
+	.banner { position: absolute; right: 0; top: 0; height: 100%; width: 63%; }
+	.banner.wide { width: 86%; }
+	.shade { position: absolute; inset: 0; background: linear-gradient(95deg,#fff1de 0%,#ffead1 34%,rgba(255,234,209,.92) 39%,transparent 57%); }
 	.fallback { position: absolute; right: 0; top: 6%; height: 88%; width: 54%; }
-	.retry-image { position: absolute; top: 6px; right: 8px; height: 44px; padding: 0 12px; gap: 4px; background: #241c18a8; border-radius: 22px; font-size: 13px; }
-	.caption { position: absolute; left: 17px; right: 18px; bottom: 16px; text-shadow: 0 1px 5px #28120455; }
-	.label { position: absolute; left: 14px; top: 14px; background: #241c18a8; border-radius: 18px; padding: 5px 10px 5px 8px; gap: 4px; line-height: 18px; font-size: 13px; font-weight: 600; }
-	.name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 25px; line-height: 1.28; font-weight: 700; }
-	.name.long { font-size: 20px; }
-	.meta { max-width: calc(100% - 82px); font-size: 14px; font-weight: 500; gap: 6px; line-height: 20px; margin-top: 7px; }
-	.portrait { width: 29px; height: 29px; flex-shrink: 0; border-radius: 50%; background: #fff9ee; }
-	.duration { flex-shrink: 0; }
-	.daily .dots { position: absolute; right: 5px; bottom: 8px; height: 44px; gap: 5px; padding: 0 12px; }
-	.dot { width: 6px; height: 6px; border-radius: 4px; background: #ffffff80; transition: width .25s; }
-	.dot.selected { background: white; width: 17px; }
+	.retry-image { position: absolute; right: 10px; bottom: 10px; height: 44px; padding: 0 12px; gap: 4px; background: #fff9f1ec; border-radius: 22px; font-size: 13px; }
+	.caption { position: absolute; left: 15px; width: 42%; top: 0; bottom: 18px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+	.label { color: #d84f07; gap: 4px; line-height: 18px; font-size: 13px; font-weight: 600; }
+	.name { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: clamp(20px,5.6vw,24px); line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+	.name.long { font-size: 17px; }
+	.meta { font-size: 13px; gap: 5px; line-height: 18px; color: #68584e; }
+	.duration { gap: 4px; }
+	.doodle { position: absolute; left: 46%; top: 10%; transform: rotate(-18deg); }
+	.saved { position: absolute; top: 8px; right: 8px; padding: 3px 8px; gap: 2px; background: #fffffff5; border-radius: 20px; color: var(--accent); font-size: 12px; font-weight: 600; }
+	.daily .dots { position: absolute; left: 0; bottom: -5px; height: 44px; gap: 5px; padding: 0 16px; }
+	.dot { width: 6px; height: 6px; border-radius: 4px; background: #dfc7af; transition: width .25s ease; }
+	.dot.selected { background: #ef731c; width: 16px; }
+	@media (max-width: 360px) {
+		.caption { left: 12px; gap: 3px; }
+		.meta { font-size: 12px; gap: 3px; }
+	}
 </style>

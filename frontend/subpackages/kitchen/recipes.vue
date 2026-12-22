@@ -1,5 +1,8 @@
 <template>
 	<view class="life cookbook" @click="focused = false" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
+		<view v-if="!id" class="recipe-backdrop" aria-hidden="true">
+			<image :src="artwork + 'kitchen/menu-v1/recipes/header.webp'" mode="widthFix" />
+		</view>
 		<view v-if="!reading" class="recipe-nav" :class="{ raised: scrolled }">
 			<hako-header :title="id ? '菜谱详情' : '菜谱灵感'" :intercept="!id && !home" @back="reset" />
 		</view>
@@ -21,7 +24,8 @@
 						<button v-for="word in recent" :key="word" class="chip" hover-class="none" @click="repeat(word)"><text class="ellipsis">{{ word }}</text></button>
 					</view>
 				</view>
-				<recipe-banner v-if="featured && picks" class="spotlight" :active="visible && !focused" :items="picks.items" :index="pickIndex" @open="open" @select="pickIndex = $event" />
+				<recipe-banner v-if="featured && picks" class="spotlight" :active="visible && !focused" :items="picks.items" :index="pickIndex"
+					:added="recommendedAdded" @open="open" @select="pickIndex = $event" />
 				<view v-if="filter && !searching && shortcuts.length" class="shortcuts">
 					<button v-for="group in shortcuts" :key="group.id" class="shortcut" :class="{ active: group.id === activeGroup }"
 						:aria-checked="group.id === activeGroup" hover-class="none" @click="browse(group)">
@@ -30,12 +34,12 @@
 						<view v-if="group.id === activeGroup" class="center selected"><hako-icon name="check" color="white" :size="12" /></view>
 					</button>
 					<button class="shortcut directory" hover-class="none" @click="directory">
-						<image :src="artwork + 'kitchen/discover-all.png'" mode="aspectFit" />
+						<image :src="artwork + 'kitchen/menu-v1/recipes/all.webp'" mode="aspectFit" />
 						<view class="shortcut-name">全部分类</view>
 					</button>
 				</view>
 				<view v-if="home && items.length" class="between shelf">
-					<text class="section-title">今天吃什么</text>
+					<view class="section-title">今天吃什么<view class="kitchen-rays" aria-hidden="true" /></view>
 					<button v-if="visibleItems.length > 1" class="row link refresh" hover-class="none" :disabled="busy" @click="changeBatch"><hako-icon name="retry" :size="16" color="#71717a" />换一批</button>
 				</view>
 				<view v-else-if="!home" class="between results-title">
@@ -93,7 +97,7 @@
 					<button hover-class="none" v-if="detail.cover && broken[detail.cover]" class="retry-photo" @click="broken[detail.cover] = false">重试加载封面</button>
 					<hako-header :title="scrolled ? detail.name : ''" :glass="!scrolled" pinned :raised="scrolled" />
 				</view>
-				<recipe-body class="overview" :name="detail.name" :minutes="detail.minutes" :items="materials"
+				<recipe-body class="overview" :name="detail.name" :minutes="detail.minutes" :difficulty="difficulty" :items="materials"
 					:attributed="!detail.own" :count="detail.own ? people : 0" :base="2" :steps="steps" :visible="visible"
 					@change="people = $event" @finish="finish">
 					<template #author>
@@ -103,12 +107,19 @@
 						</view>
 					</template>
 					<template #meta>
-						<view v-if="!detail.own && (detail.backup || detail.grade)" class="row attribution">
-							<text v-if="detail.backup">{{ detail.difficulty <= 2 ? '简单' : detail.difficulty <= 3 ? '适中' : '进阶' }} · {{ detail.servings }} 份</text>
-							<text v-if="detail.grade" class="score">{{ detail.grade }} 分</text>
+						<view v-if="(!detail.own && difficulty) || detail.servings || detail.grade || detail.overview" class="between extra-facts">
+							<view class="row attribution">
+								<text v-if="!detail.own && difficulty">{{ difficulty }}</text>
+								<text v-if="detail.servings">{{ detail.servings }} 份</text>
+								<text v-if="detail.grade" class="score">{{ detail.grade }} 分</text>
+							</view>
+							<button v-if="detail.overview" class="row link source" hover-class="none" @click="overview = true">查看图解<hako-icon name="next" :size="14" :color="theme.accent" /></button>
 						</view>
-						<view v-if="detail.summary" class="intro">{{ detail.summary }}</view>
-						<button v-if="detail.overview" class="row link source" hover-class="none" @click="overview = true">查看图解长图 ›</button>
+						<button v-if="detail.summary.length > 36" class="row intro" hover-class="none" :aria-expanded="expandedIntro" @click="expandedIntro = !expandedIntro">
+							<text class="fill" :class="{ brief: !expandedIntro }">{{ detail.summary }}</text>
+							<hako-icon name="down" :class="{ up: expandedIntro }" :size="16" color="#71717a" />
+						</button>
+						<view v-else-if="detail.summary" class="intro">{{ detail.summary }}</view>
 					</template>
 					<view v-if="tips.length" class="tip">
 						<view class="row tip-heading"><image src="/subpackages/kitchen/static/chef-tip.png" mode="aspectFit" />烹饪小贴士</view>
@@ -123,10 +134,22 @@
 					<scroll-view scroll-y class="chart-scroll"><image :src="detail.overview" mode="widthFix" @error="chartFailed" /></scroll-view>
 				</view>
 				<hako-gallery v-if="preview" :photos="[detail.cover]" :start="0" @close="preview = false" />
-				<view class="footer">
-					<button v-if="fromDish" class="pill" hover-class="none" @click="backToDish">返回我们的菜谱</button>
-					<button v-else-if="existing" class="pill" hover-class="none" @click="kitchen('dish','id=' + existing.id)">查看已加入的菜品<hako-icon name="next" color="#fff" :size="17" /></button>
-					<button v-else class="pill" hover-class="none" @click="review = true"><hako-icon name="add" color="#fff" :size="19" />加入我们的菜谱</button>
+				<view class="footer row" :class="{ added: existing }">
+					<button v-if="fromDish" class="pill fill" hover-class="none" @click="backToDish">返回我们的菜谱</button>
+					<template v-else-if="existing">
+						<button class="row category-link" aria-label="查看已加入菜品" hover-class="none" @click="kitchen('dish','id=' + existing.id)">
+							<hako-icon name="check" :color="theme.accent" :size="18" />已加入
+						</button>
+						<button class="pill fill" hover-class="none" @click="kitchen('choose')">回厨房选菜<hako-icon name="arrow" color="#fff" :size="18" /></button>
+					</template>
+					<template v-else>
+						<button v-if="store.scope" class="row category-link" aria-label="调整菜名、分类和用量" hover-class="none" :disabled="saving" @click="review = true">
+							<hako-icon name="folder" :size="18" color="#52525b" /><text class="ellipsis">{{ category?.name || '选择分类' }}</text><hako-icon name="down" :size="15" />
+						</button>
+						<button class="pill fill" hover-class="none" :disabled="saving || (store.loading && !store.categories.length)" @click="create">
+							<hako-icon v-if="!saving" name="add" color="#fff" :size="19" />{{ saving ? '正在加入…' : '加入我们的菜谱' }}
+						</button>
+					</template>
 				</view>
 			</template>
 			<template v-else-if="filter">
@@ -140,14 +163,19 @@
 									<image v-else class="dish-photo fallback" :src="artwork + 'kitchen/dine.png'" mode="aspectFit" />
 								</template>
 								<view v-if="item.cover && broken[item.cover]" class="retry-photo" @click.stop="broken[item.cover] = false">重试图片</view>
-								<view v-if="item.minutes" class="row cook-time"><hako-icon name="time" color="#fff" :size="13" />{{ item.minutes }} 分钟</view>
+								<view v-if="item.added" class="row saved-mark">
+									<hako-icon name="check" :size="14" :color="theme.accent" />已加入
+								</view>
 							</view>
 							<view class="flow-title">{{ item.headline }}</view>
-							<view v-if="item.byline" class="flow-meta">
-								<image v-if="row < imageRows" lazy-load class="flow-face" :src="item.portrait" mode="aspectFit" />
-								<text class="ellipsis fill">{{ item.byline }}</text>
+							<view class="flow-meta">
+								<view v-if="item.minutes" class="row cook-time"><hako-icon name="time" color="#71717a" :size="14" />{{ item.minutes }} 分钟</view>
 								<text v-if="item.own">2 人份</text>
-								<text v-else-if="item.stepCount">{{ item.stepCount }} 步</text>
+								<template v-else>
+									<image v-if="!item.minutes && item.portrait && row < imageRows" lazy-load class="flow-face" :src="item.portrait" mode="aspectFit" />
+									<text v-if="item.byline" class="ellipsis fill">{{ item.byline }}</text>
+									<text v-if="item.stepCount && !item.minutes">{{ item.stepCount }} 步</text>
+								</template>
 							</view>
 						</button>
 					</view>
@@ -170,12 +198,24 @@
 				</view>
 			</template>
 		</view>
-		<hako-sheet v-if="review && detail && seed" title="核对菜品" @close="review=false">
-			<view class="message">将带入 {{ seed.ingredients.length }} 项食材{{ importSteps.length ? '和 ' + importSteps.length + ' 个步骤' : '' }}。保存后，两个人都能查看原菜谱的图文做法。</view>
-			<input v-model="name" class="field" placeholder="菜品名称（最多 25 字）" maxlength="25" />
+		<hako-sheet v-if="review && detail && seed && !existing" title="加入我们的菜谱" @close="review=false">
+			<view class="row import-summary">
+				<image v-if="detail.cover && !broken[detail.cover]" :src="detail.cover" mode="aspectFill" />
+				<view class="fill">
+					<input v-model="name" class="field" placeholder="菜品名称（最多 25 字）" maxlength="25" />
+					<view class="muted">{{ seed.ingredients.length }} 项食材 · {{ detail.steps.length }} 个步骤</view>
+				</view>
+			</view>
 			<view v-if="duplicate" class="between error">已有同名菜品，请换个名字<button hover-class="none" class="link" @click="kitchen('dish','id=' + duplicate.id)">查看已有</button></view>
+			<view class="heading">放入分类</view>
+			<view class="chips import-categories">
+				<button v-for="c in store.categories" :key="c.id" class="chip" :class="{ chosen: category?.id === c.id }" hover-class="none" @click="picked = c.id">
+					<hako-icon v-if="category?.id === c.id" name="check" :color="theme.accent" :size="15" />{{ c.name }}
+				</button>
+				<button v-if="!store.categories.length" class="link" hover-class="none" @click="kitchen('categories')">管理分类</button>
+			</view>
 			<view v-if="seed.pending.length" class="review-amounts">
-				<view class="between"><text class="heading">补充用量</text><text class="muted">留空则不带入</text></view>
+				<view class="between"><text class="heading">补充用量</text><text class="muted">留空仅保留原文</text></view>
 				<scroll-view scroll-y class="corrections">
 					<view v-for="row in seed.pending" :key="row.index" class="row correction">
 						<view class="fill">{{ row.name }}<view class="muted">原文：{{ row.original }}</view></view>
@@ -186,17 +226,14 @@
 				<view v-if="seed.invalid" class="error">请填写明确用量，如 8个、半勺或适量。</view>
 			</view>
 			<view v-if="seed.skipped.length" class="message">超出菜品限制，请在编辑时补充：{{ seed.skipped.join('、') }}</view>
-			<view class="decisions">
-				<button hover-class="none" class="pill cancel" @click="review=false">取消</button>
-				<button hover-class="none" class="pill" :disabled="!name.trim() || !!duplicate || seed.invalid" @click="create">继续编辑</button>
-			</view>
+			<button hover-class="none" class="pill confirm-import" :disabled="!name.trim() || !!duplicate || seed.invalid || !category || saving" @click="create">{{ saving ? '正在加入…' : '加入菜谱' }}</button>
 		</hako-sheet>
 	</view>
 </template>
 
 <script setup lang="ts">
 	import { usePullRefresh } from '@/composables/usePullRefresh'
-	import { artwork, kitchenArt } from '@/utils/artwork'
+	import { artwork } from '@/utils/artwork'
 	import { computed, ref, shallowRef, watch } from 'vue'
 	import { onLoad, onUnload, onShow, onHide, onReachBottom, onPageScroll } from '@dcloudio/uni-app'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
@@ -214,22 +251,26 @@
 	import { useDinner } from '@/stores/dinner'
 	import { account, kitchen } from '@/utils/navigation'
 	import { ApiError } from '@/api/request'
-	import { ingredientsForDish } from './recipe-import'
+	import { imageBatch } from '@/api/images'
+	import { saveDish } from '@/api/kitchen'
+	import { showError } from '@/api/validation'
+	import { useSpaceSync } from '@/composables/useSpaceSync'
+	import { ingredientsForDish, suggestedCategory } from './recipe-import'
 	import { categories, recipes, recipe, recipeId, type Recipe, type Filter } from './recipes-api'
 
 	const { theme } = useTheme()
 	const scrolled = ref(false)
 	const { windowHeight, windowWidth } = uni.getWindowInfo()
 	// 按最矮卡片估计可见行，提前一行挂载。保留占位和标题，回滚无需重新解码。
-	const minRow = (Math.min(windowWidth, 480) - 40) * 0.425 + 56
+	const minRow = (Math.min(windowWidth, 480) - 40) * 0.35 + 56
 	const reached = ref(0)
 	const imageRows = computed(() => {
 		// 精选轮播、分类和标题占据首屏上部；搜索结果从靠近顶部开始。
-		const top = featured.value ? 360 : 0
+		const top = featured.value ? 316 : 0
 		return Math.max(2, Math.ceil((windowHeight + reached.value - top) / minRow))
 	})
 	onPageScroll(({ scrollTop }) => {
-		scrolled.value = scrollTop > 0
+		scrolled.value = scrollTop > (id.value ? 72 : 4)
 		if (scrollTop > reached.value) reached.value = Math.ceil(scrollTop / minRow) * minRow
 	})
 	const auth = useAuthStore()
@@ -254,6 +295,7 @@
 		return label.value
 	})
 	const overview = ref(false)
+	const expandedIntro = ref(false)
 	const statusText = computed(() => {
 		if (source.value === 'cached') return '已显示缓存菜谱'
 		if (source.value !== 'backup') return ''
@@ -279,15 +321,15 @@
 		const move = new Set(rows.slice(0, count).map(row => row.id))
 		items.value = [...items.value.filter(row => !move.has(row.id)), ...rows.slice(0, count)]
 	}
-	type FlowCard = Results['items'][number] & { ratio: number }
+	type FlowCard = Results['items'][number] & { ratio: number; added: boolean }
 	const columns = computed(() => {
 		const result: FlowCard[][] = [[], []]
 		const heights = [0, 0]
-		const frames = [116, 85, 120, 96, 89, 112]
+		const frames = [98, 70, 82, 94, 78, 101]
 		visibleItems.value.forEach((item, i) => {
 			const lane = heights[0] <= heights[1] ? 0 : 1
 			const ratio = frames[i % frames.length]
-			result[lane].push({ ...item, ratio })
+			result[lane].push({ ...item, ratio, added: addedIds.value.has(item.id) })
 			heights[lane] += ratio + (item.headline.length > 9 ? 62 : 49)
 		})
 		return result
@@ -297,7 +339,7 @@
 	const next = ref<number | null>(null)
 	const nextMode = ref<Results['nextMode']>()
 	function topicArt(id: string) {
-		return ['quick','slow','egg'].includes(id) ? kitchenArt + 'discover-' + id + '.png' : ''
+		return ['quick','slow','egg'].includes(id) ? artwork + 'kitchen/menu-v1/recipes/' + id + '.webp' : ''
 	}
 	const relatedTopics = computed(() => searching.value ? matches.value.map(item => ({
 		...item, name: item.id === 'quick' ? '快手菜' : item.name, art: topicArt(item.id)
@@ -334,14 +376,33 @@
 
 	const detail = ref<Recipe>()
 	const fromDish = ref(false)
+	useSpaceSync('catalog', () => !fromDish.value)
+	const addedIds = computed(() => new Set(store.dishes.map(dish => dish.sourceRecipeId)))
+	const recommendedAdded = computed(() => picks.value?.items.filter(item => addedIds.value.has(item.id)).map(item => item.id) ?? [])
+	const difficulty = computed(() => {
+		const item = detail.value
+		if (!item || (!item.own && !item.difficulty)) return ''
+		return item.difficulty > 3 ? '进阶' : item.difficulty > 2 ? '适中' : '简单'
+	})
 	const existing = computed(() => store.scope && store.dishes.find(dish => dish.sourceRecipeId === id.value))
 	const broken = ref<Record<string,boolean>>({})
 	const busy = ref(false)
 	const problem = ref('')
 	const hint = ref('')
 	const review = ref(false)
+	const saving = ref(false)
+	const picked = ref<string>()
+	const category = computed(() => {
+		const key = picked.value || (detail.value && suggestedCategory(detail.value, store.categories))
+		return key ? store.categories.find(c => c.id === key) : undefined
+	})
 	const name = ref('')
 	const corrections = ref<Record<number,string>>({})
+	watch(() => store.scope, () => {
+		review.value = false
+		picked.value = undefined
+		corrections.value = {}
+	})
 	const seed = computed(() => detail.value && ingredientsForDish(detail.value.materials, corrections.value))
 	const duplicate = computed(() => store.scope && store.dishes.find(dish => dish.name === name.value.trim()))
 	function backToDish() {
@@ -544,43 +605,69 @@
 		})
 		return rows.length <= 30 ? rows : []
 	})
-	function create() {
+	async function create() {
 		const item = detail.value
-		if (!seed.value || seed.value.invalid || duplicate.value || !name.value.trim() || !item) return
-		if (!store.scope) return account('space')
-		store.recipeSeed = {
-			name: name.value.trim(), sourceRecipeId: item.id, ingredients: seed.value.ingredients,
-			minutes: item.minutes > 0 && item.minutes <= 1440 ? item.minutes : 30,
-			difficulty: item.difficulty > 3 ? '困难' : item.difficulty > 2 ? '适中' : '简单',
-			steps: importSteps.value
+		const scope = store.scope
+		if (!item || !seed.value || saving.value || existing.value) return
+		if (!scope) return account('space')
+		const target = category.value
+		if (!target?.id || duplicate.value || !name.value.trim() || seed.value.invalid) {
+			review.value = true
+			return
 		}
-		review.value = false
-		kitchen('manage','new=1&recipe=1')
+		saving.value = true
+		try {
+			const saved = await saveDish(scope, {
+				id: '', name: name.value.trim(), category: target.name, sourceRecipeId: item.id,
+				photo: '', flavor: '', favorite: false, hidden: false,
+				ingredients: seed.value.ingredients, steps: importSteps.value,
+				minutes: item.minutes > 0 && item.minutes <= 1440 ? item.minutes : 30,
+				difficulty: item.difficulty > 3 ? '困难' : item.difficulty > 2 ? '适中' : '简单'
+			}, target.id, imageBatch())
+			if (scope !== store.scope) return
+			store.dishes = [saved, ...store.dishes.filter(row => row.id !== saved.id)]
+			review.value = false
+			if (visible.value) uni.showToast({ title: '已加入' + target.name, icon: 'success' })
+		} catch (error) {
+			if (scope !== store.scope) return
+			if (error instanceof ApiError && ['dish_name_taken', 'category_not_found'].includes(error.code)) {
+				await store.refresh(false)
+				if (scope !== store.scope || existing.value) return
+				review.value = true
+			}
+			showError(error)
+		} finally {
+			saving.value = false
+		}
 	}
 
 	usePullRefresh(async () => {
-		if (!busy.value && !review.value) await load(1, true)
+		if (!busy.value && !review.value && !saving.value) await load(1, true)
 	})
 </script>
 
 <style scoped>
 	@import '../../styles/waterfall.css';
-	.cookbook { --ink: #18181b; --quiet: #71717a; overflow-wrap: anywhere; }
-	.recipe-nav { position: sticky; top: 0; z-index: 5; background: var(--color-background); transition: background-color 160ms ease; }
-	.recipe-nav.raised { background: #fff; }
-	.cookbook .inset { padding: 8px 14px calc(24px + var(--safe)); }
-	.search { gap: 7px; padding: 0 2px 0 14px; height: 46px; background: #f1f2f4; border-radius: 25px; }
+	@import './recipe-rays.css';
+	.cookbook { --ink: #18181b; --quiet: #71717a; position: relative; overflow-wrap: anywhere; background: white; }
+	.recipe-backdrop { position: absolute; inset: 0 0 auto; pointer-events: none; }
+	.recipe-backdrop image { width: 100%; height: min(33.333vw,160px); }
+	.recipe-backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#fff9 0%,transparent 27%,transparent 72%,white); }
+	.recipe-nav { position: sticky; top: 0; z-index: 5; }
+	.recipe-nav.raised { background: #fff; box-shadow: 0 3px 10px #49250008; }
+	.cookbook .inset { position: relative; padding: 8px 12px calc(24px + var(--safe)); }
+	.search { gap: 7px; padding-left: 14px; height: 44px; border-radius: 25px; background: white; box-shadow: inset 0 0 0 1px #24110014,0 2px 7px #7c350406; }
 	.cookbook .search input { height: 44px; font-size: 14px; background: transparent; }
 	.search .clear { margin: 0 -10px 0 -6px; }
-	.search .submit { height: 44px; padding: 0 4px; }
-	.submit text { padding: 0 16px; border-radius: 20px; color: #fff; background: var(--accent); font-size: 14px; font-weight: 600; line-height: 34px; }
+	.search .submit { height: 44px; }
+	.submit text { padding: 0 15px; border-left: 1px solid #e4e4e7; color: var(--accent); font-size: 14px; font-weight: 600; line-height: 18px; }
 	.history { margin: 10px 2px 18px; }
 	.history .clear-recent { min-height: 44px; color: var(--quiet); font-size: 13px; gap: 4px; }
 	.cookbook .chip { min-height: 44px; height: auto; max-width: 100%; box-sizing: border-box; background: #f4f4f5; }
 	.shortcuts { margin: 12px -4px 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 2px; }
 	.shortcuts .shortcut { position: relative; padding: 3px 0 6px; text-align: center; border-radius: 18px; font-size: 14px; font-weight: 500; }
-	.shortcut image { width: 96%; height: clamp(56px,17.5vw,82px); margin: auto; }
-	.shortcut-name { margin-top: 3px; line-height: 21px; }
+	.shortcut image { width: 100%; height: clamp(48px,13.5vw,64px); margin: auto; }
+	.shortcut-name { margin-top: 1px; line-height: 21px; }
 	.shortcut .selected { position: absolute; right: 4px; top: 4px; width: 17px; height: 17px; border: 2px solid #fff; background: var(--accent); border-radius: 50%; }
 	.shortcuts .active { color: var(--accent); background: var(--tint); font-weight: 600; }
 	.section-title { margin: 15px 2px 0; font-weight: 700; font-size: 21px; line-height: 30px; }
@@ -592,8 +679,9 @@
 	.topic-content { height: 31px; padding: 0 7px 0 12px; gap: 3px; border-radius: 18px; background: #f4f4f5; color: #3f3f46; }
 	.topic-content.illustrated { padding-left: 5px; background: #fff5e4; color: #734516; }
 	.topic-art { width: 26px; height: 24px; }
-	.shelf { margin: 9px 2px 0; }
-	.shelf .section-title { margin: 0; }
+	.shelf { margin: 7px 2px 0; }
+	.shortcuts .shortcut:active,.flow-grid .flow-card:active { opacity: .82; transform: scale(.985); }
+	.shelf .section-title { margin: 0; font-size: 20px; }
 	.shelf .link { color: var(--quiet); font-size: 14px; gap: 4px; }
 	.category-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; margin-top: 12px; }
 	.category-grid .category-cell { flex-direction: column; border-radius: 16px; min-height: 46px; padding: 8px 0; gap: 5px; background: #f6f7f8; font-size: 14px; font-weight: 500; }
@@ -601,7 +689,9 @@
 	.food-badge image { width: 25px; height: 25px; }
 	.status { gap: 8px; margin: 0 2px; font-size: 13px; color: var(--quiet); }
 	.status .link { font-size: 13px; min-width: 48px; gap: 4px; }
-	.intro { margin-top: 10px; line-height: 1.65; font-size: 15px; color: #52525b; }
+	.cookbook .intro { width: 100%; margin-top: 8px; line-height: 22px; font-size: 14px; color: #52525b; text-align: left; gap: 8px; }
+	.intro .brief { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+	.intro .up { transform: rotate(180deg); }
 	.chart { position: fixed; inset: 0; background: white; z-index: 32; display: flex; flex-direction: column; }
 	.chart-scroll { height: 0; flex: 1; }
 	.chart-scroll image { width: 100%; }
@@ -615,38 +705,57 @@
 	.error-panel .link,.more { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; }
 	.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 11px; margin: 10px 1px 0; }
 	.flow-grid { margin-top: 8px; }
-	.cook-time { position: absolute; bottom: 8px; right: 8px; gap: 3px; padding: 3px 7px; color: white; background: #18181b99; border-radius: 14px; font-size: 12px; line-height: 16px; }
+	.flow-card .flow-title { font-size: 16px; line-height: 22px; font-weight: 600; margin: 8px 9px 4px; }
+	.flow-card .flow-meta { column-gap: 8px; color: #626269; font-size: 13px; }
+	.cook-time { flex: none; gap: 4px; }
+	.saved-mark { position: absolute; top: 8px; right: 8px; padding: 3px 8px; gap: 2px; background: #fffffff5; border-radius: 20px; color: var(--accent); font-size: 12px; font-weight: 600; }
 	.portrait { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: #f5f5f6; }
 	.thumbnail { position: relative; width: 100%; height: min(28vw,135px); overflow: hidden; border-radius: 17px; background: #f4f4f5; }
 	.dish-photo { position: absolute; inset: 0; width: 100%; height: 100%; }
 	.flow-cover .fallback { background: #fff5e8; padding: 14px; box-sizing: border-box; }
 	.ghost { border-radius: 16px; background: #eceef1; animation: pulse 1.1s ease-in-out infinite alternate; }
-	.ghost-banner { height: clamp(184px,51vw,236px); margin-top: 14px; border-radius: 22px; }
-	.ghost-icon { height: 68px; margin: 8px; }
+	.ghost-banner { height: clamp(124px,32vw,150px); margin-top: 14px; border-radius: 18px; }
+	.ghost-icon { height: 54px; margin: 8px; }
 	.ghost-label { width: 58%; height: 16px; margin: 12px 0; }
 	@keyframes pulse { to { opacity: .4; } }
 	@media (max-width: 360px) {
 		.cookbook .inset { padding-left: 12px; padding-right: 12px; }
 		.search { padding-left: 10px; gap: 5px; }
 		.submit text { padding: 0 12px; }
-		.search input,.shortcuts .shortcut { font-size: 13px; }
+		.cookbook .search input,.shortcuts .shortcut { font-size: 13px; }
+		.flow-card .flow-title { font-size: 15px; }
+		.flow-card .flow-meta { font-size: 12px; gap: 4px; }
+		.cookbook .footer .pill.fill { font-size: 14px; }
+		.cookbook .footer .category-link { margin-right: 8px; padding: 0 9px; gap: 3px; }
 	}
 	.attribution { font-size: 13px; color: var(--quiet); }
 	.content { padding-bottom: calc(88px + var(--safe)); }
-	.cover { position: relative; height: clamp(212px,min(75vw,36vh),340px); background: #fff3e4; }
+	.cover { position: relative; height: clamp(212px,min(69vw,34vh),340px); background: #fff3e4; }
 	.hero { position: absolute; inset: 0; width: 100%; height: 100%; }
 	.cover .fallback { padding: 58px 16px 28px; box-sizing: border-box; }
 	.attribution { min-width: 0; gap: 7px; }
-	.attribution:not(.fill) { margin-top: 8px; }
+	.extra-facts { margin-top: 8px; min-height: 24px; }
 	.score { color: #99520b; font-weight: 600; }
-	.cookbook .source { gap: 6px; margin-bottom: -8px; }
+	.cookbook .source { gap: 3px; font-size: 13px; margin: -8px 0; }
 	.cookbook .tip { background: #fff6e9; border-radius: 20px; margin: 20px 0; padding: 12px 17px 18px; color: #513521; }
 	.tip-heading { gap: 8px; font-size: 17px; font-weight: 700; }
 	.tip-heading image { width: 38px; height: 38px; }
 	.tip-line { display: flex; gap: 10px; margin-top: 10px; font-size: 15px; line-height: 24px; }
 	.tip-index { flex: none; width: 20px; height: 20px; border-radius: 50%; margin-top: 2px; background: #ffe5c1; color: #91470c; font-size: 12px; font-weight: 700; }
 	.cookbook .footer { padding: 9px 16px var(--safe); border-top: 1px solid var(--line); }
-	.cookbook .footer .pill { font-size: 17px; height: 46px; }
+	.cookbook .footer .pill { font-size: 16px; height: 46px; }
+	.footer .category-link { justify-content: center; gap: 6px; height: 44px; max-width: 38%; font-size: 14px; font-weight: 500; margin-right: 14px; border-radius: 24px; padding: 0 16px; background: #f5f5f6; color: #3f3f46; }
+	.footer.added .category-link { background: var(--tint); color: var(--accent); }
+	.footer.added button { animation: joined .22s ease-out; }
+	@keyframes joined { from { opacity: .6; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+	.category-link .ellipsis { min-width: 0; }
+	.import-summary { gap: 12px; margin: 6px 0 18px; }
+	.import-summary image { width: 72px; height: 72px; border-radius: 15px; }
+	.import-summary .field { padding: 0 12px; height: 44px; font-weight: 600; font-size: 16px; }
+	.import-summary .muted { margin-top: 6px; font-size: 13px; }
+	.import-categories { margin-top: 12px; }
+	.import-categories .chip { gap: 4px; min-height: 44px; }
+	.cookbook .confirm-import { margin-top: 20px; }
 	.message { max-height: 18vh; overflow-y: auto; }
 	.retry-photo { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); border-radius: 22px; padding: 0 14px; line-height: 44px; background: #18181bd9; color: white; font-size: 13px; white-space: nowrap; }
 	.review-amounts { margin-top: 20px; }

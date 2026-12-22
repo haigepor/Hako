@@ -11,6 +11,19 @@ const units = new Set([
 	'小勺','大勺','小匙','大匙','小碗','大碗','小杯','大杯','小段','小根','大块','大个','小个','小撮','匙'
 ])
 
+// 优先用菜名识别成品（鸡汤、牛肉面），避免被调料和配料带偏。
+export function suggestedCategory(recipe: Recipe, categories: { id?: string; name: string }[]) {
+	if (categories.length === 1) return categories[0].id
+	const name = recipe.name
+	const main = recipe.materials.filter(m => !m.optional).slice(0, 3).map(m => m.name).join(' ')
+	let label = ''
+	if (/汤(?!圆|面|粉|包)|羹/.test(name)) label = '汤羹'
+	else if (/炒饭|盖饭|焖饭|米饭|粥|面条|拌面|汤面|炒面|拉面|饺|馒头|馄饨|包子|米粉|饭团/.test(name)) label = '主食'
+	else if (/鸡(?!蛋|精|粉)|鸭|鹅|牛肉|羊肉|猪|肉|排骨|鱼(?!香)|虾|蟹|蛤|鱿|腊肠/.test(name + ' ' + main)) label = '荤菜'
+	else if (/菜|蔬|笋|豆腐|豆角|菇|茄|青椒|土豆|瓜|萝卜|炒蛋|西兰花/.test(name)) label = '素菜'
+	return categories.find(c => c.name === label)?.id
+}
+
 // 只换算确定的用量。区间、约数和无法精确表示的分数留给用户核对。
 function quantity(raw: string, manual = false) {
 	const value = raw.normalize('NFKC').trim()

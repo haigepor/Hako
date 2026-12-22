@@ -136,7 +136,7 @@
 			<view v-if="shown.length" class="panel dishes">
 				<view v-for="dish in shown" :key="dish.id" class="row item">
 					<button class="row fill summary" hover-class="none" @click="edit(dish)">
-						<view class="media"><dish-cover :photo="dish.photo" :category="dish.category" /></view>
+						<view class="media"><dish-cover :photo="dish.photo" :category="dish.category" :source="dish.sourceRecipeId" /></view>
 						<view class="fill">
 							<view class="ellipsis heading">{{ dish.name }}</view>
 							<view class="muted ellipsis">{{ dish.category }}{{ dish.minutes ? ' · ' + dish.minutes + ' 分钟' : '' }}</view>
@@ -177,7 +177,7 @@
 		</hako-sheet>
 		<hako-sheet v-if="modal === '更多操作' && active" :title="active.name" @close="modal = ''">
 			<view class="row selection">
-				<view class="media"><dish-cover :photo="active.photo" :category="active.category" /></view>
+				<view class="media"><dish-cover :photo="active.photo" :category="active.category" :source="active.sourceRecipeId" /></view>
 				<text class="fill ellipsis">{{ active.category }}</text><text v-if="active.minutes">{{ active.minutes }} 分钟</text>
 			</view>
 			<button hover-class="none" class="row entry" @click="edit(active)"><hako-icon name="edit" />编辑菜品</button>
@@ -390,12 +390,12 @@
 		if (scenes.value) return '管理场景'
 		return '菜品管理'
 	})
-	const direct = ref<{ id?: string; part?: string; fromRecipe?: boolean }>()
+	const direct = ref<{ id?: string; part?: string }>()
 	onLoad(query => {
 		history.value = query?.view === 'history'
 		if (history.value) return
 		scenes.value = query?.view === 'scenes' && space.demo
-		if (query?.new === '1') direct.value = { fromRecipe: query.recipe === '1' }
+		if (query?.new === '1') direct.value = {}
 		else if (query?.edit) direct.value = { id: query.edit, part: query.part }
 	})
 	watch(() => {
@@ -412,11 +412,7 @@
 		}
 		openedDirectly.value = true
 		part.value = request.part || ''
-		if (request.fromRecipe && store.recipeSeed) {
-			const seed = store.recipeSeed
-			store.recipeSeed = undefined
-			void edit(undefined, seed)
-		} else void edit(item)
+		void edit(item)
 	})
 	function back() {
 		if (modal.value) modal.value = ''
@@ -513,7 +509,7 @@
 			steps: dish.steps?.map(row => ({ ...row }))
 		}
 	}
-	async function edit(dish?: Dish, seed?: typeof store.recipeSeed) {
+	async function edit(dish?: Dish) {
 		if (busy.value) return
 		const scope = store.scope
 		resumed = !!dish && dish === store.pendingDish
@@ -535,7 +531,7 @@
 		baseline = dish?.id && !resumed ? snapshot(dish) : undefined
 		draft.value = dish ? snapshot(dish) : {
 			id: '', category: '', name: '', photo: '', minutes: scope ? 30 : 0, difficulty: '简单', flavor: '',
-			favorite: false, hidden: false, ingredients: [], steps: [], ...seed
+			favorite: false, hidden: false, ingredients: [], steps: []
 		}
 		uni.pageScrollTo({ scrollTop: 0, duration: 0 })
 	}
