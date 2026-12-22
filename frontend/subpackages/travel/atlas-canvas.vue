@@ -40,15 +40,11 @@
 				:style="{ left:tag.rect.x+'px', top:tag.rect.y+'px', width:tag.rect.width+'px', height:tag.rect.height+'px' }"
 				@click.stop="selectPlace(tag.id)">
 				<view v-if="tag.pointer" class="pointer" :style="{ left:tag.offset+'px' }" />
-				<image v-if="tag.photo && !broken[tag.id]" class="portrait" mode="aspectFill" :src="tag.photo" @error="broken[tag.id] = true" />
-				<view v-else class="mark" :style="{ backgroundColor:tag.active ? theme.accent : tag.color }">
-					<hako-icon :name="tag.icon" color="#fff" :size="tag.active ? 21 : tag.rich ? 18 : 13" />
-				</view>
+				<view class="mark" :style="{ backgroundColor:tag.active ? '#fff' : tag.color }" />
 				<view class="label-copy">
 					<view class="label-title">{{ tag.title }}</view>
 					<view v-if="tag.subtitle" class="subtitle">{{ tag.subtitle }}</view>
 				</view>
-				<view v-if="!tag.active" class="arrow" />
 			</button>
 		</view>
 		<view class="tools" :class="{ compact: frame.height - inset < 232 }">
@@ -106,7 +102,6 @@
 	const numbered = computed(()=>pins.value.filter(p=>!labels.value.some(l=>l.id===p.id)))
 	const arrows = computed(()=>directionArrows(frame.value,[{points:props.route.map(s=>s.place),color:theme.value.accent}],labels.value))
 	const places = computed(() => placePins(frame.value,props.spots,props.selected,props.inset,props.chosen))
-	const broken = ref<Record<number,boolean>>({})
 	const moving = ref(false)
 	function selectPlace(id: number) {
 		if (Date.now() >= ignoreTapUntil) emit('select',id)
@@ -359,8 +354,8 @@
 	}
 	.annotations .place-label {
 		pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 5px;
-		position: absolute; padding: 0 9px 0 5px; margin: 0; border-radius: 10px;
-		background: rgba(255, 255, 255, .97); color: #18181b;
+		position: absolute; padding: 0 10px 0 8px; margin: 0; border-radius: 22px;
+		background: rgba(255, 255, 255, .97); color: #15263b;
 		line-height: 1.25; font-size: 12.5px; font-weight: 600; box-sizing: border-box;
 		border: 1px solid rgba(24, 24, 27, .1);
 		box-shadow: 0 3px 10px rgba(15, 23, 42, .11), 0 1px 2px rgba(15, 23, 42, .05);
@@ -372,31 +367,27 @@
 		box-shadow: 0 3px 10px rgba(190, 18, 60, .14);
 	}
 	.annotations .rich {
-		font-size: 13px; gap: 8px; padding: 0 11px 0 6px; border-radius: 12px;
+		font-size: 13px; gap: 6px; padding: 0 10px 0 8px; border-radius: 22px;
 		border: 1px solid rgba(24, 24, 27, .09);
 		box-shadow: 0 5px 14px rgba(15, 23, 42, .14), 0 1px 2px rgba(15, 23, 42, .06);
 	}
 	.annotations .place-label.focused {
-		overflow: visible; background: #18181b; font-size: 13.5px;
+		overflow: visible; background: var(--accent); font-size: 13.5px;
 		padding: 0 12px 0 8px; gap: 6px; border: 1.5px solid #ffffff; color: #ffffff;
-		border-radius: 10px;
+		border-radius: 22px;
 		box-shadow: 0 8px 20px rgba(15, 23, 42, .26); z-index: 3;
 	}
 	.focused .pointer {
 		position: absolute; bottom: -5px; width: 10px; height: 10px; border-radius: 2px;
-		transform: translateX(-50%) rotate(45deg); background: #18181b;
+		transform: translateX(-50%) rotate(45deg); background: var(--accent);
 		border-right: 1.5px solid #ffffff; border-bottom: 1.5px solid #ffffff;
 	}
-	.annotations .focused .mark { width: 20px; height: 20px; background: var(--accent) !important; }
 	.focused .label-title { font-weight: 700; }
-	.mark,.portrait { border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; }
-	.rich .mark { width: 28px; height: 28px; border-radius: 7px; }
-	.rich .portrait { width: 34px; height: 34px; border-radius: 7px; border: 1px solid #ffffff; box-shadow: 0 1px 4px rgba(15, 23, 42, .12); }
+	.mark { width: 7px; height: 7px; flex: none; border-radius: 50%; }
 	.label-copy { flex: 1; min-width: 0; text-align: left; }
 	.label-title { font-weight: 600; color: inherit; }
 	.label-title,.subtitle { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 	.subtitle { font-size: 11.5px; font-weight: 400; color: #71717a; margin-top: 1px; }
-	.arrow { width: 5px; height: 5px; border-top: 1.5px solid #a1a1aa; border-right: 1.5px solid #a1a1aa; transform: rotate(45deg); flex: none; }
 	.tools { position: absolute; bottom: 20px; right: 13px; z-index: 8; }
 	.atlas-window .tools button {
 		display: flex; align-items: center; justify-content: center;
@@ -429,6 +420,6 @@
 	.active .badge { box-shadow: 0 0 0 6px #ffffff98,0 3px 9px #29465f50; }
 	.active .dot { width: 18px; height: 18px; }
 	.segment { position: absolute; transform-origin: left center; border-top: 3px solid var(--accent); pointer-events: none; }
-	.caption { position: absolute; bottom: 13px; left: 12px; padding: 3px 7px; border-radius: 10px; background: #ffffffcf; font-size: 12px; color: #526678; pointer-events: none; }
+	.caption { position: absolute; bottom: 13px; left: 12px; padding: 3px 7px; border-radius: 22px; background: #ffffffcf; font-size: 12px; color: #526678; pointer-events: none; }
 	/* #endif */
 </style>

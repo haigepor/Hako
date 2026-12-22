@@ -1,13 +1,19 @@
 <template>
-	<view class="travel atlas" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
+	<view class="travel atlas" :class="{ reading }" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view class="map-frame">
-			<atlas-canvas :center="summary.center" :panel="panel" :inset="inset" :spots="points" :selected="selected" :chosen="chosen"
-				:route="line" :fit-key="fitKey" :saved="mode === 'saved' && !term" @select="select"
-				@toggle-saved="change(mode === 'saved' && !term ? 'all' : 'saved')" />
+			<view v-show="!reading" class="map-stage">
+				<atlas-canvas :center="summary.center" :panel="panel" :inset="inset" :spots="points" :selected="selected" :chosen="chosen"
+					:route="line" :fit-key="fitKey" :saved="mode === 'saved' && !term" @select="select"
+					@toggle-saved="change(mode === 'saved' && !term ? 'all' : 'saved')" />
+			</view>
+			<view v-if="reading" class="spot-panorama" @click="previewDetail">
+				<image v-if="displayCover" :src="displayCover" class="hero-photo" mode="aspectFill" @error="photoFailed" />
+				<image v-else :src="breeze('coast')" class="hero-photo" mode="aspectFill" aria-hidden="true" />
+			</view>
 			<view class="floating" :class="{ raised: scrolled }" :style="{ paddingTop: top+'px' }">
 				<view class="row toolbar" :style="{ paddingRight: toolbarRight + 'px' }">
 					<button hover-class="none" class="center back" aria-label="返回" @click="handleBack"><hako-icon name="back" :size="21" /></button>
-					<view class="row query grow">
+					<view v-if="!reading" class="row query grow">
 						<hako-icon name="search" :size="17" color="#687381" />
 						<input v-model="query" class="grow" maxlength="40" placeholder="搜索图内地点" confirm-type="search" @focus="returnToMap" />
 						<button hover-class="none" v-if="query" class="touch center clear" aria-label="清空搜索" @click="query = ''"><hako-icon name="x" :size="16"/></button>
@@ -22,7 +28,7 @@
 		</view>
 		<view class="tray" :class="[panel,{ overview:!current, route:planning && !current }]">
 			<view @touchstart="startY = $event.touches[0].clientY" @touchend="swipe($event.changedTouches[0].clientY)">
-				<button hover-class="none" class="center grip" :aria-label="panel === 'closed' ? '显示地点' : '收起地点'" @click="togglePanel"><view /></button>
+				<button v-if="!reading" hover-class="none" class="center grip" :aria-label="panel === 'closed' ? '显示地点' : '收起地点'" @click="togglePanel"><view /></button>
 				<view v-if="current" class="editorial-head">
 					<view class="between focus-eyebrow">
 						<view class="row grow eyebrow-left">
@@ -32,14 +38,19 @@
 						</view>
 						<view class="row eyebrow-right">
 							<button hover-class="none" class="row locate-link" :style="{ color: theme.accent }" @click="openLocation(current.place)">
-								<hako-icon name="pin" :size="13" :color="theme.accent" />位置
+								<hako-icon name="plane" :size="13" :color="theme.accent" />导航
 							</button>
-							<button hover-class="none" class="center close-place" aria-label="关闭地点详情" @click="select(0)">
+							<button v-if="!reading" hover-class="none" class="center close-place" aria-label="关闭地点详情" @click="select(0)">
 								<view class="center close-place-box"><hako-icon name="x" :size="15" color="#52525b" /></view>
 							</button>
 						</view>
 					</view>
-					<view class="focus-name">{{ current.place.name }}</view>
+					<view class="between">
+						<view class="focus-name grow" :class="{ ink:reading }">{{ current.place.name }}</view>
+						<button v-if="!reading" hover-class="none" class="row read-more" @click="reading = true">
+							详情<hako-icon name="next" :size="14" :color="theme.accent" />
+						</button>
+					</view>
 					<view v-if="tipTags.length" class="row tip-tags">
 						<text v-for="tag in tipTags" :key="tag" class="tip-tag">{{ tag }}</text>
 					</view>
@@ -59,10 +70,10 @@
 			</view>
 			<button hover-class="none" v-if="failed" class="hint accent touch" @click="emit('refresh')">收藏同步失败，点此刷新</button>
 			<template v-if="current">
-				<view v-if="detailPhoto" class="hero-photo-wrap" @click="previewDetail">
-					<image :key="detailPhoto" :src="detailPhoto" class="hero-photo" mode="aspectFill" @error="photoFailed" />
+				<view v-if="displayCover && !reading" class="hero-photo-wrap" @click="previewDetail">
+					<image :key="displayCover" :src="displayCover" class="hero-photo" mode="aspectFill" @error="photoFailed" />
 				</view>
-				<scroll-view v-if="extraTips.length" scroll-y class="detail">
+				<scroll-view v-if="extraTips.length" :scroll-y="!reading" class="detail">
 					<view v-for="tip in extraTips" :key="tip" class="tip">{{ tip }}</view>
 				</scroll-view>
 				<button hover-class="none" class="arrangement-card" :class="{ filled: !!(arrangement && !notesFailed && !syncingNotes) }" :disabled="syncingNotes" @click="editNote">
@@ -109,7 +120,7 @@
 						{{ planning ? '移出路线' : '加入路线' }}
 					</button>
 				</view>
-				<button hover-class="none" class="between notes-jump" @click="showNotes">
+				<button v-if="!reading" hover-class="none" class="between notes-jump" @click="showNotes">
 					<view class="row notes-jump-copy">
 						<hako-icon name="book" :size="14" :color="theme.accent" />
 						<text class="notes-jump-text">下滑查看「{{ current.place.name }}」相关攻略与笔记</text>
@@ -136,13 +147,14 @@
 				</view>
 				<scroll-view v-if="points.length" :key="mode+'-'+day+'-'+term+'-'+owner+'-'+panel" class="list" :class="{ strip, ordered:line.length }" :style="planning ? { height:routeHeight } : {}" :scroll-x="strip" :scroll-y="!strip" :show-scrollbar="false" @scrolltolower="limit += 25">
 					<view v-for="(spot,i) in points.slice(0,limit)" :key="spot.id" class="row item">
+						<view v-if="planning && i" class="leg">直线约 {{ separation(points[i-1].place,spot.place) }}</view>
 						<button hover-class="none" class="row grow place" @click="select(spot.id)">
-							<view v-if="line.length" class="number center">{{ i+1 }}</view>
+							<view v-if="line.length" class="number center">{{ String(i+1).padStart(2,'0') }}</view>
 							<template v-if="planning || !line.length">
-								<image v-if="spotPhoto(spot)" class="thumb spot-photo" :src="spotPhoto(spot)" mode="aspectFill" lazy-load @error="markBroken(spot.id)" />
+								<image v-if="spotPhoto(spot)" class="thumb spot-photo" :src="spotPhoto(spot)" mode="aspectFill" lazy-load @error="markBroken(spot, spotPhoto(spot))" />
 								<view v-else class="center thumb spot-fallback">
-									<text class="fallback-idx">{{ String(i + 1).padStart(2, '0') }}</text>
-									<hako-icon :name="symbol(spot).icon" :size="18" :color="symbol(spot).color" />
+									<text v-if="!line.length" class="fallback-idx">{{ String(i + 1).padStart(2, '0') }}</text>
+									<hako-icon :name="symbol(spot).icon === 'photo' ? 'pin' : symbol(spot).icon" :size="16" color="#6687af" />
 								</view>
 							</template>
 							<view class="grow">
@@ -157,7 +169,7 @@
 						<button hover-class="none" v-if="planning && i" class="touch center reorder" :disabled="syncingNotes" aria-label="上移一站" @click="move(i)"><hako-icon name="down" :size="17" /></button>
 						<button hover-class="none" class="center touch plus" :disabled="syncingNotes" :aria-label="chosen.includes(spot.id) ? '移出路线' : '加入路线'" @click="pick(spot)">
 							<view class="center plus-icon" :class="{ added: !planning && chosen.includes(spot.id) }">
-								<hako-icon :name="planning ? 'minus' : chosen.includes(spot.id) ? 'check' : 'add'" :color="!planning && chosen.includes(spot.id) ? '#fff' : theme.accent" :size="18"/>
+								<hako-icon :name="planning ? 'minus' : chosen.includes(spot.id) ? 'check' : 'add'" :color="theme.accent" :size="18"/>
 							</view>
 						</button>
 					</view>
@@ -179,16 +191,16 @@
 			</template>
 			<button hover-class="none" v-if="!current && notesFailed" class="accent touch small" @click="memo.load">安排同步失败，点此重试</button>
 		</view>
-		<hako-sheet v-if="citySearch" :title="summary.city+' · '+query.trim()" @close="citySearch = false">
+		<hako-sheet travel v-if="citySearch" :title="summary.city+' · '+query.trim()" @close="citySearch = false">
 			<spot-matches :city-id="summary.cityId" :query="query.trim()" compact />
 		</hako-sheet>
-		<hako-sheet v-if="editing && current" :title="current.place.name" @close="editing=undefined">
+		<hako-sheet travel v-if="editing && current" :title="current.place.name" @close="editing=undefined">
 			<stop-fields :note="editing.note" :at="editing.at" :duration="duration" :signed-in="signedIn"
 				@note="editing.note=$event" @at="editing.at=$event" @duration="duration=$event" />
 			<button hover-class="none" class="pill save-stop" :disabled="syncingNotes" @click="saveNote">保存安排</button>
 		</hako-sheet>
 	</view>
-	<spot-notes :city-id="summary.cityId" :city="summary.city" :map-id="summary.id"
+	<spot-notes :detail="reading" @map="reading = false" :city-id="summary.cityId" :city="summary.city" :map-id="summary.id"
 		:topic="topic" :name="current?.place.name" :tag="current?.tag" @cover="onNoteCover" @notes="ingestCovers" />
 </template>
 
@@ -206,7 +218,8 @@
 	import SpotNotes from './spot-notes.vue'
 	import { symbol } from './atlas-geometry'
 	import AtlasCanvas from './atlas-canvas.vue'
-	import { art, placeKey, stop, stay, emptyDay } from './guide'
+	import { breeze, forgetCover, placeArt, rememberCover } from './breeze'
+	import { art, placeKey, stop, stay, emptyDay, separation } from './guide'
 	import { openLocation, toast } from './actions'
 
 	const props = defineProps({
@@ -224,11 +237,15 @@
 	if (props.atlas.days.length) layers.push({id:'days',name:daysTitle})
 	if (props.atlas.route.length) layers.push({id:'line',name:'串游'})
 	const byId = new Map(props.atlas.spots.map(s => [s.id,s]))
+	for (const spot of props.atlas.spots) {
+		if (spot.photo) rememberCover(spot.place,spot.photo)
+	}
 	const mode = ref(layers.find(l=>l.id===props.initial || l.id==='group-'+props.initial)?.id || 'all')
 	const day = ref(Math.max(0, props.atlas.days.findIndex(stations=>stations.includes(props.spotId || 0))))
 	const query = ref('')
 	const citySearch = ref(false)
 	const term = computed(()=>query.value.trim().toLowerCase())
+	const reading = ref(false)
 	const selected = ref(props.spotId && byId.has(props.spotId) ? props.spotId : 0)
 	const current = computed(()=>byId.get(selected.value))
 	const memo = useStopNotes('map-'+props.summary.cityId+'-'+props.summary.id)
@@ -257,15 +274,16 @@
 	}
 	const chosen = computed(()=>memo.draft.value.spots.filter(id=>byId.has(id)))
 	const fitKey = ref(0)
-	const panel = ref<'closed'|'preview'|'expanded'>('preview')
+	const panel = ref<'closed'|'preview'|'expanded'>('expanded')
 	const startY = ref(0)
-	const broken = ref<Record<number,boolean>>({})
+	const broken = ref(new Set<string>())
 	const matchedCovers = ref<Record<number,string>>({})
 	const noteCover = ref('')
 	function onNoteCover(url: string) {
 		noteCover.value = url
 		if (url && selected.value && !matchedCovers.value[selected.value]) {
 			matchedCovers.value = { ...matchedCovers.value, [selected.value]: url }
+			if (current.value && !current.value.photo) rememberCover(current.value.place,url)
 		}
 	}
 	function ingestCovers(notes: Note[]) {
@@ -279,23 +297,26 @@
 			const hit = notes.find(n => n.cover && (n.title.includes(key) || n.location.split(/[,，]/)[0].includes(key)))
 			if (hit?.cover) {
 				updates[spot.id] = hit.cover
+				rememberCover(spot.place,hit.cover)
 				changed = true
 			}
 		}
 		if (changed) matchedCovers.value = { ...matchedCovers.value, ...updates }
 	}
+	function available(url?: string) {
+		return url && !broken.value.has(url) ? url : ''
+	}
 	function spotPhoto(spot: Spot) {
-		if (broken.value[spot.id]) return ''
-		return spot.photo || matchedCovers.value[spot.id] || ''
+		return available(spot.photo) || available(placeArt(spot.place.name)) || available(matchedCovers.value[spot.id])
 	}
-	function markBroken(id: number) {
-		broken.value[id] = true
+	function markBroken(spot: Spot, url: string) {
+		broken.value.add(url)
+		if (url === spot.photo || url === matchedCovers.value[spot.id]) forgetCover(spot.place)
 	}
-	const detailPhoto = computed(() => {
-		const id = selected.value
-		if (!id) return ''
-		if (current.value?.photo && !broken.value[id]) return current.value.photo
-		return noteCover.value || (!broken.value[id] ? matchedCovers.value[id] || '' : '')
+	const displayCover = computed(() => {
+		const spot = current.value
+		if (!spot) return ''
+		return available(spot.photo) || available(placeArt(spot.place.name, true)) || available(matchedCovers.value[spot.id]) || available(noteCover.value)
 	})
 	const tipTags = computed(() => {
 		const first = current.value?.tips[0]
@@ -304,11 +325,10 @@
 	})
 	const extraTips = computed(() => (current.value?.tips || []).slice(1))
 	function previewDetail() {
-		if (detailPhoto.value) uni.previewImage({ urls: [detailPhoto.value], current: detailPhoto.value })
+		if (displayCover.value) uni.previewImage({ urls: [displayCover.value], current: displayCover.value })
 	}
 	function photoFailed() {
-		if (detailPhoto.value === noteCover.value) noteCover.value = ''
-		else broken.value[selected.value] = true
+		if (current.value) markBroken(current.value, displayCover.value)
 	}
 	const instance = getCurrentInstance()?.proxy
 	let top = 39
@@ -335,6 +355,7 @@
 		panel.value = panel.value === 'closed' ? 'preview' : 'closed'
 	}
 	function swipe(y:number) {
+		if (reading.value) return
 		const delta = y-startY.value
 		if (Math.abs(delta)<30) return
 		if (selected.value) {
@@ -386,7 +407,7 @@
 		const total = routeStops.value.reduce((sum,s)=>sum+s.minutes,0)
 		return total > 60 && total % 60 ? Math.floor(total/60)+' 小时 '+total%60+' 分' : stay(total)
 	})
-	const routeHeight = computed(()=>'min('+points.value.length*72+'px,'+(panel.value==='expanded' ? '44vh' : '25vh')+')')
+	const routeHeight = computed(()=>'min('+Math.max(0,points.value.length*98-26)+'px,'+(panel.value==='expanded' ? '44vh' : '25vh')+')')
 	const strip = computed(()=>panel.value==='preview' && !line.value.length && points.value.length>1)
 	const topic = computed(()=>{
 		const map = props.summary
@@ -405,8 +426,10 @@
 		return mode.value==='all' ? props.summary.title : layers.find(l=>l.id===mode.value)?.name
 	})
 	function reset() {
+		if (reading.value) returnToMap()
+		reading.value = false
 		selected.value = 0
-		panel.value = 'preview'
+		panel.value = term.value || mode.value === 'all' ? 'expanded' : 'preview'
 		limit.value = 25
 		fitKey.value++
 	}
@@ -424,12 +447,22 @@
 	function handleBack() {
 		if (editing.value) { editing.value = undefined; return }
 		if (citySearch.value) { citySearch.value = false; return }
+		if (reading.value) {
+			reading.value = false
+			returnToMap()
+			return
+		}
 		if (selected.value) { select(0); return }
 		if (query.value.trim()) { query.value = ''; return }
 		if (planning.value || mode.value === 'saved') { change('all'); return }
 		emit('back')
 	}
-	function select(id:number) { selected.value=id; panel.value='preview' }
+	function select(id:number) {
+		if (reading.value) returnToMap()
+		reading.value = false
+		selected.value = id
+		if (id && panel.value === 'closed') panel.value = 'preview'
+	}
 	async function pick(spot:Spot) {
 		if (!ready()) return
 		const ids = chosen.value.slice()
@@ -471,6 +504,19 @@
 <style scoped>
 	@import './travel.css';
 	.atlas { display:flex; flex-direction:column; height:100vh; }
+	.map-stage,.spot-panorama { width:100%; height:100%; }
+	.atlas.reading { height:auto; background:white; }
+	.reading .map-frame { flex:none; height:clamp(245px,77vw,345px); }
+	.reading .tray { margin-top:-25px; padding:18px 18px 4px; }
+	.atlas .read-more { flex:none; color:var(--accent); height:32px; gap:2px; font-size:13px; font-weight:600; }
+	.atlas.reading .focus-name { font-size:30px; line-height:1.35; margin:4px 0 6px; padding-bottom:6px; }
+	.atlas.reading .detail { max-height:none; }
+	.reading .detail .tip { font-size:15px; line-height:1.75; color:#384f67; }
+	.atlas.reading .spot-actions {
+		position:fixed; z-index:7; bottom:0; left:0; right:0; margin:0 auto; max-width:480px;
+		box-sizing:border-box; padding:12px 16px max(12px,env(safe-area-inset-bottom));
+		background:white; border-top:1px solid #e4ecf5;
+	}
 	.map-frame { position:relative; flex:1; min-height:120px; background:#dee9ef; overflow:hidden; }
 	.floating {
 		position:fixed; z-index:9; top:0; left:0; right:0; max-width:480px; margin:auto;
@@ -488,14 +534,14 @@
 	.spacer { display:inline-block; width:16px; }
 	.atlas .layer:last-child { margin-right:16px; }
 	.atlas .layer.active { background:var(--accent); color:white; font-weight:600; }
-	.tray { flex:none; position:relative; z-index:5; padding:0 16px env(safe-area-inset-bottom); background:white; border-radius:24px 24px 0 0; margin-top:-6px; box-shadow:0 -5px 18px #213e641c; }
+	.tray { flex:none; position:relative; z-index:5; padding:0 16px env(safe-area-inset-bottom); background:white; border-radius:27px 27px 0 0; margin-top:-6px; box-shadow:0 -5px 18px #213e641c; }
 	.tray.overview { padding-bottom: max(12px,env(safe-area-inset-bottom)); }
 	.atlas .grip { width:100%; height:18px; }
 	.grip view { width:38px; height:4px; border-radius:4px; background:#dce1e8; }
 	.title-row { margin:-2px 0 5px; }
 	.title-row .strong { font-size:17px; min-width:0; }
 	.title-row .hint,.basket { flex:none; }
-	.basket { gap:4px; font-weight:550; }
+	.atlas .basket { gap:4px; font-weight:600; padding:0 10px; border-radius:20px; background:var(--tint); min-height:34px; }
 	.count { background:var(--accent); min-width:18px; line-height:18px; font-size:12px; color:#fff; border-radius:12px; }
 	.flipped,.reorder { transform:rotate(180deg); }
 	.dates { white-space:nowrap; margin-bottom:6px; }
@@ -505,30 +551,32 @@
 	.item { border-bottom:1px solid #edf1f6; min-height:57px; gap:0; }
 	.atlas .place { text-align:left; padding:6px 0; min-height:52px; gap:10px; }
 	.place-name { font-weight:600; white-space:normal; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-	.place .thumb { display:flex; width:50px; height:50px; border-radius:9px; flex:none; }
-	.spot-fallback { position:relative; flex-direction:column; gap:2px; background:#f6f5f1; border:1px solid #eae7e0; box-sizing:border-box; }
-	.fallback-idx { font-size:10px; line-height:1; font-weight:700; color:#a1a1aa; font-variant-numeric:tabular-nums; letter-spacing:.03em; }
+	.place .thumb { display:flex; width:52px; height:52px; border-radius:13px; flex:none; }
+	.spot-fallback { position:relative; flex-direction:column; gap:4px; background:linear-gradient(145deg,#deedff,#f3f8ff); box-sizing:border-box; }
+	.fallback-idx { font-size:14px; line-height:1; font-weight:700; color:#567494; font-variant-numeric:tabular-nums; letter-spacing:.03em; }
 	.strip { white-space:nowrap; height:76px; }
-	.strip .item { display:inline-flex; width:82%; margin-right:10px; background:#faf9f6; border:1px solid #eeece6; border-radius:12px; vertical-align:top; padding:5px 4px 5px 10px; box-sizing:border-box; }
+	.strip .item { display:inline-flex; width:82%; margin-right:10px; background:#f2f7fc; border:1px solid #dfeaf6; border-radius:12px; vertical-align:top; padding:5px 4px 5px 10px; box-sizing:border-box; }
 	.strip .thumb { width:54px; height:54px; border-radius:8px; }
 	.strip .place-name { -webkit-line-clamp:1; }
 	.place .hint { margin-top:3px; }
 	.number,.plus-icon { width:28px; height:28px; border-radius:50%; background:var(--accent); color:white; font-size:13px; font-weight:600; }
-	.plus-icon { background:var(--tint); transition:background-color 160ms ease; }
-	.plus-icon.added { background:var(--accent); }
+	.plus-icon { background:#f2f7fc; transition:background-color 160ms ease; }
+	.plus-icon.added { background:var(--tint); box-shadow:inset 0 0 0 1px #bfdcff; }
 	.ordered .item { position:relative; border:none; }
-	.ordered .item:not(:last-child)::after { content:''; position:absolute; left:13px; bottom:-14px; height:28px; border-left:2px solid #d9e5f6; }
-	.route .title-row .strong { font-size:20px; color:#18181b; font-weight:700; }
-	.route .total { background:#f4f4f5; color:#52525b; padding:2px 9px; border-radius:14px; }
-	.route .duration { gap:4px; color:#71717a; }
+	.ordered .item:not(:last-child)::after { content:''; position:absolute; left:13px; bottom:-14px; height:28px; border-left:1px dashed #a4c4e3; }
+	.route .title-row .strong { font-size:20px; color:#15263b; font-weight:700; }
+	.route .total { background:var(--tint); color:var(--accent); padding:2px 9px; border-radius:14px; }
+	.route .duration { gap:4px; color:#627389; }
 	.route .item { height:72px; }
+	.route .item + .item { margin-top:26px; }
+	.route .leg { position:absolute; top:-23px; left:34px; font-size:12px; color:#637a91; line-height:20px; }
 	.route .place { gap:9px; }
 	.route .place-name { font-size:16px; -webkit-line-clamp:1; }
 	.route .place .hint { margin-top:2px; line-height:18px; }
-	.route .memo-line { font-size:13px; line-height:18px; color:#52525b; }
+	.route .memo-line { font-size:13px; line-height:18px; color:#465d72; }
 	.route .number { flex:none; width:24px; height:24px; }
-	.route .item:not(:last-child)::after { left:11px; bottom:-20px; height:40px; border-color:#e4e4e7; }
-	.route .plus-icon { background:#f4f4f5; }
+	.route .item:not(:last-child)::after { left:11px; bottom:-46px; height:66px; border-color:#adcae7; }
+	.route .plus-icon { background:#f2f7fc; }
 	.route .actions { border-top:1px solid #f1f1f3; padding-top:12px; margin-top:5px; }
 	.route .make { flex:1.25; }
 	@media(max-width:359px) {
@@ -538,74 +586,74 @@
 	.blank { gap:14px; min-height:100px; }
 	.blank image { height:74px; width:74px; }
 	.detail { max-height:10vh; margin-top:6px; }
-	.atlas .save-stop { margin-top:14px; width:100%; border-radius:10px; height:46px; }
+	.atlas .save-stop { margin-top:14px; width:100%; border-radius:24px; height:46px; }
 	.editorial-head { padding: 2px 0 6px; }
 	.focus-eyebrow { gap: 8px; margin-bottom: 4px; }
 	.eyebrow-left { gap: 6px; min-width: 0; }
-	.eyebrow-text { font-size: 12px; color: #71717a; letter-spacing: .02em; }
+	.eyebrow-text { font-size: 12px; color: #627389; letter-spacing: .02em; }
 	.eyebrow-right { gap: 6px; flex: none; }
-	.wish-badge { flex: none; padding: 1px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 18px; }
-	.locate-link { flex: none; gap: 3px; font-size: 12px; font-weight: 600; height: 28px; padding: 0 9px; border-radius: 7px; background: #faf9f6; border: 1px solid #e8e6e0; }
+	.wish-badge { flex: none; padding: 1px 7px; border-radius: 18px; font-size: 11px; font-weight: 600; line-height: 18px; }
+	.locate-link { flex: none; gap: 3px; font-size: 12px; font-weight: 600; height: 28px; padding: 0 9px; border-radius: 18px; background: #f2f7fc; border: 1px solid #dfeaf6; }
 	.close-place { width: 32px; height: 32px; flex: none; }
-	.close-place-box { width: 28px; height: 28px; border-radius: 8px; background: #f4f3ef; }
-	.focus-name { font-size: 22px; font-weight: 700; line-height: 1.26; letter-spacing: -.01em; color: #18181b; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+	.close-place-box { width: 28px; height: 28px; border-radius: 18px; background: #f2f7fc; }
+	.focus-name { font-size: 22px; font-weight: 700; line-height: 1.26; letter-spacing: -.01em; color: #15263b; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 	.tip-tags { flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 	.tip-tag {
-		padding: 3px 8px; border-radius: 6px;
-		background: #f7f6f2; border: 1px solid #ebe9e2;
-		font-size: 11.5px; line-height: 16px; color: #52525b; font-weight: 500;
+		padding: 3px 8px; border-radius: 18px;
+		background:#edf5fe; border:1px solid transparent;
+		font-size:12px; line-height:16px; color: #465d72; font-weight: 500;
 	}
 	.hero-photo-wrap {
-		margin-top: 10px; width: 100%; height: min(34vw, 134px);
-		border-radius: 10px; overflow: hidden;
-		background: #f4f3ef; border: 1px solid #eceae4;
+		margin-top: 10px; width: 100%; height: min(42vw, 19vh, 190px);
+		border-radius:14px; overflow: hidden;
+		background: #f2f7fc; border: 1px solid #dfeaf6;
 	}
 	.hero-photo { width: 100%; height: 100%; display: block; }
 	.arrangement-card {
 		display: block; width: 100%; text-align: left;
-		margin-top: 10px; padding: 11px 12px; border-radius: 10px;
-		background: #faf9f6; border: 1px solid #e8e6e0;
+		margin-top: 10px; padding: 11px 12px; border-radius:14px;
+		background: #f2f7fc; border: 1px solid #dfeaf6;
 		box-sizing: border-box;
 	}
-	.arrangement-card.filled { background: #ffffff; border-color: #e4e2dc; }
+	.arrangement-card.filled { background: #eff7ff; border-color: #d8eafe; }
 	.arrangement-head { gap: 8px; }
-	.arrangement-title { gap: 7px; font-size: 13px; color: #18181b; }
-	.arrangement-icon { width: 24px; height: 24px; border-radius: 6px; flex: none; }
+	.arrangement-title { gap: 7px; font-size: 13px; color: #15263b; }
+	.arrangement-icon { width: 24px; height: 24px; border-radius: 18px; flex: none; }
 	.arrangement-cta { gap: 2px; font-size: 12px; font-weight: 600; flex: none; }
 	.arrangement-badges { gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 	.time-chip, .stay-chip {
-		height: 23px; padding: 0 8px; border-radius: 6px;
+		height: 23px; padding: 0 8px; border-radius: 18px;
 		font-size: 11.5px; font-weight: 600; gap: 4px;
 		font-variant-numeric: tabular-nums;
 	}
-	.stay-chip { background: #f6f5f1; color: #52525b; border: 1px solid #e8e6e0; font-weight: 500; }
+	.stay-chip { background: #f2f7fc; color: #465d72; border: 1px solid #dfeaf6; font-weight: 500; }
 	.arrangement-memo {
-		margin-top: 7px; font-size: 13px; line-height: 1.5; color: #3f3f46;
+		margin-top: 7px; font-size: 13px; line-height: 1.5; color: #29415a;
 		display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 		white-space: pre-line;
 	}
 	.arrangement-empty { margin-top: 5px; font-size: 12px; line-height: 17px; color: #8c919e; }
 	.notes-jump {
 		width: 100%; min-height: 36px; margin: 2px 0 8px; padding: 6px 11px;
-		border-radius: 8px; background: #faf9f6; border: 1px solid #efede8; box-sizing: border-box;
+		border-radius: 18px; background: #f2f7fc; border: 1px solid #dfeaf6; box-sizing: border-box;
 	}
-	.notes-jump-copy { gap: 6px; font-size: 12px; color: #52525b; min-width: 0; }
+	.notes-jump-copy { gap: 6px; font-size: 12px; color: #465d72; min-width: 0; }
 	.notes-jump-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.route-dock {
 		width: 100%; margin: 2px 0 10px; padding: 10px 12px;
-		border-radius: 10px; border: 1px solid transparent; box-sizing: border-box;
+		border-radius:14px; border: 1px solid transparent; box-sizing: border-box;
 	}
-	.route-dock-copy { gap: 8px; font-size: 13.5px; color: #18181b; }
-	.dock-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; color: #ffffff; font-size: 12px; font-weight: 700; box-sizing: border-box; }
+	.route-dock-copy { gap: 8px; font-size: 13.5px; color: #15263b; }
+	.dock-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 18px; color: #ffffff; font-size: 12px; font-weight: 700; box-sizing: border-box; }
 	.dock-go { gap: 2px; font-size: 13px; font-weight: 600; flex: none; }
 	.atlas .spot-actions { gap: 8px; margin: 11px 0 8px; }
 	.spot-actions .shortcut, .spot-actions .calendar-btn, .spot-actions .choose-btn {
-		height: 44px; border-radius: 10px; font-size: 13.5px; font-weight: 600; gap: 5px; box-sizing: border-box;
+		height: 44px; border-radius:24px; font-size: 13.5px; font-weight: 600; gap: 5px; box-sizing: border-box;
 	}
-	.spot-actions .shortcut { flex: .85; background: #ffffff; border: 1px solid #e4e2dc; color: #18181b; }
-	.spot-actions .calendar-btn { flex: 1; background: #faf9f6; border: 1px solid #e4e2dc; color: #18181b; }
+	.spot-actions .shortcut { flex: .85; background: #ffffff; border: 1px solid #dfeaf6; color: #15263b; }
+	.spot-actions .calendar-btn { flex: 1; background: #f2f7fc; border: 1px solid #dfeaf6; color: #15263b; }
 	.spot-actions .choose-btn { flex: 1.15; background: var(--accent); color: #ffffff; }
-	.spot-actions .choose-btn.removing { color: #52525b; background: #f3f2ee; border: 1px solid #e4e2dc; }
+	.spot-actions .choose-btn.removing { color: #465d72; background: #f2f7fc; border: 1px solid #dfeaf6; }
 	.choose-btn .count { background: #ffffff36; padding: 0 5px; }
 	@media(max-width:359px) {
 		.atlas .spot-actions { gap: 6px; }
@@ -613,7 +661,7 @@
 		.arrangement-card { padding: 9px 10px; }
 		.focus-name { font-size: 20px; }
 	}
-	.tip { margin:4px 0; font-size:13px; color:#52525b; line-height:1.55; }
+	.tip { margin:4px 0; font-size:13px; color:#465d72; line-height:1.55; }
 	.actions { margin-top:12px; gap:10px; }
 	@media(max-height:700px) {
 		.list:not(.strip) { height:100px; }

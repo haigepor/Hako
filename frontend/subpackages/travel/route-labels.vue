@@ -36,7 +36,7 @@
 	.anchor::after { content:''; position:absolute; inset:-9px; }
 	.names .label {
 		position:absolute; display:flex; align-items:center; pointer-events:auto;
-		color:#18181b; background:rgba(255, 255, 255, .96);
+		color:#15263b; background:rgba(255, 255, 255, .96);
 		box-shadow:0 4px 12px rgba(15, 23, 42, .14), 0 1px 2px rgba(15, 23, 42, .06);
 		white-space:nowrap; border-radius:999px; font-size:13px; font-weight:600;
 		line-height:1.3; padding:0 11px 0 5px; gap:6px; margin:0;

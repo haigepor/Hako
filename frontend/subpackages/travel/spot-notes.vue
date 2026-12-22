@@ -1,8 +1,8 @@
 <template>
-	<view class="travel discoveries" :class="{ loading:busy }" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
+	<view class="travel discoveries" :class="{ loading:busy, detail }" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view class="between heading">
 			<view class="grow">
-				<view class="headline">相关笔记</view>
+				<view class="row headline">{{ detail ? '相关攻略与笔记' : '相关笔记' }}<hako-icon v-if="detail" name="book" :size="19" :color="theme.accent" /></view>
 				<view class="hint ellipsis">{{ subtitle }}</view>
 			</view>
 			<button hover-class="none" class="row touch small accent" @click="back"><view class="center up"><hako-icon name="down" :size="16" :color="theme.accent" /></view>返回地图</button>
@@ -20,14 +20,16 @@
 	import { useTheme } from '@/composables/useTheme'
 	import type { Place } from './api'
 	import { discover, destinations, nearbyCity, type Note } from './discover'
+	import { rememberCover, placeCover } from './breeze'
 	import { photoSubject } from './guide'
 	import NoteGrid from './note-grid.vue'
 
 	const props = defineProps({
+		detail: Boolean,
 		cityId:String, city:String, topic:{ type:String, required:true }, name:String, tag:String, mapId:String,
 		near:Object as PropType<Place>
 	})
-	const emit = defineEmits<{ cover: [url: string]; notes: [items: Note[]] }>()
+	const emit = defineEmits<{ map: []; cover: [url: string]; notes: [items: Note[]] }>()
 	const cityName = ref(props.city)
 	const { theme } = useTheme()
 	const items = ref<Note[]>([])
@@ -55,6 +57,7 @@
 		return (title ? 12 : location ? 6 : 1) + (photo && camera.value ? 8 : 0) + Number(!!note.cover)
 	}
 	function back() {
+		emit('map')
 		uni.pageScrollTo({ scrollTop:0, duration:250 })
 	}
 	let ticket = 0
@@ -91,9 +94,13 @@
 			}
 			items.value = [...matches.values()].sort((a,b)=>b.weight-a.weight).map(row=>row.note)
 			emit('notes', items.value)
-			if (term && props.mapId) {
-				const match = items.value.find(note => note.cover && (note.title.includes(term) || note.location.split(/[,，]/)[0].includes(term)))
-				if (match) emit('cover',match.cover)
+			// 私人地点只在已加载的同城笔记里匹配，不把名称或坐标发给搜索服务。
+			const place = props.near
+			const keyName = place?.name.trim() || term
+			if (keyName && (props.mapId || (place && keyName.length >= 3 && !placeCover(place)))) {
+				const match = items.value.find(note => note.cover && (note.title.includes(keyName) || note.location.split(/[,，]/)[0].includes(keyName)))
+				if (match && place) rememberCover(place,match.cover)
+				else if (match) emit('cover',match.cover)
 			}
 			error.value = !items.value.length && results.some(r=>r.status==='rejected')
 		} catch {
@@ -108,7 +115,8 @@
 
 <style scoped>
 	@import './travel.css';
-	.discoveries { padding:16px 16px calc(24px + env(safe-area-inset-bottom)); background:var(--color-background); }
+	.discoveries { padding:16px 16px calc(24px + env(safe-area-inset-bottom)); background:#f5f8fc; }
+	.discoveries.detail { padding:18px 18px calc(95px + env(safe-area-inset-bottom)); background:white; }
 	.loading { min-height:90vh; }
 	.heading { margin-bottom:14px; }
 	.heading .hint { margin-top:3px; }

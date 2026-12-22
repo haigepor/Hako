@@ -1,14 +1,15 @@
 <template>
 	<view class="life travel reading" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
-		<view class="travel-header"><hako-header title="旅行笔记" :raised="scrolled" /></view>
-		<template v-if="item">
-			<view class="row author">
-				<image v-if="item.author.avatar" :src="item.author.avatar" class="face" mode="aspectFill" />
-				<view class="grow">
-					<view class="strong">{{ item.author.name }}</view>
-					<view class="hint">{{ item.city }}{{ item.category ? ' · ' + item.category : '' }}</view>
-				</view>
+		<view class="travel-header">
+			<hako-header :title="item ? '' : '旅行笔记'" glass />
+			<view v-if="item" class="row author">
+				<image v-if="item.author.avatar && !failedFaces[item.author.avatar]" :src="item.author.avatar" class="face" mode="aspectFill" @error="failedFaces[item.author.avatar] = true" />
+				<view v-else class="face center"><hako-icon name="user" color="#76849a" :size="17" /></view>
+				<text class="strong ellipsis">{{ item.author.name }}</text>
+				<text class="hint ellipsis">{{ item.city }}{{ item.category ? ' · ' + item.category : '' }}</text>
 			</view>
+		</view>
+		<template v-if="item">
 			<view v-if="item.images.length" class="gallery">
 				<swiper class="slides" @change="slide = $event.detail.current">
 					<swiper-item v-for="(src,i) in item.images" :key="i">
@@ -22,7 +23,7 @@
 				<view class="headline">{{ item.title }}</view>
 				<text v-if="body" selectable class="prose">{{ body }}</text>
 				<button hover-class="none" class="row map-link" :disabled="opening" @click="showMap">
-					<image :src="art('folded-map')" class="thumb" mode="aspectFit" />
+					<image :src="breeze('postcard')" class="thumb" mode="aspectFill" />
 					<view class="grow">
 						<view class="strong ellipsis">{{ item.location || item.city }}</view>
 						<view class="hint">{{ opening ? '正在打开地图…' : '在' + item.city + '地图里选点排行程' }}</view>
@@ -31,7 +32,7 @@
 				</button>
 				<view class="section">公开评论{{ total ? ' · ' + total : '' }}</view>
 				<view v-for="c in replies" :key="c.id" class="row response">
-					<image v-if="c.author.avatar" class="face" :src="c.author.avatar" lazy-load mode="aspectFill" />
+					<image v-if="c.author.avatar && !failedFaces[c.author.avatar]" class="face" :src="c.author.avatar" lazy-load mode="aspectFill" @error="failedFaces[c.author.avatar] = true" />
 					<view v-else class="face center"><hako-icon name="user" color="#76849a" :size="17" /></view>
 					<view class="grow">
 						<view class="between hint"><text>{{ c.author.name }}{{ c.replyTo ? ' 回复 ' + c.replyTo : '' }}</text><text v-if="c.likes">{{ c.likes }} 赞</text></view>
@@ -49,7 +50,7 @@
 				<note-grid :items="others" />
 			</view>
 			<view class="row footer">
-				<button hover-class="none" class="compose row grow" @click="compose"><hako-icon name="edit" :size="16" color="#697589" />写公开评论…</button>
+				<button hover-class="none" class="compose row grow" @click="compose"><hako-icon name="edit" :size="16" color="#697589" />写一条公开评论…</button>
 				<button hover-class="none" class="row touch" :disabled="actions.pending[id]" :aria-label="state?.liked ? '取消点赞' : '点赞'" @click="actions.update(id,'like')">
 					<hako-icon :name="state?.liked ? 'heartOn' : 'heart'" :color="state?.liked ? theme.accent : '#334155'" />{{ state?.likes ?? item.likes }}
 				</button>
@@ -62,9 +63,12 @@
 			<travel-prompt v-if="unavailable" image="folded-map" title="暂时无法打开这篇笔记" action="重新加载" @press="load" />
 			<hako-skeleton v-else layout="note" label="正在加载笔记" />
 		</view>
-		<hako-sheet v-if="writing" title="发布公开评论" @close="writing = false">
-			<view class="hint">你的昵称和评论会展示给所有浏览这篇笔记的人。</view>
-			<textarea v-model="draft" focus maxlength="300" class="field" placeholder="有什么旅行经验想分享？" />
+		<hako-sheet travel v-if="writing" title="发布公开评论" @close="writing = false">
+			<view class="row hint"><hako-icon name="globe" :size="16" color="#637a91" />所有浏览这篇笔记的人都能看到你的昵称和评论。</view>
+			<view class="comment-field">
+				<textarea v-model="draft" focus maxlength="300" placeholder="有什么旅行经验想分享？" />
+				<view class="hint">{{ draft.length }}/300</view>
+			</view>
 			<button hover-class="none" class="pill" :disabled="sending || !draft.trim()" @click="send">{{ sending ? '发布中…' : '公开发布' }}</button>
 		</hako-sheet>
 	</view>
@@ -76,7 +80,7 @@
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import { computed, ref, watch } from 'vue'
-	import { onLoad, onPageScroll } from '@dcloudio/uni-app'
+	import { onLoad } from '@dcloudio/uni-app'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
@@ -86,7 +90,7 @@
 	import { comments, getNote, publish, related, type Comment, type Note, type NoteDetail } from './discover'
 	import { findMap, getCatalog } from './atlas'
 	import { failure, toast } from './actions'
-	import { art } from './guide'
+	import { breeze } from './breeze'
 	import { openAtlas } from './map-directory'
 	import { useNoteActions } from './note-actions'
 	import { travelNoticeAccepted } from './notice'
@@ -94,8 +98,7 @@
 	import TravelPrompt from './travel-prompt.vue'
 
 	const { theme } = useTheme()
-	const scrolled = ref(false)
-	onPageScroll(({ scrollTop }) => { scrolled.value = scrollTop > 0 })
+	const failedFaces = ref<Record<string,boolean>>({})
 	const auth = useAuthStore()
 	const actions = useNoteActions()
 	const id = ref('')
@@ -242,16 +245,22 @@
 	@import './travel.css';
 	.reading { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 	.reading .travel-header { background: #fff; border-bottom: 1px solid #0000000a; }
-	.author,.copy { background: white; padding: 12px 16px; }
-	.face { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #edf1f5; }
+	.author { position: absolute; z-index: 3; left: 55px; right: 104px; bottom: 0; height: 44px; gap: 8px; }
+	.author .strong { max-width: 48%; flex: none; }
+	.author .hint { min-width: 0; font-size: 12px; }
+	.copy { background: white; }
+	.face { width: 30px; height: 30px; flex: none; border-radius: 50%; background: #edf1f5; }
 	.gallery { position: relative; background: #fff; }
-	.slides { height: min(124vw,55vh,580px); }
+	.slides { height: min(111vw,51vh,530px); }
+	.comment-field { padding:14px; background:#f2f7fc; border-radius:16px; margin:16px 0 24px; }
+	.comment-field textarea { width:100%; height:min(16vh,128px); line-height:1.65; }
+	.comment-field .hint { text-align:right; font-variant-numeric:tabular-nums; }
 	.frame,.gallery .retry { width: 100%; height: 100%; }
 	.position { position: absolute; bottom: 14px; right: 14px; font-size: 12px; color: white; padding: 4px 10px; border-radius: 16px; background: #121926a6; }
-	.copy { padding: 16px; border-radius: 0 0 22px 22px; }
-	.headline { line-height: 1.45; }
-	.prose,.reply-text { white-space: pre-wrap; display: block; margin-top: 12px; font-size: 16px; line-height: 1.8; }
-	.reading .map-link { background: var(--tint); width: 100%; margin: 16px 0 4px; padding: 12px; border-radius: 16px; gap: 12px; }
+	.copy { padding: 18px 20px; border-radius: 0 0 22px 22px; }
+	.headline { font-size: 21px; font-weight: 700; line-height: 1.4; }
+	.prose,.reply-text { white-space: pre-wrap; display: block; margin-top: 12px; font-size: 15px; line-height: 1.78; color: #384f67; }
+	.reading .map-link { background: #f2f7fc; width: 100%; margin: 16px 0 4px; padding: 12px; border-radius: 16px; gap: 12px; }
 	.section { font-weight: 600; font-size: 17px; padding: 12px 0; }
 	.copy .response { margin-bottom: 14px; gap: 10px; align-items: flex-start; }
 	.reply-text { margin-top: 3px; font-size: 15px; line-height: 1.6; }

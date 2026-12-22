@@ -1,5 +1,5 @@
 <template>
-	<view class="matches">
+	<view class="matches" :class="{ embedded:compact }">
 		<view class="between heading" v-if="!compact">
 			<text class="strong">全城地点</text>
 			<button hover-class="none" v-if="hits.length && offset !== null && !busy && !error" class="row touch small accent" @click="scan(true)">搜更多地点<hako-icon name="search" :size="14" :color="theme.accent" /></button>
@@ -40,6 +40,7 @@
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { searchPlaces, type PlaceMatch } from './atlas'
 	import { openAtlas } from './map-directory'
+	import { placeArt, rememberCover } from './breeze'
 	import { placeKey } from './guide'
 	import { symbol } from './atlas-geometry'
 
@@ -68,7 +69,7 @@
 			const same = (occurrences.get(hit.map.id + ':' + name) ?? 0) > 1
 			const description = same ? address || hit.map.title + ' · ' + latitude.toFixed(4) + ', ' + longitude.toFixed(4)
 				: hit.rank === 1 ? address : hit.map.title
-			const cover = hit.photo || (i === 0 && hit.rank === 4 ? props.preview : '')
+			const cover = hit.photo || placeArt(name) || (i === 0 && hit.rank === 4 ? props.preview : '')
 			return { ...hit, key: placeKey(hit.place), ...symbol(hit), description, cover }
 		})
 	})
@@ -109,6 +110,7 @@
 	function merge(matches:Map<string,PlaceMatch>, items:PlaceMatch[]) {
 		const previous = matches.size
 		for (const hit of items) {
+			if (hit.photo) rememberCover(hit.place,hit.photo)
 			const key = placeKey(hit.place)
 			if (!matches.has(key)) matches.set(key,hit)
 		}
@@ -171,9 +173,10 @@
 	.matches { margin-bottom: 10px; }
 	.heading { font-size: 19px; min-height: 44px; }
 	.heading .touch { gap: 5px; font-weight: 550; }
-	.places:not(.compact) { box-shadow: 0 3px 14px #1b426209; border-radius: 22px; }
-	.places .place.main { padding: 14px 0; gap: 12px; }
-	.main .icon { width: 62px; height: 66px; border-radius: 15px; }
+	.matches:not(.embedded) { background:white; border-radius:22px; padding:6px 15px; margin:4px 0 18px; box-shadow:0 3px 14px #1b426209; }
+	.places:not(.compact) { padding:0; }
+	.places .place.main { padding:8px 0; gap:12px; }
+	.main .icon { width:52px; height:52px; border-radius:13px; }
 	.main .strong { font-size: 17px; line-height: 1.35; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 	.main .hint { margin-top: 6px; }
 	.locate { flex: none; border-radius: 18px; font-size: 13px; font-weight: 600; color: var(--accent); padding: 0 10px; height: 34px; gap: 3px; }
@@ -183,7 +186,7 @@
 	}
 	.places { border-radius: 18px; background: white; padding: 0 14px; }
 	.matches .place { width: 100%; min-height: 65px; text-align: left; gap: 11px; }
-	.icon { flex: none; width: 40px; height: 40px; border-radius: 13px; }
+	.icon { flex: none; width: 48px; height: 48px; border-radius: 13px; }
 	.single { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.place .hint { margin-top: 3px; }
 	.place + .place,.place + .more { border-top: 1px solid #edf0f5; }

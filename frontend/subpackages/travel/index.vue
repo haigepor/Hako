@@ -1,6 +1,13 @@
 <template>
 	<view class="life travel" :class="{ explorer: exploring }" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
-		<view v-if="!exploring || !atlas || !summary" class="travel-header"><hako-header :title="heading" :raised="scrolled" intercept @back="goBack" /></view>
+		<view v-if="!exploring || !atlas || !summary" class="travel-header" :class="{ raised: scrolled, overlay: !!trip || !exploring }">
+			<view class="top-bar">
+				<hako-header :title="(exploring && !trip) || (scrolled && (trip || tab === 'trips')) ? heading : ''" glass intercept @back="goBack" />
+				<button v-if="!trip && !exploring && tab !== 'trips'" hover-class="none" class="row city" @click="sheet = 'city'">
+					<text class="ellipsis">{{ findingCity ? '定位中' : destination.name }}</text><hako-icon name="down" :size="15" />
+				</button>
+			</view>
+		</view>
 		<view :class="{ locked: !agreed, viewport: exploring }" :aria-hidden="!agreed">
 			<journey v-if="trip" :key="journeyKey" :space-id="spaceId" :trip="trip" :board="board"
 				:wishes="wishes" :first="day" @wish="wish"
@@ -10,189 +17,207 @@
 					:busy="busy" :failed="failed" :scrolled="scrolled" @back="goBack" @wish="wish" @plan="planAtlas" @refresh="reload" />
 				<view v-else class="map-status center"><button hover-class="none" v-if="mapError" class="pill soft" @click="loadAtlas">地图加载失败，重新加载</button><text v-else>正在加载地图…</text></view>
 			</template>
-			<view v-else class="body">
-				<view v-if="tab !== 'trips'" class="row search">
-					<button hover-class="none" v-if="!personal" class="row strong touch city" @click="sheet = 'city'">
-						<text class="ellipsis">{{ findingCity ? '定位中' : destination.name }}</text><hako-icon name="down" :size="14" />
-					</button>
-					<view class="row grow query">
-						<hako-icon name="search" :size="17" color="#687381" />
-						<input class="grow" v-model="search" maxlength="40" confirm-type="search" :placeholder="personal ? '搜索我们想去的地点' : tab === 'map' ? '搜索地图、地点或路线' : '美食、景点、攻略'" />
-						<button hover-class="none" v-if="search" class="center clear" aria-label="清空搜索" @click="search = ''"><hako-icon name="x" :size="16" /></button>
-					</view>
-					<button hover-class="none" v-if="tab === 'discover' && !search" class="center touch saved-notes" aria-label="我的收藏" @click="openCollections">
-						<hako-icon name="bookmark" :color="theme.accent" :size="18" /><text>我的收藏</text>
-					</button>
-				</view>
-				<button hover-class="none" v-if="failed" class="field" @click="reload">同步失败，点此重试</button>
-				<template v-if="tab === 'discover' && latest && !search.trim()">
-					<button hover-class="none" class="banner" @click="openTrip(latest)">
-						<image :src="artwork + 'travel/walk.jpg'" mode="aspectFill" />
-						<view class="shade between">
-							<view class="grow">
-								<view class="headline ellipsis">{{ latest.title }}</view>
-								<view class="row banner-info">
-									<hako-icon name="calendar" :size="15" color="#fff" />
-									{{ bannerDate }}
-								</view>
-							</view>
-							<view class="row glass">继续规划 <hako-icon name="next" :size="13" /></view>
+			<view v-else>
+				<travel-mast :compact="!!search.trim()" :scene="tab === 'discover' ? 'discover' : tab === 'map' ? 'atlas' : 'trips'"
+					:title="tab === 'discover' ? '一起去旅行' : tab === 'map' ? '城市图鉴' : '我的行程'"
+					:subtitle="tab === 'trips' && trips.length ? tripCaption : ''" />
+				<view class="body" :class="{ personal, archive: tab === 'trips' }">
+					<view v-if="tab !== 'trips'" class="row search">
+						<view class="row grow query">
+							<hako-icon name="search" :size="17" color="#687381" />
+							<input class="grow" v-model="search" maxlength="40" confirm-type="search" :placeholder="personal ? '搜索我们想去的地点' : tab === 'map' ? '搜索地图、地点或路线' : '搜索美食、景点、攻略'" />
+							<button hover-class="none" v-if="search" class="center clear" aria-label="清空搜索" @click="search = ''"><hako-icon name="x" :size="16" /></button>
 						</view>
-					</button>
-				</template>
-				<template v-if="tab === 'map'">
-					<view class="map-switch" :class="{ personal }">
-						<view class="map-slider" />
-						<button hover-class="none" class="grow center" :aria-selected="!personal" :class="{ active: !personal }" @click="personal = false; search = ''">
-							<hako-icon name="map" :size="16" :color="personal ? '#52525b' : theme.accent" />精选地图
-						</button>
-						<button hover-class="none" class="grow center" :aria-selected="personal" :class="{ active: personal }" @click="personal = true; search = ''">
-							<hako-icon name="heart" :size="16" :color="personal ? theme.accent : '#52525b'" />想去地图
-							<text v-if="wishes.length" class="switch-count">{{ wishes.length }}</text>
+						<button hover-class="none" v-if="tab === 'discover' && !search" class="center touch saved-notes" aria-label="我的收藏" @click="openCollections">
+							<hako-icon name="bookmark" :color="theme.accent" :size="18" /><text>收藏</text>
 						</button>
 					</view>
-					<template v-if="personal">
-						<travel-map :days="[wishDay]" independent picking :fallback-center="cityPoint" :draft-pin="sheet === 'place' && custom && point ? point : null" @select="details" @pick="pin" />
-						<!-- #ifndef H5 -->
-						<view class="between pick-bar">
-							<view class="row pick-tip grow">
-								<hako-icon name="pin" :size="16" :color="theme.accent" />
-								<text class="hint ellipsis">轻点地图任意位置标点，或直接搜索</text>
-							</view>
-							<button hover-class="none" class="chip blue pick-btn" @click="choose(picked, wishFocus || cityPoint)">微信选点</button>
-						</view>
-						<!-- #endif -->
-						<button v-if="!spaceId && !space.demo" hover-class="none" class="between pair-tip" @click="account(auth.signedIn ? 'space' : 'login')">
+					<button hover-class="none" v-if="failed" class="field" @click="reload">同步失败，点此重试</button>
+					<template v-if="tab === 'discover' && latest && !search.trim()">
+						<button hover-class="none" class="row banner" @click="openTrip(latest)">
+							<image class="thumb" :src="tripScene(latest)" mode="aspectFill" />
 							<view class="grow">
-								<view class="strong">{{ auth.signedIn ? '配对双人空间，共享想去清单' : '登录并配对，同步双人想去地图' }}</view>
-								<view class="hint">两人标记的地点会实时呈现在同一张地图上</view>
+								<view class="strong ellipsis">{{ latest.title }}</view>
+								<view class="row banner-info"><hako-icon name="calendar" :size="15" color="#627389" />{{ bannerDate }} · {{ tripCards[0].count }} 站</view>
 							</view>
-							<text class="accent">{{ auth.signedIn ? '去配对' : '去登录' }} ›</text>
+							<view class="center resume accent">继续规划<hako-icon name="next" :size="15" :color="theme.accent" /></view>
 						</button>
-						<view class="section between">想去清单<button hover-class="none" class="chip blue" @click="both = !both">{{ both ? '显示全部' : '两人都想去' }}</button></view>
-						<travel-prompt v-if="!wishDay.stops.length && !syncing && !failed" :image="both ? 'hearts' : 'folded-map'"
-							:title="search ? '没有找到这个地点' : both ? '还没有共同想去的地方' : '第一站想去哪儿？'"
-							:action="both || search ? '查看全部想去地点' : '去精选地图挑一站'" @press="browseWishes" />
-						<view v-for="(s,i) in wishDay.stops" :key="placeKey(s.place)" class="row wish-card">
-							<view class="center wish-num" :style="{ backgroundColor: theme.accent + '14', color: theme.accent }">{{ i+1 }}</view>
-							<button hover-class="none" class="grow wish-copy" @click="details(s.place)">
-								<view class="strong ellipsis">{{ s.place.name }}</view>
-								<view class="hint">{{ intent(s.place) }}</view>
-							</button>
-							<button hover-class="none" class="chip blue wish-add" @click="insert(s)">加入行程</button>
-						</view>
-						<spot-notes v-if="wishFocus" :near="wishFocus" topic="攻略" />
 					</template>
-				</template>
-				<hako-skeleton v-if="findingCity" layout="grid" label="正在匹配附近城市" />
-				<city-feed ref="cityFeed" v-else-if="agreed && !personal && tab !== 'trips'" :key="destination.id + tab"
-					:city="destination" :maps="tab === 'map'" :search="search.trim()"
-					:bottom="bottom" :has-trip="!!latest" @browse="browseSearch" @reset="search = ''" @cities="sheet = 'city'" />
-				<template v-if="tab === 'trips'">
-					<view v-if="trips.length" class="between trip-heading">
-						<view class="row"><text class="headline">全部行程</text><button hover-class="none" class="center touch refresh" aria-label="刷新行程" :disabled="syncing" @click="refreshTrips"><hako-icon name="retry" :size="17" color="#71717a" /></button></view>
-						<button hover-class="none" class="pill create" @click="apply()"><hako-icon name="add" color="#fff" :size="17" />新建行程</button>
-					</view>
-					<button v-for="item in tripCards" :key="item.trip.id" class="trip" hover-class="none" @click="openTrip(item.trip)">
-						<view class="row trip-lead">
-							<image class="thumb" :src="art('suitcase')" mode="aspectFill" />
-							<view class="grow">
-								<view class="row"><text class="strong grow ellipsis">{{ item.trip.title }}</text>
-									<view class="row audience" :class="{ paired:item.trip.spaceId }">
-										<hako-icon :name="item.trip.spaceId ? 'users' : 'lock'" :size="13" :color="item.trip.spaceId ? theme.accent : '#71717a'" />
-										{{ item.trip.spaceId ? '双人' : '个人' }}
-									</view>
+					<template v-if="tab === 'map'">
+						<view class="map-switch">
+							<button hover-class="none" class="grow center" :aria-selected="!personal" :class="{ active: !personal }" @click="personal = false; search = ''">
+								精选图鉴
+							</button>
+							<button hover-class="none" class="grow center" :aria-selected="personal" :class="{ active: personal }" @click="personal = true; search = ''">
+								想去地图
+								<text v-if="wishes.length" class="switch-count">{{ wishes.length }}</text>
+							</button>
+						</view>
+						<template v-if="personal">
+							<travel-map :days="[wishDay]" independent picking :fallback-center="cityPoint" :draft-pin="sheet === 'place' && custom && point ? point : null" @select="details" @pick="pin" />
+							<!-- #ifndef H5 -->
+							<view class="between pick-bar">
+								<view class="row pick-tip grow">
+									<hako-icon name="pin" :size="16" :color="theme.accent" />
+									<text class="hint ellipsis">轻点地图标点</text>
 								</view>
-								<view class="row hint"><hako-icon name="calendar" :size="14" color="#71717a" />{{ item.dates }}</view>
+								<button hover-class="none" class="chip blue pick-btn" @click="choose(picked, wishFocus || cityPoint)"><hako-icon name="pin" :size="15" :color="theme.accent" />微信选点</button>
 							</view>
-							<hako-icon name="next" :size="17" color="#90909b" />
+							<!-- #endif -->
+							<button v-if="!spaceId && !space.demo" hover-class="none" class="between pair-tip" @click="account(auth.signedIn ? 'space' : 'login')">
+								<view class="grow">
+									<view class="strong">{{ auth.signedIn ? '配对双人空间，共享想去清单' : '登录并配对，同步双人想去地图' }}</view>
+									<view class="hint">两人标记的地点会实时呈现在同一张地图上</view>
+								</view>
+								<text class="accent">{{ auth.signedIn ? '去配对' : '去登录' }} ›</text>
+							</button>
+							<view class="section row">
+								<text class="grow">想去清单</text>
+								<button hover-class="none" class="chip" :class="{ blue: !both }" @click="both = false">全部</button>
+								<button hover-class="none" class="chip" :class="{ blue: both }" @click="both = !both"><hako-icon name="heart" :size="15" color="#ef5771" />两人都想去</button>
+							</view>
+							<travel-prompt v-if="!wishDay.stops.length && !syncing && !failed" :image="both ? 'hearts' : 'folded-map'"
+								:title="search ? '没有找到这个地点' : both ? '还没有共同想去的地方' : '第一站想去哪儿？'"
+								:action="both || search ? '查看全部想去地点' : '去精选地图挑一站'" @press="browseWishes" />
+							<view v-for="(s,i) in wishDay.stops" :key="placeKey(s.place)" class="row wish-card">
+								<image v-if="placeCover(s.place)" class="wish-num" mode="aspectFill" :src="placeCover(s.place)" @error="forgetCover(s.place)" />
+								<view v-else class="center wish-num accent">{{ i < 9 ? '0' : '' }}{{ i+1 }}</view>
+								<button hover-class="none" class="grow wish-copy" @click="details(s.place)">
+									<view class="strong ellipsis">{{ s.place.name }}</view>
+									<view class="hint">{{ intent(s.place) }}{{ s.place.address ? ' · ' + s.place.address : '' }}</view>
+								</button>
+								<button hover-class="none" class="chip blue wish-add" @click="insert(s)"><hako-icon name="add" :size="14" :color="theme.accent" />行程</button>
+							</view>
+							<spot-notes v-if="wishFocus" :near="wishFocus" topic="攻略" />
+						</template>
+					</template>
+					<hako-skeleton v-if="findingCity" layout="grid" label="正在匹配附近城市" />
+					<city-feed ref="cityFeed" v-else-if="agreed && !personal && tab !== 'trips'" :key="destination.id + tab"
+						:city="destination" :maps="tab === 'map'" :search="search.trim()"
+						:bottom="bottom" :has-trip="!!latest" @browse="browseSearch" @reset="search = ''" @cities="sheet = 'city'" />
+					<template v-if="tab === 'trips'">
+						<view v-if="trips.length" class="between trip-heading">
+							<view class="row"><text class="headline">全部行程</text><button hover-class="none" class="center touch refresh" aria-label="刷新行程" :disabled="syncing" @click="refreshTrips"><hako-icon name="retry" :size="17" color="#71717a" /></button></view>
+							<button hover-class="none" class="pill create" @click="apply()"><hako-icon name="add" color="#fff" :size="17" />新建行程</button>
 						</view>
-						<view class="row itinerary-summary">
-							<text class="accent">{{ item.trip.days.length }} 天 · {{ item.count }} 站</text>
-							<text class="grow ellipsis">{{ item.preview || '添加第一站' }}</text>
+						<button v-for="(item,i) in tripCards" :key="item.trip.id" class="trip" :class="{ featured: i === 0 }" hover-class="none" @click="openTrip(item.trip)">
+							<image class="trip-cover" :src="tripScene(item.trip)" mode="aspectFill" />
+							<view class="grow">
+								<view class="row audience">
+									<hako-icon :name="item.trip.spaceId ? 'users' : 'lock'" :size="14" color="#526b87" />
+									{{ item.trip.spaceId ? '双人' : '个人' }}行程<template v-if="!i"> · {{ item.trip.days.length }} 天 {{ item.count }} 站</template>
+								</view>
+								<view class="trip-meta">
+									<text class="strong ellipsis">{{ item.trip.title }}</text>
+									<text class="hint">{{ item.dates }}<template v-if="i"> · {{ item.trip.days.length }} 天 {{ item.count }} 站</template></text>
+								</view>
+								<view v-if="!i" class="row perforation">
+									<text class="grow ellipsis hint">{{ item.preview || '添加第一站' }}</text>
+									<hako-icon name="next" :size="16" color="#8398af" />
+								</view>
+							</view>
+							<hako-icon v-if="i" name="next" :size="16" color="#8398af" />
+						</button>
+						<button hover-class="none" v-if="space.failed" class="field" @click="space.refresh()">双人空间加载失败，点此重试</button>
+						<hako-skeleton v-if="!trips.length && (auth.busy || syncing)" layout="dish" label="正在同步行程" />
+						<view v-else-if="!trips.length && !failed" class="first-trip">
+							<view class="trip-scene">
+								<image :src="breeze('coast')" aria-hidden="true" mode="aspectFill" />
+								<view class="headline">下一次，去哪里？</view>
+							</view>
+							<view class="hint">{{ spaceId ? '先自己规划，或和另一半一起编辑双人行程。' : '个人行程仅自己可见，配对后可以选择分享。' }}</view>
+							<button class="pill" hover-class="none" @click="apply()"><hako-icon name="add" color="#fff" :size="19" />{{ auth.signedIn ? '新建行程' : '登录后新建行程' }}</button>
 						</view>
-					</button>
-					<button hover-class="none" v-if="space.failed" class="field" @click="space.refresh()">双人空间加载失败，点此重试</button>
-					<hako-skeleton v-if="!trips.length && (auth.busy || syncing)" layout="dish" label="正在同步行程" />
-					<view v-else-if="!trips.length && !failed" class="first-trip">
-						<view class="trip-scene">
-							<image :src="art('sun')" aria-hidden="true" mode="aspectFill" />
-							<view class="headline">下一次，去哪里？</view>
+						<view class="trip-links">
+							<button hover-class="none" class="row" @click="change('map')">
+								<hako-icon name="map" :color="theme.accent" :size="17" />精选城市图鉴
+								<hako-icon name="next" :size="17" color="#748298" />
+							</button>
+							<button hover-class="none" v-if="spaceId" class="row" @click="change('map'); personal = true">
+								<hako-icon name="heart" color="#ef5771" :size="17" />双人想去 · {{ wishes.length }} 处
+								<hako-icon name="next" :size="17" color="#748298" />
+							</button>
+							<button hover-class="none" v-else-if="auth.signedIn" class="row" @click="account('space')">
+								<hako-icon name="users" :color="theme.accent" :size="17" />关联双人空间
+								<hako-icon name="next" :size="17" color="#748298" />
+							</button>
 						</view>
-						<view class="hint">{{ spaceId ? '先自己规划，或和另一半一起编辑双人行程。' : '个人行程仅自己可见，配对后可以选择分享。' }}</view>
-						<button class="pill" hover-class="none" @click="apply()"><hako-icon name="add" color="#fff" :size="19" />{{ auth.signedIn ? '新建行程' : '登录后新建行程' }}</button>
-					</view>
-					<view class="trip-links">
-						<button hover-class="none" class="row" @click="change('map')">
-							<view class="center thumb" :style="{backgroundColor:theme.accent+'13'}"><hako-icon name="map" :color="theme.accent" :size="23" /></view>
-							<view class="grow"><view class="strong">浏览精选地图</view><view class="hint">从城市地图里挑选地点</view></view>
-							<hako-icon name="next" :size="17" color="#748298" />
-						</button>
-						<button hover-class="none" v-if="spaceId" class="row" @click="change('map'); personal = true">
-							<view class="center thumb wishes"><hako-icon name="heart" color="#df4872" :size="23" /></view>
-							<view class="grow"><view class="strong">双人想去清单</view><view class="hint">{{ wishes.length ? '已收藏 ' + wishes.length + ' 个地点' : '没定日期，也可以先收藏' }}</view></view>
-							<hako-icon name="next" :size="17" color="#748298" />
-						</button>
-						<button hover-class="none" v-else-if="auth.signedIn" class="row" @click="account('space')">
-							<view class="center thumb wishes"><hako-icon name="users" color="#df4872" :size="23" /></view>
-							<view class="grow"><view class="strong">关联双人空间</view><view class="hint">不会自动分享个人行程</view></view>
-							<hako-icon name="next" :size="17" color="#748298" />
-						</button>
-					</view>
-				</template>
-				<button hover-class="none" class="hint touch notice" @click="sheet = 'terms'">使用说明与隐私提示</button>
+					</template>
+					<button hover-class="none" class="hint touch notice" @click="sheet = 'terms'">使用说明与隐私提示</button>
+				</view>
 			</view>
-			<hako-journey-nav v-if="!exploring && !trip && !sheet" :active="tab" @change="change" />
+			<hako-journey-nav v-if="agreed && !exploring && !trip && !sheet" :active="tab" @change="change" />
 		</view>
 
 		<destination-sheet v-if="sheet === 'city'" :current="destination.id" :locating="locating" :denied="denied"
 			:location-hint="locationHint" @locate="locate(true)" @close="close" @select="selectCity" />
-		<hako-sheet v-if="!agreed || sheet === 'terms'" title="旅行使用说明" @close="agreed ? close() : back()">
+		<hako-sheet travel v-if="!agreed || sheet === 'terms'" title="旅行使用说明" :title-image="breeze('notice')" @close="agreed ? close() : back()">
 			<view class="terms">
 				<!-- #ifdef MP-WEIXIN -->
-				<view class="row"><hako-icon name="pin" :color="theme.accent" /><text class="grow">允许模糊定位后，在本机匹配附近城市。也可以拒绝定位，点左上角手动选城市。</text></view>
+				<view class="row">
+					<view class="center notice-icon"><hako-icon name="pin" :size="19" :color="theme.accent" /></view>
+					<view class="grow"><view class="strong">选择城市</view>允许模糊定位后，设备会在本机匹配附近城市。拒绝定位也可以点左上角手动选城。</view>
+				</view>
 				<!-- #endif -->
-				<view class="row"><hako-icon name="map" :color="theme.accent" /><text class="grow">城市地图和旅行笔记来自第三方。地图连线不能替代导航。开放时间、票务、交通和安全提示以官方信息及现场为准。</text></view>
-				<view class="row"><hako-icon name="lock" :color="theme.accent" /><text class="grow">公开评论对所有人可见。个人行程、地图草稿和备注仅自己可见，游客的草稿和备注仅存本机。双人想去清单、双人行程和带入其中的备注与另一半共享。确认查询驾车路线后，途经点坐标会发给腾讯位置服务。</text></view>
-				<view class="row"><hako-icon name="star" :color="theme.accent" /><text class="grow">选择 AI 推荐时，模型只会收到站点间距离和顺序约束。结果可能有误，请核对后采用。</text></view>
+				<view class="row">
+					<view class="center notice-icon"><hako-icon name="map" :size="19" :color="theme.accent" /></view>
+					<view class="grow"><view class="strong">地图与导航</view>地图和笔记来自第三方，连线不能替代导航。开放时间、票务、交通和安全提示以官方及现场为准。确认查询驾车路线后，途经点坐标会发给腾讯位置服务。</view>
+				</view>
+				<view class="row">
+					<view class="center notice-icon"><hako-icon name="lock" :size="19" :color="theme.accent" /></view>
+					<view class="grow"><view class="strong">谁能看到我的记录？</view>个人行程、地图草稿和备注仅自己可见，游客的草稿和备注仅存本机。双人想去清单、双人行程及带入的备注会与另一半共享。公开评论对所有人可见。</view>
+				</view>
+				<view class="row">
+					<view class="center notice-icon"><hako-icon name="glints" :size="19" :color="theme.accent" /></view>
+					<view class="grow"><view class="strong">AI 推荐</view>仅发送站点编号、距离和时间或顺序约束。建议可能有误，请核对后采用。</view>
+				</view>
 			</view>
 			<button hover-class="none" v-if="agreed" class="pill" @click="close">知道了</button>
 			<button hover-class="none" v-else class="pill" @click="acceptTravelNotice">同意并继续</button>
 			<button hover-class="none" v-if="!agreed" class="full center touch hint" @click="back">不同意，返回</button>
 		</hako-sheet>
-		<hako-sheet v-if="sheet === 'place' && point" :title="custom ? '标记新地点' : '地点详情'" @close="close">
+		<hako-sheet travel v-if="sheet === 'place' && point" :title="custom ? '标记新地点' : '地点详情'" @close="close">
 			<view class="place-sheet">
-				<view class="row field place-input-row">
+				<image v-if="!custom" class="trip-cover" mode="aspectFill" :src="placeCover(point) || breeze('postcard')" @error="forgetCover(point)" />
+				<view v-if="custom" class="row field place-input-row">
 					<hako-icon name="pin" :size="18" :color="theme.accent" />
-					<input class="grow" v-model="point.name" maxlength="80" placeholder="给这个地点起个名字" :disabled="!custom" />
+					<input class="grow" v-model="point.name" maxlength="80" placeholder="给这个地点起个名字" />
+					<hako-icon name="edit" :size="17" color="#72869a" />
 				</view>
+				<view v-else class="headline">{{ point.name }}</view>
 				<view class="between place-meta">
-					<text class="hint grow ellipsis">{{ point.address && point.address !== '地图选点' ? point.address : '坐标 ' + point.latitude.toFixed(4) + ', ' + point.longitude.toFixed(4) }}</text>
+					<text class="hint grow">{{ point.address && point.address !== '地图选点' ? point.address : '坐标 ' + point.latitude.toFixed(4) + ', ' + point.longitude.toFixed(4) }}</text>
 					<button hover-class="none" class="row touch small accent" @click="openLocation(point)">
 						<hako-icon name="map" :size="15" :color="theme.accent" />查看位置
 					</button>
 				</view>
-				<view class="place-status">{{ intent(point) }}</view>
+				<view class="row place-status"><hako-icon :name="hasWish(point) ? 'heartOn' : 'heart'" :size="16" color="#ee6a80" />{{ intent(point) }}</view>
 				<view class="row place-actions">
-					<button hover-class="none" class="pill soft grow" :disabled="busy || !point.name.trim()" @click="wish(point)">{{ hasWish(point) ? '取消想去' : '我想去' }}</button>
-					<button hover-class="none" class="pill grow" :disabled="busy || !point.name.trim()" @click="insert(stop(point))">加入行程</button>
+					<button hover-class="none" class="pill soft grow" :disabled="busy || !point.name.trim()" @click="wish(point)"><hako-icon name="heart" :size="17" :color="theme.accent" />{{ hasWish(point) ? '取消想去' : '我想去' }}</button>
+					<button hover-class="none" class="pill grow" :disabled="busy || !point.name.trim()" @click="insert(stop(point))"><hako-icon name="add" :size="17" color="#fff" />加入行程</button>
 				</view>
 			</view>
 		</hako-sheet>
-		<hako-sheet v-if="sheet === 'share-trip' && trip && spaceId" title="分享给另一半" @close="close">
-			<view class="row share-summary">
-				<view class="center thumb" :style="{ backgroundColor:theme.accent+'15' }"><hako-icon name="case" :color="theme.accent" /></view>
-				<view class="grow"><view class="strong">{{ trip.title }}</view><view class="hint">{{ period(trip.startDate,trip.days.length) }}</view></view>
+		<hako-sheet travel v-if="sheet === 'share-trip' && trip && spaceId" title="分享给另一半" :title-image="breeze('share')" @close="close">
+			<view class="share-summary">
+				<image class="trip-cover" mode="aspectFill" :src="tripScene(trip)" />
+				<view class="trip-meta">
+					<text class="strong">{{ trip.title }}</text>
+					<text class="hint">{{ period(trip.startDate,trip.days.length) }} · {{ trip.days.length }} 天 {{ totalStops }} 站</text>
+				</view>
+				<view class="perforation hint">包含日期、起点、站点顺序、预约时间与地点备注</view>
 			</view>
-			<view class="prose">将日期、起点、站点、预约和备注分享给{{ space.pair?.settings.partnerAlias || space.pair?.partner.nickname || '另一半' }}。你们都能编辑或删除双人副本。</view>
-			<view class="row hint"><hako-icon name="lock" :size="16" />个人原件仍仅自己可见，两份行程独立修改。</view>
+			<view class="row prose"><hako-icon name="users" :color="theme.accent" />你和{{ space.pair?.settings.partnerAlias || space.pair?.partner.nickname || '另一半' }}都能查看、编辑或删除双人副本。</view>
+			<view class="row prose"><hako-icon name="lock" :color="theme.accent" />个人原件仅自己可见，两份行程独立修改。</view>
 			<button hover-class="none" class="pill submit-trip confirm-share" :disabled="busy" @click="copyTrip"><hako-icon name="users" color="#fff" />创建双人副本</button>
 		</hako-sheet>
-		<hako-sheet v-if="sheet === 'apply'" :title="pending.length ? '加入行程' : '新建行程'" @close="close">
+		<hako-sheet travel v-if="sheet === 'apply'" :title="pending.length ? '加入行程' : '新建行程'" @close="close">
 			<template v-if="pending.length && trips.length">
+				<view class="small strong">选择行程</view>
 				<picker :range="targets" :value="target" @change="target = Number($event.detail.value); startDay = 0">
-					<view class="field"><text class="grow ellipsis">{{ targets[target] }}</text><hako-icon name="down" :size="16" /></view>
+					<view class="row field"><hako-icon name="calendar" :color="theme.accent" :size="18" /><text class="grow ellipsis">{{ targets[target] }}</text><hako-icon name="down" :size="16" /></view>
 				</picker>
+				<view v-if="existing" class="small strong">添加日期</view>
 				<picker v-if="existing" :range="dayNames" :value="startDay" @change="startDay = Number($event.detail.value)">
 					<view class="field">从第 {{ startDay+1 }} 天追加<hako-icon name="down" :size="16" /></view>
 				</picker>
@@ -202,13 +227,14 @@
 					<button hover-class="none" class="center grow" :aria-pressed="!createShared" :class="{raised:!createShared}" @click="createShared=false"><hako-icon name="lock" :size="16" :color="!createShared ? theme.accent : '#71717a'" />个人行程</button>
 					<button hover-class="none" class="center grow" :aria-pressed="createShared" :class="{raised:createShared}" @click="createShared=true"><hako-icon name="users" :size="16" :color="createShared ? theme.accent : '#71717a'" />双人行程</button>
 				</view>
+				<view class="small strong">行程名称</view>
 				<view class="row field"><hako-icon name="edit" :size="18" color="#71717a" /><input class="grow trip-name" v-model="title" maxlength="48" placeholder="行程名称" /></view>
 				<view class="row schedule">
 					<picker class="grow" mode="date" :value="startDate" @change="startDate = String($event.detail.value)">
-						<view class="row field"><hako-icon name="calendar" :size="18" :color="theme.accent" /><view class="grow"><view class="hint">出发日期</view>{{ startDate }}</view><hako-icon name="down" :size="14" /></view>
+						<view class="row field"><hako-icon name="calendar" :size="18" :color="theme.accent" /><view class="grow"><view class="hint">出发日期</view><view class="strong">{{ startDate.split('-').join('.') }}</view></view><hako-icon name="down" :size="14" /></view>
 					</picker>
 					<view class="field length">
-						<text class="hint">天数</text>
+						<text class="hint">行程天数</text>
 						<view class="row day-stepper">
 							<button hover-class="none" class="center step-btn" aria-label="减少一天" :disabled="Number(count) <= Math.max(1, pending.length)" @click="stepCount(-1)"><hako-icon name="minus" :size="14" :color="theme.accent" /></button>
 							<input class="days" type="number" maxlength="2" v-model="count" />
@@ -218,8 +244,14 @@
 				</view>
 			</template>
 			<scroll-view v-if="pending.length" scroll-y class="preview">
-				<view v-for="(names,i) in previewDays" :key="i" class="row preview-day">
-					<text class="accent strong">第 {{ startDay+i+1 }} 天</text><text class="grow">{{ names }}</text>
+				<view v-for="(plan,i) in pending" :key="i" class="preview-day">
+					<view class="strong">第 {{ startDay+i+1 }} 天 · {{ plan.stops.length ? '添加 ' + plan.stops.length + ' 站' : '待安排' }}</view>
+					<scroll-view v-if="plan.stops.length" scroll-x class="preview-rail" :show-scrollbar="false">
+						<view v-for="(s,j) in plan.stops" :key="j" class="preview-stop">
+							<place-thumb :place="s.place" :size="61" />
+							<view class="ellipsis">{{ s.place.name }}</view>
+						</view>
+					</scroll-view>
 				</view>
 			</scroll-view>
 			<view class="row hint shared-notice">
@@ -235,7 +267,9 @@
 <script setup lang="ts">
 	import HakoSkeleton from '@/components/hako-skeleton/hako-skeleton.vue'
 	import { usePullRefresh } from '@/composables/usePullRefresh'
-	import { artwork } from '@/utils/artwork'
+	import TravelMast from './travel-mast.vue'
+	import PlaceThumb from './place-thumb.vue'
+	import { breeze, forgetCover, loadTravelInk, placeCover, tripScene } from './breeze'
 	import { computed, ref, watch } from 'vue'
 	import { onLoad, onShow, onHide, onUnload, onReachBottom, onPageScroll } from '@dcloudio/uni-app'
 	import HakoJourneyNav from '@/components/hako-journey-nav/hako-journey-nav.vue'
@@ -248,7 +282,7 @@
 	import { account, back } from '@/utils/navigation'
 	import { ApiError } from '@/api/request'
 	import { travel, personalTrips, shareTrip, type Board, type Day, type Place, type Point, type Stop, type Trip } from './api'
-	import { art, emptyDay, period, placeKey, stop, today } from './guide'
+	import { emptyDay, period, placeKey, stop, today } from './guide'
 	import { choose, confirm, failure, openLocation, toast } from './actions'
 	import { defaultCity, useAtlas } from './map-directory'
 	import { acceptTravelNotice, travelNoticeAccepted as agreed } from './notice'
@@ -278,9 +312,11 @@
 		const stops = trip.days.flatMap(day=>day.stops)
 		return {
 			trip, count:stops.length, dates:period(trip.startDate,trip.days.length),
-			preview:stops.slice(0,3).map(s=>s.place.name).join(' → ')
+			preview:stops.slice(0,4).map(s=>s.place.name).join(' → ')
 		}
 	}))
+	const totalStops = computed(() => trip.value?.days.reduce((sum, d) => sum + d.stops.length, 0) ?? 0)
+	const tripCaption = computed(() => trips.value.length + ' 份计划 · ' + trips.value.filter(t => t.spaceId).length + ' 份双人共享')
 	const latest = computed(() => trips.value[0])
 	const bannerDate = computed(() => latest.value && period(latest.value.startDate,latest.value.days.length)
 		.replace(/\d{4}-/g,'').replace(/-/g,'.'))
@@ -357,7 +393,7 @@
 		useAtlas(computed(() => agreed.value && !!entry.value), mapCityId, mapId)
 	onReachBottom(() => { bottom.value++ })
 	const personal = ref(false), both = ref(false)
-	const heading = computed(() => exploring.value ? mapTitle.value : trip.value ? '行程详情' :
+	const heading = computed(() => trip.value ? trip.value.title : exploring.value ? mapTitle.value :
 		tab.value === 'discover' ? '旅行' : tab.value === 'map' ? '懒人地图' : '我的行程')
 	const wishes = computed(() => {
 		const items = new Map<string,Place>()
@@ -371,6 +407,12 @@
 	const wishFocus = computed(()=>wishDay.value.stops.find(s=>point.value && placeKey(s.place)===placeKey(point.value))?.place || wishDay.value.stops[0]?.place)
 	const requested = ref('')
 	const directTrip = ref(false)
+	// 微信自定义字体作用于当前页面，只在首次查看地图或行程时请求。
+	const stopInk = watch([exploring, trip], ([atlas, journey]) => {
+		if (!atlas && !journey) return
+		stopInk()
+		loadTravelInk()
+	})
 	let sequence = 0
 	onLoad(q => {
 		requested.value = q?.tripId || ''
@@ -479,7 +521,8 @@
 		locationTicket++
 		locating.value = false
 		destination.value = item
-		change(tab.value)
+		search.value = ''
+		top()
 		close()
 	}
 	function browseSearch() {
@@ -616,7 +659,6 @@
 	})
 	const dayNames = computed(() => existing.value?.days.map((_,i) => '第 ' + (i+1) + ' 天') || [])
 	const includesNotes = computed(() => pending.value.some(d=>d.stops.some(s=>s.note || s.at)))
-	const previewDays = computed(() => pending.value.map(d=>d.stops.map(s=>s.place.name).join(' → ') || '待安排'))
 	function insert(s: Stop) {
 		const name = s.place.name.trim()
 		if (!name) return toast('请填写地点名称')
@@ -690,12 +732,16 @@
 	.map-status { height: 60vh; }
 	.map-status button { padding: 0 18px; }
 	.locked { height: 80vh; overflow: hidden; pointer-events: none; }
-	.body { padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); }
-	.pick-bar {
-		margin-top: 10px; padding: 10px 12px; gap: 10px;
-		background: #ffffff; border-radius: 16px;
-		box-shadow: 0 2px 10px rgba(24, 39, 75, 0.05);
-	}
+	.travel-header.overlay { height: 0; background: transparent; }
+	.top-bar { position: relative; }
+	.raised .top-bar { background: #f5f8fcf5; box-shadow: 0 2px 8px #1843750a; }
+	.travel .city { position: absolute; z-index: 3; left: 60px; bottom: 0; height: 44px; max-width: 42%; gap: 4px; font-size: 17px; font-weight: 650; }
+	.city .ellipsis { min-width: 0; }
+	.body { position: relative; margin-top: -20px; border-radius: 25px 25px 0 0; background: #f5f8fc; padding: 0 16px calc(106px + env(safe-area-inset-bottom)); }
+	.body.personal { background:linear-gradient(#f5f8fc,white 330px); }
+	.personal .map-switch { margin-bottom:6px; }
+	.archive { padding-top: 15px; }
+	.pick-bar { position: relative; z-index: 1; margin: -61px 10px 22px; padding: 6px 8px 6px 14px; background: #ffffffee; border-radius: 26px; box-shadow: 0 3px 16px #1237521a; }
 	.pick-tip { gap: 6px; min-width: 0; }
 	.pick-btn { flex: none; padding: 0 14px; }
 	.pair-tip {
@@ -704,8 +750,11 @@
 		box-shadow: 0 2px 10px rgba(24, 39, 75, 0.05);
 	}
 	.pair-tip .hint { margin-top: 3px; }
-	.place-sheet { display: flex; flex-direction: column; gap: 12px; }
-	.place-input-row { gap: 10px; margin: 0; }
+	.place-sheet { display:flex; flex-direction:column; gap:10px; }
+	.place-meta button { flex:none; }
+	.travel .place-input-row { gap: 10px; margin: 0; }
+	.place-sheet .trip-cover { border-radius: 17px; }
+	.travel .place-actions .soft { border: 1px solid #dfebf7; background:white; color:#233a51; }
 	.place-meta { gap: 8px; padding: 0 2px; }
 	.place-status {
 		display: inline-flex; align-self: flex-start;
@@ -714,15 +763,17 @@
 	}
 	.place-actions { gap: 10px; margin-top: 4px; }
 	.preview { max-height:21vh; margin-top:8px; }
-	.preview-day { gap:14px; font-size:14px; line-height:22px; padding:6px 0; align-items:flex-start; }
+	.preview-day { font-size:14px; line-height:22px; padding:6px 0; }
+	.preview-rail { white-space:nowrap; margin-top:10px; }
+	.preview-stop { display:inline-flex; vertical-align:top; align-items:center; flex-direction:column; width:89px; gap:5px; font-size:12px; }
+	.preview-stop .ellipsis { max-width:85px; }
 	.shared-notice { margin:8px 0; }
 	.travel .audience-picker { background:#f1f2f5; margin:0 0 12px; }
 	.audience-picker button { gap:6px; }
 	.audience { flex:none; font-size:12px; color:#60616d; border-radius:16px; background:#f5f5f7; gap:3px; padding:4px 8px; }
 	.audience.paired { background:var(--tint); color:var(--accent); }
-	.share-summary { padding:12px; border-radius:16px; background:#f5f5f7; gap:12px; }
-	.share-summary .thumb { display:flex; width:46px; height:46px; border-radius:14px; }
-	.share-summary .hint { margin-top:4px; }
+	.share-summary { border-radius: 18px; overflow: hidden; background: #f1f7fe; }
+	.prose { margin: 17px 0; font-size: 14px; line-height: 1.6; }
 	.schedule { gap:10px; }
 	.travel .schedule .field { height:66px; margin:0; gap:9px; font-variant-numeric:tabular-nums; }
 	.travel .schedule .length { width:136px; flex-direction:column; align-items:stretch; justify-content:center; gap:2px; padding:8px 10px; }
@@ -732,45 +783,33 @@
 	.trip-name { font-size:16px; font-weight:550; }
 	.travel .submit-trip { width:100%; margin-top:16px; }
 	.terms { display: flex; flex-direction: column; gap: 14px; margin: 4px 0 22px; }
-	.terms .row { align-items: flex-start; gap: 11px; line-height: 1.65; color: #39465b; }
-	.search .saved-notes { flex: none; font-size: 13px; font-weight: 550; gap: 4px; }
-	.search .city { font-size: 16px; gap: 4px; max-width: 28%; font-weight: 650; }
-	.city .ellipsis { min-width: 0; }
-	.travel .banner { display: block; width: 100%; border-radius: 20px; position: relative; overflow: hidden; height: 88px; color: #fff; }
-	.banner image,.shade { width: 100%; height: 100%; }
-	.shade { position: absolute; inset: 0; padding: 16px; box-sizing: border-box; background: linear-gradient(85deg,#111c30bf,#1523416e 48%,#1b2d440d); }
-	.banner .headline { font-size: 21px; font-weight: 650; text-shadow: 0 1px 3px #1828443d; }
-	.banner-info { margin-top: 3px; font-size: 13px; gap: 4px; }
-	.glass { flex-shrink: 0; background: #fffffff0; color: #191f2d; font-weight: 550; font-size: 13px; border-radius: 20px; padding: 7px 10px 7px 13px; gap: 3px; }
-	.section { font-size: 19px; line-height: 28px; font-weight: 650; margin: 8px 0 4px; min-height: 44px; }
-	.travel .section button { font-weight: 400; font-size: 13px; gap: 4px; }
+	.terms .row { align-items: flex-start; gap: 12px; font-size: 13px; line-height: 1.65; color: #586c80; }
+	.terms .strong { color: #15263b; font-size: 16px; margin-bottom: 3px; }
+	.notice-icon { width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--tint); }
+	.search { position: relative; transform: translateY(-50%); padding: 0 16px; margin-bottom: -9px; height: 48px; background: #fff; border-radius: 30px; box-shadow: 0 5px 20px #2860aa17; }
+	.search .query { padding: 0; }
+	.search .saved-notes { flex: none; font-size: 14px; font-weight: 550; gap: 5px; padding-left: 14px; position: relative; }
+	.saved-notes::before { content: ''; position: absolute; left: 0; height: 21px; border-left: 1px solid #dfe8f2; }
+	.travel .banner { width: 100%; padding: 11px 0 11px 11px; gap: 12px; text-align: left; border-radius: 18px; background: #fff; box-shadow: 0 4px 14px #1c4c8f08; }
+	.banner .thumb { width: 72px; height: 64px; }
+	.banner .strong { font-size: 17px; }
+	.banner-info { margin-top: 6px; font-size: 12px; color: #627389; gap: 4px; }
+	.resume { width: 100px; border-left: 1px dashed #cddff4; min-height: 58px; font-weight: 600; font-size: 13px; gap: 3px; flex: none; }
+	.section { font-size: 18px; font-weight: 650; margin: 10px 0 4px; min-height: 44px; }
+	.travel .section button { font-weight: 450; font-size: 13px; gap: 4px; }
 	.full { width: 100%; }
-	.map-switch { position: relative; display: flex; align-items: center; height: 40px; margin: 2px 0 12px; border-radius: 20px; background: var(--tint); }
-	.map-switch button { position: relative; height: 44px; gap: 6px; font-size: 14px; transition: color 180ms ease; }
-	.map-switch .active { color: var(--accent); font-weight: 600; }
-	.map-slider {
-		position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
-		background: white; border-radius: 18px; box-shadow: 0 1px 4px #19376316;
-		transition: transform 300ms cubic-bezier(.22, 1, .36, 1);
-	}
-	.map-switch.personal .map-slider { transform: translateX(100%); }
-	.switch-count {
-		min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
-		background: var(--accent); color: #ffffff;
-		font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-sizing: border-box;
-	}
-	.wish-card {
-		background: #ffffff; border-radius: 18px; padding: 12px 13px; margin-bottom: 10px;
-		gap: 11px; box-shadow: 0 2px 10px rgba(24, 24, 27, .04);
-	}
-	.wish-num { width: 28px; height: 28px; border-radius: 10px; font-size: 13px; font-weight: 700; flex: none; }
-	.wish-copy { text-align: left; min-width: 0; }
-	.wish-copy .strong { font-size: 15px; color: #18181b; }
-	.wish-copy .hint { margin-top: 2px; font-size: 12px; }
-	.wish-add { flex: none; min-height: 36px; padding: 0 12px; font-size: 13px; font-weight: 600; }
-	@media (prefers-reduced-motion: reduce) {
-		.map-slider, .map-switch button { transition: none; }
-	}
+	.map-switch { display: flex; gap: 18px; margin: 0 2px 12px; }
+	.map-switch button { position: relative; flex: none; height: 44px; font-size: 16px; color: #586c80; }
+	.map-switch .active { color: #112940; font-size: 18px; font-weight: 650; }
+	.map-switch .active::before { content: ''; position: absolute; bottom: 0; width: 35px; height: 5px; border-top: 3px solid var(--accent); border-radius: 60%; transform: rotate(-4deg); }
+	.switch-count { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--tint); color: var(--accent); font-size: 12px; font-weight: 600; line-height: 20px; box-sizing: border-box; }
+	.wish-card { min-height: 75px; gap: 12px; border-bottom: 1px solid #edf2f8; }
+	.wish-num { flex: none; width: 53px; height: 53px; border-radius: 13px; background: var(--tint); font-size: 17px; font-weight: 650; }
+	.wish-copy { text-align: left; min-width: 0; min-height: 48px; }
+	.wish-copy .strong { font-size: 16px; }
+	.wish-copy .hint { margin-top: 4px; font-size: 12px; }
+	.wish-add { flex: none; }
+	.travel .chip.blue { gap: 4px; }
 	.segment { padding: 4px; background: var(--tint); margin-bottom: 12px; border-radius: 26px; gap: 4px; }
 	.segment button { height: 44px; border-radius: 22px; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
 	.segment .raised { background: white; color: var(--accent); font-weight: 600; box-shadow: 0 1px 4px #19376316; }
@@ -779,14 +818,25 @@
 	.trip-heading .row { gap:0; }
 	.trip-heading .refresh { width:44px; }
 	.trip-heading .create { padding:0 16px; gap:4px; height:44px; font-size:14px; }
-	.first-trip,.trip-links,.travel .trip { border-radius:24px; background:white; box-shadow:0 3px 14px #233f630b; }
-	.travel .trip { width:100%; text-align:left; margin-bottom:12px; padding:16px; }
-	.trip-lead { gap:12px; }
-	.trip-lead .strong { font-size:18px; font-weight:650; line-height:1.4; }
-	.trip-lead .thumb { width:56px; height:56px; border-radius:16px; background:#f5f6f8; }
-	.trip-lead .hint { margin-top:4px; gap:4px; }
-	.itinerary-summary { background:#f5f5f7; border-radius:13px; gap:10px; margin-top:13px; padding:11px 12px; font-size:13px; color:#52525b; }
-	.itinerary-summary .accent { flex-shrink: 0; white-space: nowrap; font-weight:600; border-right:1px solid #dedee4; padding-right:10px; }
+	.first-trip,.travel .trip { border-radius: 18px; background: #fff; box-shadow: 0 5px 18px #215b9209; }
+	.travel .trip { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 12px; padding: 10px; position: relative; overflow: hidden; }
+	.trip .trip-cover { height: 66px; width: 66px; border-radius: 13px; flex: none; }
+	.trip-meta { display: flex; flex-direction: column; gap: 4px; }
+	.trip-meta .strong { font-size: 16px; }
+	.trip-meta .hint { font-size: 12px; }
+	.trip .audience { display: inline-flex; padding: 0; background: transparent; color: #627389; }
+	.travel .featured { display: block; padding: 0; }
+	.featured .trip-cover,.share-summary .trip-cover,.place-sheet .trip-cover { display:block; width:100%; height:min(40vw,186px); }
+	.featured .trip-cover { border-radius:0; }
+	.featured .trip-meta { flex-direction:row; align-items:center; justify-content:space-between; gap:10px; }
+	.featured .trip-meta .hint { flex:none; }
+	.featured .audience { position: absolute; top: 12px; left: 12px; padding: 5px 10px; background: #fffffff2; }
+	.featured .trip-meta,.share-summary .trip-meta { padding: 13px 16px; }
+	.featured .strong,.share-summary .strong { font-size: 18px; }
+	.perforation { position: relative; padding: 12px 16px; border-top: 1px dashed #d2e0ef; }
+	.perforation::before,.perforation::after { content: ''; position: absolute; top: -9px; left: -8px; width: 16px; height: 16px; border-radius: 50%; background: #f5f8fc; }
+	.perforation::after { left: auto; right: -8px; }
+	.share-summary .perforation::before,.share-summary .perforation::after { background: white; }
 	.first-trip { padding:16px; margin-top: 4px; }
 	.trip-scene { position:relative; border-radius:20px; overflow:hidden; height:min(24vh,192px); margin:-8px -8px 0; }
 	.trip-scene image { width:100%; height:100%; }
@@ -794,20 +844,17 @@
 	.first-trip .hint { font-size:14px; line-height:22px; margin:14px 4px; }
 	.first-trip .pill { width:100%; }
 	.syncing { padding: 24px; text-align: center; }
-	.trip-links { margin-top: 16px; padding: 0 16px; }
-	.trip-links button { width:100%; gap:12px; min-height:80px; text-align:left; }
-	.trip-links .thumb { width:46px; height:46px; border-radius:15px; display:flex; }
-	.trip-links .wishes { background:#fff0f4; }
-	.trip-links button + button { border-top: 1px solid #edf0f4; }
-	.trip-links .strong { font-size: 16px; }
-	.trip-links .hint { margin-top: 3px; }
+	.trip-links { display: flex; margin-top: 14px; }
+	.trip-links button { flex: 1; gap: 6px; min-height: 48px; justify-content: center; font-size: 13px; }
+	.trip-links button + button { border-left: 1px solid #dbe3ef; }
 	.travel .notice { font-size: 13px; margin: 18px auto 0; }
-	@media (max-width:359px) {
-		.saved-notes text { display: none; }
-		.shade { padding: 12px; }
-		.glass { padding: 6px 8px; }
-		.banner .headline { font-size: 19px; }
-		.travel .entry { gap: 8px; }
-		.travel .footer { gap: 4px; padding-inline: 12px; }
+	@media (max-width: 359px) {
+		.search .saved-notes text { display: none; }
+		.resume { width: 86px; }
+		.banner .thumb { width: 56px; }
+		.map-switch { gap:10px; }
+		.map-switch button { font-size:14px; }
+		.map-switch .active { font-size:16px; }
+		.trip-links button { gap: 3px; font-size: 12px; }
 	}
 </style>

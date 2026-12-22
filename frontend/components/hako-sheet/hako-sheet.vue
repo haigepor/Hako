@@ -1,5 +1,5 @@
 <template>
-	<view class="veil" :class="{ leaving, dragging }" role="dialog" :aria-label="title">
+	<view class="veil" :class="{ leaving, dragging, breeze: travel }" role="dialog" :aria-label="title">
 		<view class="mask" @click="dismiss" @touchmove.stop.prevent />
 		<view class="sheet" :style="{ maxHeight, transform: offset ? 'translateY(' + offset + 'px)' : '' }">
 			<view class="sheet-head">
@@ -7,7 +7,8 @@
 					<view class="grip" />
 				</view>
 				<view class="caption">
-					<text class="sheet-title">{{ title }}</text>
+					<image v-if="titleImage && !failed" class="title-art" :src="titleImage" :aria-label="title" mode="aspectFit" @error="failed = true" />
+					<text v-else class="sheet-title">{{ title }}</text>
 					<button v-if="confirmText" class="sheet-btn sheet-action" hover-class="none" @click="emit('confirm')">{{ confirmText }}</button>
 					<button v-else class="sheet-btn" aria-label="关闭" hover-class="none" @click="dismiss">
 						<view class="close-icon"><hako-icon name="x" :size="17" color="#52525b" /></view>
@@ -22,7 +23,8 @@
 <script setup lang="ts">
 	import { ref, onUnmounted } from 'vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
-	defineProps<{ title: string; confirmText?: string }>()
+	defineProps<{ title: string; confirmText?: string; travel?: boolean; titleImage?: string }>()
+	const failed = ref(false)
 	const emit = defineEmits<{ close: []; confirm: [] }>()
 	const offset = ref(0)
 	const dragging = ref(false)
@@ -94,4 +96,10 @@
 	@media (prefers-reduced-motion: reduce) {
 		.veil .mask, .veil .sheet { transition: none !important; animation: none !important; }
 	}
+	.breeze .sheet { border-radius: 27px 27px 0 0; color: #15263b; }
+	.breeze .mask { background: linear-gradient(#0c223644,#0e253f73); }
+	.breeze .grip { width: 42px; background: #d9e2eb; }
+	.breeze .caption { font-size: 22px; }
+	.breeze .close-icon { border-radius: 50%; background: #f1f5f9; }
+	.title-art { width: min(65vw, 276px); height: min(20.25vw, 86px); margin: -12px 0 -8px -12px; }
 </style>

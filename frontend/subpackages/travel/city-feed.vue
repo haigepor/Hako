@@ -2,14 +2,14 @@
 	<view class="travel feed" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<template v-if="showLead">
 			<button v-if="lead" class="row hero" hover-class="none" @click="openAtlas(lead)">
-				<image v-if="lead.coverUrl && failedCover !== lead.coverUrl" class="cover" :src="lead.coverUrl"
-					mode="aspectFit" @error="failedCover = lead.coverUrl" />
-				<image v-else class="cover" :src="art('folded-map')" mode="aspectFit" />
+				<image v-if="leadCover && failedCover !== leadCover" class="cover" :src="leadCover"
+					mode="aspectFill" @error="failedCover = leadCover" />
+				<image v-else class="cover" :src="breeze('lake')" mode="aspectFill" />
 				<view class="grow">
 					<view class="hero-title">{{ lead.title }}</view>
 					<view class="small">{{ description(lead) }}</view>
-					<view class="row launch" :style="{ color: theme.accent }">打开地图<hako-icon name="next" :size="13" :color="theme.accent" /></view>
 				</view>
+				<view class="row launch" :style="{ color: theme.accent }">打开地图<hako-icon name="next" :size="13" :color="theme.accent" /></view>
 			</button>
 			<view v-else-if="mapBusy" class="skeleton banner" />
 			<button hover-class="none" v-else-if="mapError" class="hint touch" @click="loadMaps">地图加载失败，点击重试</button>
@@ -17,22 +17,22 @@
 
 		<spot-matches v-if="search" :city-id="city.id" :query="search" :preview="preview" />
 		<template v-if="maps">
-			<view class="between heading">
-				<text class="ellipsis">{{ search ? '相关地图' : '主题地图' }}<text v-if="catalog.length" class="total">{{ total }} 张</text></text>
+			<view class="between heading" :class="{ ordering: !search }">
+				<text v-if="search" class="ellipsis">相关地图<text v-if="catalog.length" class="total">{{ total }} 张</text></text>
 				<picker :range="sortOptions" range-key="name" :value="sort" @change="sort = Number($event.detail.value)">
-					<view class="row hint touch">{{ sortOptions[sort].name }}<hako-icon name="down" :size="14" color="#657083" /></view>
+					<view class="row hint touch" :aria-label="total + ' 张地图，' + sortOptions[sort].name">{{ sortOptions[sort].name }}<hako-icon name="down" :size="14" color="#657083" /></view>
 				</picker>
 			</view>
 			<scroll-view v-if="categories.length" class="map-topics" scroll-x :show-scrollbar="false" scroll-with-animation :scroll-left="railOffset">
 				<view :style="{ minWidth: mapTopics.length * topicWidth + 'px' }">
-					<topic-tabs :labels="mapTopics" :active="category || '全部'" @select="category = $event === '全部' ? '' : $event" />
+					<topic-tabs filters :labels="mapTopics" :active="category || '全部'" @select="category = $event === '全部' ? '' : $event" />
 				</view>
 			</scroll-view>
 			<map-grid v-if="catalog.length" :items="catalog" />
 		</template>
 		<template v-else>
-			<view class="between heading notes-heading">
-				{{ search ? camera ? '拍照攻略' : '相关笔记' : '旅行发现' }}
+			<view v-if="search" class="between heading notes-heading">
+				{{ camera ? '拍照攻略' : '相关笔记' }}
 				<button hover-class="none" v-if="search" class="row accent small touch jump" @click="emit('browse')">查看地图<hako-icon name="next" :color="theme.accent" :size="14" /></button>
 			</view>
 			<topic-tabs v-if="!search" :labels="topics" :active="topic" @select="topic = $event" />
@@ -58,7 +58,8 @@
 	import { useTheme } from '@/composables/useTheme'
 	import { getCatalog, type MapSummary } from './atlas'
 	import { discover, type Note, type Destination } from './discover'
-	import { art, photoSubject } from './guide'
+	import { photoSubject } from './guide'
+	import { breeze, mapArt } from './breeze'
 	import { openAtlas } from './map-directory'
 	import MapGrid from './map-grid.vue'
 	import NoteGrid from './note-grid.vue'
@@ -79,7 +80,7 @@
 	const categories = ref<string[]>([])
 	const category = ref('')
 	const mapTopics = computed(() => ['全部', ...categories.value])
-	const topicWidth = 58
+	const topicWidth = 84
 	const railOffset = computed(() => Math.max(0, mapTopics.value.indexOf(category.value) - 2) * topicWidth)
 	const sortOptions = [{ name: '推荐排序', key: 'recommend' },{ name: '最近更新', key: 'latest' },{ name: '最多点赞', key: 'likes' }]
 	const sort = ref(0)
@@ -89,8 +90,9 @@
 	const mapError = ref(false)
 	const showLead = computed(() => !props.maps && !props.search && !props.hasTrip)
 	const lead = computed(() => catalog.value[0])
+	const leadCover = computed(() => lead.value && mapArt(lead.value.title,true))
 	function description(item: MapSummary) {
-		const size = item.count ? item.count + ' 个地点' : item.layerCount + ' 个主题图层'
+		const size = item.count ? item.count + ' 处' : item.layerCount + ' 个图层'
 		return item.durationDays ? size + ' · 建议 ' + item.durationDays + ' 天' : size
 	}
 
@@ -230,11 +232,19 @@
 <style scoped>
 	@import './travel.css';
 	.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-	.feed .hero { width: 100%; min-height: 106px; padding: 12px; gap: 12px; border-radius: 20px; background: #fff; text-align: left; }
-	.hero .cover { flex: none; width: 36%; height: auto; aspect-ratio: 1.42; border-radius: 12px; background: #f2f6fb; }
+	.feed { position:relative; }
+	.feed .ordering { position:absolute; top:-56px; right:0; margin:0; }
+	.feed .hero { width: 100%; padding: 10px; gap: 12px; border-radius: 18px; background: #fff; text-align: left; box-shadow: 0 4px 14px #1c4c8f08; }
+	.hero .cover { flex: none; width: 74px; height: 62px; border-radius: 12px; background: #f2f6fb; }
 	.hero-title { font-size: 16px; line-height: 22px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 	.hero .small { margin-top: 4px; color: #626d7d; }
-	.launch { margin-top: 6px; font-size: 13px; gap: 2px; }
+	.launch { flex:none; font-weight:600; padding-left:12px; border-left:1px dashed #d7e2ef; min-height:44px; font-size:13px; gap:2px; }
+	@media (max-width:360px) {
+		.feed .ordering .hint { font-size:12px; gap:0; }
+		.feed .hero { gap:8px; }
+		.hero .cover { width:56px; height:56px; }
+		.hero .small { font-size:12px; }
+	}
 	.heading { font-weight: 650; font-size: 19px; margin: 8px 0 4px; min-height: 44px; }
 	.heading .hint,.total { font-size: 13px; font-weight: 400; color: #626d7d; gap: 3px; }
 	.total { margin-left: 8px; }
@@ -243,5 +253,5 @@
 	.feed .jump { gap: 2px; font-weight: 550; }
 	.end { width: 100%; }
 	.skeleton { border-radius: 18px; height: 185px; background: #e6ebf2; }
-	.banner { height: 116px; }
+	.banner { height:82px; }
 </style>

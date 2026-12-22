@@ -239,7 +239,7 @@
 
 <style scoped>
 	/* #ifdef H5 */
-	.diagram { padding: 16px 16px 24px; background: linear-gradient(160deg,#e6f1ff,#e7f4ef); color: #1c2e46; }
+	.diagram { padding: 16px 16px 24px; background: linear-gradient(155deg,#dcedff,#e3f7f7); color: #1c2e46; }
 	.diagram-title { text-align: center; font-size: 15px; font-weight: 600; }
 	.diagram-day { margin-top: 12px; }
 	.diagram-date { font-size: 13px; color: var(--line-color); font-weight: 600; }
@@ -252,10 +252,10 @@
 	.stop-title { width: calc(100% - 8px); margin-top: 8px; font-size: 14px; font-weight: 550; line-height: 20px; white-space: normal; overflow-wrap: anywhere; }
 	.diagram-note { font-size: 13px; color: #536983; line-height: 20px; text-align: center; margin-top: 9px; }
 	/* #endif */
-	.canvas { position: relative; z-index: 0; overflow: hidden; height: 42vh; min-height: 280px; background: #e4eff5; }
+	.canvas { position: relative; z-index: 0; overflow: hidden; height: 30vh; min-height: 230px; border-radius: 18px; background: #e4eff5; }
 	.map,.placeholder { width: 100%; height: 100%; }
 	.placeholder { display: flex; align-items: center; justify-content: center; font-size: 14px; color: #445974; }
-	.itinerary { height:35vh; min-height:246px; }
+	.itinerary { height:29vh; min-height:224px; border-radius:0; }
 	.expanded { height: 65vh; }
 	.summary { position:absolute; top:12px; left:12px; right:12px; z-index:4; display:flex; align-items:center; justify-content:space-between; pointer-events:none; }
 	.legend,.summary .expand { display:flex; align-items:center; gap:6px; border-radius:22px; background:white; color:#1b2940; font-weight:600; font-size:13px; box-shadow:0 2px 10px #25385724; padding:0 13px; line-height:38px; margin:0; }

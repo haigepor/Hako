@@ -1,6 +1,7 @@
 <template>
 	<view class="life travel" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
-		<view class="travel-header"><hako-header title="我的收藏" :raised="scrolled" /></view>
+		<view class="travel-header"><hako-header :title="scrolled ? '我的收藏' : ''" glass :raised="scrolled" /></view>
+		<travel-mast scene="saved" title="我的收藏" :subtitle="items.length && !next ? items.length + ' 篇旅行笔记' : ''" />
 		<view class="content">
 			<travel-prompt v-if="!auth.signedIn" image="hearts" title="登录后查看收藏的旅行笔记" action="去登录" @press="account('login','resume=1')" />
 			<template v-else>
@@ -14,13 +15,13 @@
 								:src="item.preview.cover" lazy-load @error="broken[item.id] = true" />
 							<view v-else class="center cover"><hako-icon name="book" :color="theme.accent" :size="24" /></view>
 							<view class="grow">
-								<view class="strong title">{{ item.preview?.title || '旅行笔记 #' + item.id }}</view>
 								<view class="hint meta">{{ item.preview ? item.preview.byline : '暂无摘要，点此尝试打开' }}</view>
+								<view class="strong title">{{ item.preview?.title || '旅行笔记 #' + item.id }}</view>
 								<view class="date">{{ item.savedDate }} 收藏</view>
 							</view>
 						</button>
 						<button hover-class="none" class="center touch remove" :aria-label="'取消收藏' + (item.preview?.title || item.id)" :disabled="actions.pending[item.id]" @click="remove(item)">
-							<hako-icon name="bookmarkOn" :color="theme.accent" :size="22" />
+							<hako-icon name="bookmark" :color="theme.accent" :size="22" />
 						</button>
 					</view>
 				</view>
@@ -38,6 +39,7 @@
 	import { usePullRefresh } from '@/composables/usePullRefresh'
 	import { ref, watch } from 'vue'
 	import { onLoad, onReachBottom, onShow, onPageScroll } from '@dcloudio/uni-app'
+	import TravelMast from './travel-mast.vue'
 	import HakoHeader from '@/components/hako-header/hako-header.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
 	import { useTheme } from '@/composables/useTheme'
@@ -123,15 +125,16 @@
 
 <style scoped>
 	@import './travel.css';
-	.content { padding: 4px 16px calc(24px + env(safe-area-inset-bottom)); }
+	.travel-header { height: 0; }
+	.content { position: relative; background: #f5f8fc; border-radius: 25px 25px 0 0; margin-top: -22px; padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); }
 	.heading { min-height: 44px; margin-bottom: 8px; }
-	.list { border-radius: 22px; background: white; padding: 0 8px 0 16px; }
-	.saved + .saved { border-top: 1px solid #edf0f5; }
-	.saved .read { text-align: left; gap: 12px; padding: 16px 0; }
-	.cover { flex: none; width: 76px; height: 88px; border-radius: 14px; background: #edf3fc; }
-	.title { line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-	.meta { margin-top: 5px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-	.date { font-size: 12px; margin-top: 2px; color: #71717a; }
-	.remove { flex: none; width: 44px; }
+	.saved { position: relative; background: white; border-radius: 18px; padding: 11px 14px 11px 11px; margin-bottom: 13px; box-shadow: 0 5px 18px #215b9209; }
+	.saved .read { text-align: left; gap: 15px; }
+	.read .grow { display: flex; flex-direction: column; justify-content: space-between; min-height: 104px; }
+	.cover { flex: none; width: 26%; height: 112px; border-radius: 13px; background: #edf3fc; }
+	.title { line-height: 1.45; font-size: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+	.meta { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+	.date { font-size: 12px; color: #627389; }
+	.remove { width: 44px; position: absolute; right: 5px; bottom: 4px; }
 	.more { width: 100%; margin-top: 10px; font-size: 14px; }
 </style>

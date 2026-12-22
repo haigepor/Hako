@@ -41,7 +41,7 @@
 						:key="item.minutes"
 						class="center preset-pill"
 						:class="{ active: Number(duration) === item.minutes }"
-						:style="Number(duration) === item.minutes ? { backgroundColor: theme.accent, borderColor: theme.accent, color: '#ffffff' } : undefined"
+						:style="Number(duration) === item.minutes ? { backgroundColor: theme.accent + '12', borderColor: theme.accent, color: theme.accent } : undefined"
 						@click="emit('duration', String(item.minutes))"
 					>
 						{{ item.label }}
@@ -133,66 +133,66 @@
 </script>
 
 <style scoped>
-	.stop-editor { display: flex; flex-direction: column; gap: 14px; }
+	.stop-editor { display: flex; flex-direction: column; gap: 12px; }
 	.editor-section {
 		padding-bottom: 14px;
-		border-bottom: 1px solid #efede8;
+		border-bottom: 1px solid #dfeaf6;
 	}
 	.editor-section:last-of-type { padding-bottom: 0; border-bottom: 0; }
 	.section-head { margin-bottom: 8px; }
-	.section-label { font-size: 12px; font-weight: 600; color: #71717a; letter-spacing: .04em; margin-bottom: 8px; }
+	.section-label { font-size: 12px; font-weight: 600; color: #627389; letter-spacing: .04em; margin-bottom: 8px; }
 	.section-head .section-label { margin-bottom: 0; }
-	.counter { font-size: 11.5px; color: #a1a1aa; font-variant-numeric: tabular-nums; }
+	.counter { font-size: 11.5px; color: #697f95; font-variant-numeric: tabular-nums; }
 	.schedule-row { gap: 8px; }
 	.schedule-picker { flex: 1; min-width: 0; }
 	.time-picker {
 		width: 100%;
-		background: #faf9f6;
-		border: 1px solid #eae8e2;
-		border-radius: 10px;
+		background: #f2f7fc;
+		border: 1px solid #dfeaf6;
+		border-radius: 15px;
 		padding: 8px 11px;
 		min-height: 48px;
 		box-sizing: border-box;
 	}
 	.time-left { gap: 9px; min-width: 0; }
 	.time-copy { min-width: 0; }
-	.icon-badge { width: 30px; height: 30px; border-radius: 8px; flex: none; }
-	.sub-label { font-size: 11.5px; line-height: 15px; color: #71717a; }
-	.time-val { font-size: 14.5px; line-height: 19px; font-weight: 600; color: #18181b; margin-top: 1px; font-variant-numeric: tabular-nums; }
-	.time-val.unset { font-weight: 500; color: #a1a1aa; }
+	.icon-badge { width: 30px; height: 30px; border-radius: 11px; flex: none; }
+	.sub-label { font-size: 11.5px; line-height: 15px; color: #627389; }
+	.time-val { font-size: 14.5px; line-height: 19px; font-weight: 600; color: #15263b; margin-top: 1px; font-variant-numeric: tabular-nums; }
+	.time-val.unset { font-weight: 500; color: #697f95; }
 	.clear-time {
 		flex: none;
 		height: 44px;
 		padding: 0 12px;
-		border-radius: 10px;
-		background: #faf9f6;
-		border: 1px solid #e6e4de;
+		border-radius: 15px;
+		background: #f2f7fc;
+		border: 1px solid #dfeaf6;
 		font-size: 12.5px;
 		font-weight: 500;
-		color: #71717a;
+		color: #627389;
 	}
 	.duration-block { margin-top: 11px; }
 	.duration-head { margin-bottom: 8px; }
 	.custom-min {
-		background: #faf9f6;
-		border: 1px solid #eae8e2;
-		border-radius: 8px;
+		background: #f2f7fc;
+		border: 1px solid #dfeaf6;
+		border-radius: 11px;
 		padding: 0 9px;
 		height: 32px;
 		gap: 4px;
 	}
-	.minutes { width: 48px; text-align: right; font-size: 13.5px; font-weight: 600; color: #18181b; font-variant-numeric: tabular-nums; }
-	.unit { font-size: 11.5px; color: #71717a; }
+	.minutes { width: 48px; text-align: right; font-size: 13.5px; font-weight: 600; color: #15263b; font-variant-numeric: tabular-nums; }
+	.unit { font-size: 11.5px; color: #627389; }
 	.preset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 	.preset-pill {
 		height: 34px;
 		padding: 0 6px;
-		border-radius: 8px;
+		border-radius: 11px;
 		background: #ffffff;
-		border: 1px solid #e6e4de;
+		border: 1px solid #dfeaf6;
 		font-size: 12.5px;
 		font-weight: 500;
-		color: #3f3f46;
+		color: #29415a;
 		font-variant-numeric: tabular-nums;
 		transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 	}
@@ -201,11 +201,11 @@
 	.tag-chip {
 		height: 28px;
 		padding: 0 10px;
-		border-radius: 6px;
-		background: #faf9f6;
-		border: 1px solid #eae8e2;
+		border-radius: 18px;
+		background: #f2f7fc;
+		border: 1px solid #dfeaf6;
 		font-size: 12px;
-		color: #52525b;
+		color: #465d72;
 		flex: none;
 	}
 	.tag-chip.used { font-weight: 600; }
@@ -213,15 +213,15 @@
 		display: block;
 		width: 100%;
 		box-sizing: border-box;
-		height: 80px;
+		height: 72px;
 		margin: 0;
 		padding: 10px 11px;
 		line-height: 1.5;
 		font-size: 13.5px;
-		color: #18181b;
-		background: #faf9f6;
-		border: 1px solid #eae8e2;
-		border-radius: 10px;
+		color: #15263b;
+		background: #f2f7fc;
+		border: 1px solid #dfeaf6;
+		border-radius: 15px;
 	}
 	.visibility-note {
 		align-items: center;

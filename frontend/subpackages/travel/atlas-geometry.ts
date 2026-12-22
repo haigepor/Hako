@@ -329,17 +329,17 @@ export function placePins(frame: Frame, spots: Spot[], selected: number, inset: 
 		const phrases = spot.tips[0]?.split('、') || []
 		const tip = cameraTip || (phrases.slice(0,2).join(' · ').length <= 10
 			? phrases.slice(0,2).join(' · ') : phrases[0])
-		const feature = !active && richCount < features && (!!cameraTip || !!spot.photo)
+		const feature = !active && richCount < features && !!tip && (!!cameraTip || !!spot.photo)
 		for (const rich of feature ? [true,false] : [false]) {
 			const title = shorten(rich && cameraTip ? subject : spot.place.name, active ? 13 : 10)
 			const subtitle = rich && tip && tip !== title ? shorten(tip, 10) : ''
-			const portrait = rich && !!spot.photo
 			const labelW = Math.max(
 				textWidth(title, active ? 14 : rich ? 13.5 : 12.5),
 				textWidth(subtitle, 11.5)
 			)
-			const width = Math.min(frame.width - 14, labelW + (active ? 50 : rich ? (portrait ? 70 : 62) : 44))
-			const height = active ? 36 : subtitle || portrait ? 48 : rich ? 40 : 30
+			// 左右内边距、圆点、间距和描边计入避让矩形，给粗体字留出舍入余量。
+			const width = Math.min(frame.width - 14, labelW + (active ? 42 : 38))
+			const height = active ? 36 : subtitle ? 46 : 30
 			let slot = placeLabel(frame, dot, width, height, occupied, active && number ? 22 : active || number ? 16 : 12)
 			// 选中点在紧凑地图视口中决不丢弃：逐步收缩间距并允许紧贴目标点两侧/上方展示。
 			if (!slot && active) {
@@ -363,7 +363,7 @@ export function placePins(frame: Frame, spots: Spot[], selected: number, inset: 
 			if (rich) richCount++
 			labels.push({
 				...dot, ...slot, ...category, title, subtitle, rich, pointer, offset,
-				photo: portrait ? spot.photo : '', highlight: spot.tag === 'red'
+				highlight: spot.tag === 'red'
 			})
 			break
 		}

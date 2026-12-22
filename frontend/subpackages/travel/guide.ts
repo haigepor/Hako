@@ -14,6 +14,14 @@ export function photoSubject(name: string) {
 	return name.split('·')[0].replace(/(拍照|最佳|经典|宝藏|红墙|颠倒世界)?机位$|蓝调时刻$|金光穿洞$|三件套$|的海$/, '').trim() || name
 }
 
+export function separation(a: Place,b: Place) {
+	const rad = Math.PI / 180
+	const h = Math.sin((a.latitude-b.latitude) * rad / 2) ** 2 +
+		Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin((a.longitude-b.longitude) * rad / 2) ** 2
+	const meters = Math.round(12742000 * Math.asin(Math.min(1,Math.sqrt(h))))
+	return meters < 1000 ? meters + ' 米' : (meters/1000).toFixed(1) + ' 公里'
+}
+
 export function placeKey(p: Place) {
 	return [p.name.trim().toLowerCase(), p.latitude.toFixed(4), p.longitude.toFixed(4)].join(':')
 }

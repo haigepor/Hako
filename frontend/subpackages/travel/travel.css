@@ -1,6 +1,15 @@
-.journey,.travel { color: #171d2b; font-size: 15px; overflow-wrap: anywhere; }
-.life.travel { background: var(--page-glow); }
-.travel-header { position: sticky; top: 0; z-index: 3; flex: none; background: var(--tint); }
+.journey,.travel { color: #15263b; font-size: 15px; overflow-wrap: anywhere; }
+.journey .ink,.travel .ink {
+	position: relative; font-family: TravelInk, STKaiti, KaiTi, serif; font-weight: 400;
+	color: #103557; letter-spacing: .025em; transform: rotate(-2deg); transform-origin: left center;
+}
+.ink::after {
+	content: ''; position: absolute; bottom: 4px; left: 3px; width: 104px; height: 4px;
+	background: linear-gradient(105deg, #ffc552, #ffd876 72%, transparent);
+	border-radius: 90% 40%; transform: rotate(-3deg);
+}
+.life.travel { background: #f5f8fc; }
+.travel-header { position: sticky; top: 0; z-index: 3; flex: none; background: #f5f8fc; }
 .row,.between,.center,.pill,.chip { display: flex; align-items: center; gap: 7px; }
 .between { justify-content: space-between; }
 .center,.pill,.chip { justify-content: center; }
@@ -11,7 +20,7 @@ button[disabled] { opacity: .45; }
 .thumb { display: block; width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0; }
 .headline { font-size: 20px; font-weight: 650; }
 .strong { font-weight: 600; }
-.hint { color: #626d7d; font-size: 13px; line-height: 1.55; }
+.hint { color: #627389; font-size: 13px; line-height: 1.55; }
 .small { font-size: 13px; }
 .accent { color: var(--accent); }
 .touch { min-height: 44px; }
@@ -19,11 +28,11 @@ button[disabled] { opacity: .45; }
 .query { height: 38px; padding: 0 12px; border-radius: 20px; gap: 8px; background: #fff; }
 .query input { height: 100%; font-size: 14px; background: transparent; }
 .query .clear { flex: none; width: 44px; height: 44px; margin: 0 -12px 0 -8px; }
-.journey .chip,.travel .chip { border-radius: 40px; padding: 0 13px; height: 36px; font-size: 14px; flex: none; }
+.journey .chip,.travel .chip { border-radius: 40px; border: 1px solid #dfebf7; background: white; padding: 0 13px; min-height: 33px; font-size: 13px; flex: none; }
 .journey .blue,.travel .blue { background: var(--tint); color: var(--accent); font-weight: 550; }
-.journey .pill,.travel .pill { border-radius: 30px; height: 48px; color: white; background: var(--accent); font-weight: 600; }
+.journey .pill,.travel .pill { border-radius: 30px; height: 46px; color: white; background: var(--accent); font-weight: 600; }
 .journey .soft,.travel .soft { background: var(--tint); color: var(--accent); }
 .journey .danger,.travel .danger { color: #b92944; }
-.journey .field,.travel .field { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; min-height: 48px; border-radius: 14px; padding: 12px; background: #f3f6fa; margin: 10px 0; }
+.journey .field,.travel .field { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; min-height: 48px; border-radius: 14px; padding: 12px; background: #f2f7fc; margin: 10px 0; }
 .journey textarea.field,.travel textarea.field { height: 88px; }
 .travel .footer,.journey .footer { position: fixed; bottom: 0; left: 0; right: 0; z-index: 4; max-width: 480px; box-sizing: border-box; margin: auto; background: #fff; box-shadow: 0 -1px 0 #e5eaf0; padding: 12px 16px max(12px,env(safe-area-inset-bottom)); }
