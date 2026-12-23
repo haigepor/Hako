@@ -1,14 +1,15 @@
 import { and, eq, exists, isNull, or, sql } from 'drizzle-orm'
 import { orm } from '../../db.ts'
 import { logger } from '../../logger.ts'
-import { dishImages, families, familyMembers, images, mealCovers, recordPhotos, records, users } from '../../schema.ts'
+import { dishImages, families, familyMembers, images, mealCovers, recordMirrors, recordPhotos, records, users } from '../../schema.ts'
+import { targetForUpload, tieredEnabled } from './r2.ts'
 import { lockSpace } from '../families/couples.ts'
 import { ledgerBills, ledgerPhotos } from '../ledger/schema.ts'
 import { coupleDates } from '../dates/schema.ts'
 import { processVideo } from './video.ts'
 import { isVideo, metadata, type Image } from './keys.ts'
 import { ImageError, processImage } from './process.ts'
-import { downloadVideo, readOriginal, uploadForm, writeVariant } from './storage.ts'
+import { downloadOriginal, readOriginal, uploadForm, writeVariant } from './storage.ts'
 
 export type Upload = Pick<Image, 'purpose' | 'mime' | 'bytes'> & { visibility?: Image['visibility']; spaceId?: string }
 
@@ -72,6 +73,8 @@ export async function authorize(userId: string, input: Upload) {
 			userId, spaceId: input.spaceId, visibility, purpose: input.purpose, bytes: input.bytes, mime: input.mime,
 			expiresAt: new Date(Date.now() + (isVideo(input) ? 600000 : 180000))
 		}).returning()
+		const destination = targetForUpload(row)
+		if (destination) await tx.insert(recordMirrors).values({ imageId: row.id, destination, tiered: tieredEnabled })
 		return row
 	})
 	try {
@@ -85,7 +88,7 @@ export async function authorize(userId: string, input: Upload) {
 
 async function encodeMain(image: Image) {
 	if (isVideo(image)) {
-		return processVideo(image.bytes, path => downloadVideo(image, path), path => writeVariant(image, 'main', path))
+		return processVideo(image.bytes, path => downloadOriginal(image, path), path => writeVariant(image, 'main', path))
 	}
 	const { main, thumb, width, height } = await processImage(image, await readOriginal(image))
 	await writeVariant(image, 'main', main)

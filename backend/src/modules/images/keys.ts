@@ -8,7 +8,7 @@ export function isVideo(image: Pick<Image, 'mime'>) {
 	return image.mime.startsWith('video/')
 }
 
-export function originalKey(image: Image) {
+export function originalKey(image: Pick<Image, 'id'>) {
 	return 'originals/' + image.id
 }
 

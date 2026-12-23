@@ -4,6 +4,8 @@ import CDN from '@alicloud/cdn20180510'
 import { $OpenApiUtil } from '@alicloud/openapi-core'
 import { config } from '../../config.ts'
 import { isVideo, assetKey, imageUrl, originalKey, type Image, type Variant } from './keys.ts'
+import { eraseMirror } from './mirrors.ts'
+import type { ObjectStore } from './r2.ts'
 
 const role = new Credentials.default(new Credentials.Config({ type: 'ecs_ram_role', disableIMDSv1: true }))
 const region = config.OSS_REGION
@@ -63,9 +65,20 @@ export async function readOriginal(image: Image) {
 	return result.content as Buffer
 }
 
-export async function downloadVideo(image: Image, path: string) {
+export async function downloadOriginal(image: Pick<Image, 'bytes' | 'id'>, path: string) {
 	const { oss } = await client(config.OSS_ORIGINAL_BUCKET)
 	await oss.get(originalKey(image), path, { timeout: 90000, headers: { Range: 'bytes=0-' + image.bytes } })
+}
+
+export async function ossDiagnostics(): Promise<ObjectStore> {
+	const { oss } = await client(config.OSS_ORIGINAL_BUCKET)
+	return {
+		async put(key, data) {
+			await oss.put(key, data, { timeout: 240000, headers: { 'Cache-Control': 'private, no-store' } })
+		},
+		async get(key, timeout) { return (await oss.getStream(key, { timeout })).stream },
+		async remove(key) { await oss.delete(key) }
+	}
 }
 
 function outputBucket(image: Image) {
@@ -99,9 +112,14 @@ export async function removeVariants(image: Image) {
 	await assets.oss.delete(assetKey(image, 'thumbnail'))
 }
 
-export async function removeObjects(image: Image) {
+export async function removeOriginal(id: string) {
 	const original = await client(config.OSS_ORIGINAL_BUCKET)
-	await original.oss.delete(originalKey(image))
+	await original.oss.delete(originalKey({ id }))
+}
+
+export async function removeObjects(image: Image) {
+	if (image.purpose === 'record') await eraseMirror(image.id)
+	await removeOriginal(image.id)
 	await removeVariants(image)
 }
 

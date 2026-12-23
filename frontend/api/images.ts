@@ -49,6 +49,7 @@ async function downloadPrivate(src: string) {
 			success(result) {
 				if (current !== mediaGeneration.value || getToken() !== token) reject(new Error('账号或空间已变化'))
 				else if (result.statusCode === 409) reject(new Error('正在生成高清文件，请稍后重试'))
+				else if (result.statusCode === 503 && src.endsWith('/download')) reject(new Error('高清文件暂时不可用，请稍后重试'))
 				else if (result.statusCode !== 200 || !result.tempFilePath) reject(new Error('文件不可用'))
 				else resolve(result.tempFilePath)
 			},

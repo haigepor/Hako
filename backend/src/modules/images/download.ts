@@ -2,6 +2,7 @@ import type { FastifyReply } from 'fastify'
 import sharp from 'sharp'
 import { ImageError, maxPhotoPixels } from './process.ts'
 import { readOriginal, videoStream } from './storage.ts'
+import { readWithFallback } from './mirrors.ts'
 import type { Image } from './keys.ts'
 
 export function byteRange(header: string, size: number) {
@@ -27,7 +28,7 @@ export async function highDefinition(image: Image) {
 	if (exporting) throw new ImageError(409, 'image_busy')
 	exporting = true
 	try {
-		const input = await readOriginal(image)
+		const input = await readWithFallback(image, readOriginal)
 		if (input.length !== image.bytes) throw new ImageError(422, 'size_mismatch')
 		// Re-encode at original resolution without EXIF/GPS or other metadata.
 		return await sharp(input, { limitInputPixels: maxPhotoPixels }).rotate().jpeg({ quality: 95 }).toBuffer()

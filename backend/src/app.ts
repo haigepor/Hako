@@ -107,6 +107,7 @@ export async function buildApp() {
 				SELECT records.occurred_at, records.version, records.menu_snapshot, record_views.body, record_photos.image_id,
 					record_replies.client_id, record_marks.favorite
 					FROM records, record_views, record_photos, record_replies, record_marks LIMIT 0;
+				SELECT destination, verified_at, checksum, tiered, release_started_at, oss_released_at FROM record_mirrors LIMIT 0;
 				SELECT images.duration_ms, families.record_revision, records.anniversary_date, record_labels.kind,
 					meal_covers.image_id FROM images, families, records, record_labels, meal_covers LIMIT 0;
 				SELECT client_id, content FROM user_feedback LIMIT 0;

@@ -5,7 +5,9 @@ import { highDefinition, play } from './download.ts'
 import { isVideo, metadata, type Variant } from './keys.ts'
 import { authorize, complete, drainVideo, findImage, type Upload } from './service.ts'
 import { removeImage, sweep } from './cleanup.ts'
-import { readPrivate } from './storage.ts'
+import { downloadOriginal, readPrivate, removeOriginal } from './storage.ts'
+import { startMirrors } from './mirrors.ts'
+import { listenStorage } from './storage-admin.ts'
 import { ImageError } from './process.ts'
 
 const common = { tags: ['图片资源'], security: [{ bearerAuth: [] }] }
@@ -14,6 +16,10 @@ const params = { type: 'object', required: ['id'], properties: { id } }
 type ById = { Params: { id: string } }
 
 export async function imageRoutes(app: FastifyInstance) {
+	if (config.HAKO_STORAGE_SOCKET) {
+		const stop = await listenStorage(config.HAKO_STORAGE_SOCKET)
+		app.addHook('onClose', stop)
+	}
 	app.addHook('onRequest', async (_request, reply) => {
 		if (!config.OSS_ENABLED) return reply.code(503).send({ error: 'images_not_configured' })
 	})
@@ -75,6 +81,7 @@ export async function imageRoutes(app: FastifyInstance) {
 		return reply.code(result?.cache === 'not_applicable' ? 200 : 202).send(result)
 	})
 	if (config.OSS_ENABLED) {
+		const stop = startMirrors(downloadOriginal, removeOriginal)
 		let running: Promise<void> | undefined
 		const timer = setInterval(() => {
 			if (!running) running = sweep().catch(err => app.log.error({ err }, 'Image sweep failed'))
@@ -83,6 +90,7 @@ export async function imageRoutes(app: FastifyInstance) {
 		timer.unref()
 		app.addHook('onClose', async () => {
 			clearInterval(timer)
+			await stop?.()
 			await running
 			await drainVideo()
 		})

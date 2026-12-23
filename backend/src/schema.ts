@@ -120,6 +120,27 @@ export const images = pgTable('images', {
 	index('images_state_updated').on(table.state, table.updatedAt)
 ])
 
+export const recordMirrors = pgTable('record_mirrors', {
+	imageId: uuid('image_id').primaryKey().references(() => images.id, { onDelete: 'cascade' }),
+	destination: text('destination').notNull(),
+	tiered: boolean('tiered').notNull().default(false),
+	releaseStartedAt: timestamp('release_started_at', { withTimezone: true }),
+	ossReleasedAt: timestamp('oss_released_at', { withTimezone: true }),
+	attempts: integer('attempts').notNull().default(0),
+	retryAt: timestamp('retry_at', { withTimezone: true }).notNull().defaultNow(),
+	verifiedAt: timestamp('verified_at', { withTimezone: true }),
+	checksum: text('checksum'),
+	failure: text('failure')
+}, table => [
+	index('record_mirrors_due').on(table.retryAt).where(sql`${table.verifiedAt} is null`),
+	index('record_mirrors_retention').on(table.verifiedAt)
+		.where(sql`${table.tiered} and ${table.verifiedAt} is not null and ${table.ossReleasedAt} is null`),
+	check('release_after_verification', sql`${table.releaseStartedAt} is null or
+		(${table.tiered} and ${table.verifiedAt} is not null and ${table.releaseStartedAt} >= ${table.verifiedAt} + interval '168 hours')`),
+	check('release_after_claim', sql`${table.ossReleasedAt} is null or
+		(${table.releaseStartedAt} is not null and ${table.ossReleasedAt} >= ${table.releaseStartedAt})`)
+])
+
 export const preferences = pgTable('taste_preferences', {
 	userId: text('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
 	tastes: jsonb('tastes').$type<string[]>().notNull().default([]),
