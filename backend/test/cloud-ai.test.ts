@@ -8,6 +8,7 @@ const key = randomBytes(32).toString('hex')
 process.env.HAKO_AI_BRIDGE_KEY = key
 process.env.HAKO_AI_FREE_UNTIL = '2099-01-01T00:00:00Z'
 const { evaluateReceipt,recognitionMode } = await import('../src/modules/ledger/recognition.ts')
+const { guideFlow } = await import('../src/modules/travel/guide-parser.ts')
 
 test('云识别：按对账结果切换模型，金额冲突、文字转写不自动入账，拒绝时停止', async () => {
 	assert.equal(recognitionMode({ 'x-hako-ai':'cloudbase' }),'cloud')
@@ -74,6 +75,55 @@ test('云识别：跨轮保留明确的实付和分类疑点，不将正常优�
 	const discount = await check({ certain:false })
 	assert.equal(discount.reliable,true)
 	assert.deepEqual(discount.candidates,[2630,2930])
+})
+
+test('攻略来源只标记实际产生站点的模型', async () => {
+	const run = async (text: string) => {
+		const flow = guideFlow('第 1 天：故宫博物院')
+		await flow.next()
+		const result = await flow.next({ text, stop: false, viaCommand: true })
+		assert.ok(result.done)
+		return result.value
+	}
+	const valid = await run(JSON.stringify({ spots: [{ name: '故宫博物院', day: 0, minutes: 90, note: '' }] }))
+	assert.equal(valid.byAi, true)
+	assert.equal(valid.provider, 'mimo')
+	assert.equal(valid.cloudModel, undefined)
+	const invalid = await run('{"spots":[]}')
+	assert.equal(invalid.byAi, false)
+	assert.equal(invalid.provider, undefined)
+})
+
+test('攻略解析：微信提交云任务，保留分天、停留和备注，模型失败时明确标注规则结果', async t => {
+	const { base,register,call } = await setup(t)
+	const token = await register('guide_tester')
+	const data = { city:'北京',text:'第1天：景山公园\n第2天：天坛公园' }
+	await call('travel/parse-guide',401,data)
+	const start = async () => {
+		const response = await fetch(base+'travel/parse-guide',{
+			method:'POST',body:JSON.stringify(data),
+			headers:{ 'content-type':'application/json','x-hako-ai':'cloudbase',authorization:'Bearer '+token }
+		})
+		assert.equal(response.status,200)
+		const { cloudTicket } = await response.json()
+		assert.equal(typeof cloudTicket,'string')
+		const question = (await call('ai/next',200,{ ticket:cloudTicket },key)).payload
+		assert.equal(question.model,'hy4-flash')
+		assert.match(question.prompt,/景山公园/)
+		return question.ticket
+	}
+	const spots = [
+		{ name:'景山公园',day:0,minutes:45,note:'登万春亭' },
+		{ name:'天坛公园',day:1,minutes:90,note:'看祈年殿' }
+	]
+	const finish = async (text:string,stop = false) =>
+		(await call('ai/next',200,{ ticket:await start(),answer:{ text,stop } },key)).payload.result
+	assert.deepEqual(await finish(JSON.stringify({ spots })),{ byAi:true,cloudModel:'hy4-flash',spots })
+	const local = (await call('travel/parse-guide',200,data,token)).payload
+	assert.equal(local.byAi,false)
+	assert.deepEqual(local.spots.map((s:{ day:number }) => s.day),[0,1])
+	assert.deepEqual(await finish('invalid'),local)
+	assert.deepEqual(await finish('',true),local)
 })
 
 test('云函数回调：单次票据、越权拒绝、模型重排校验、版本变化与本地回退', async t => {

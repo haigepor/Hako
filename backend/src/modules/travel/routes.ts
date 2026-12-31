@@ -1,6 +1,6 @@
 import { beginCloud, cloudEnabled } from '../cloud-ai.ts'
 import type { FastifyInstance } from 'fastify'
-import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import { familyMembers } from '../../schema.ts'
 import { orm } from '../../db.ts'
@@ -10,9 +10,12 @@ import { viewerId } from '../auth/http.ts'
 import { lockSpace, type Transaction } from '../families/couples.ts'
 import { suggestRoute } from '../ai.ts'
 import { cancelTrip } from '../notifications/service.ts'
-import { comments, marks, mapDrafts, stopNotes, trips, type Day, type Place, type Point, type Stop } from './schema.ts'
+import { ledgerBills } from '../ledger/schema.ts'
+import { net, shares } from '../ledger/accounting.ts'
+import { comments, marks, mapDrafts, stopNotes, tripCompanions, trips, type Day, type PackingItem, type Place, type Point, type Stop } from './schema.ts'
 import { optimize, recommend, road } from './planner.ts'
 import { itinerary, wishKey, type Pace } from './itinerary.ts'
+import { guideFlow, parseGuideText } from './guide-parser.ts'
 
 type Space = { id: string }
 type Item = Space & { tripId: string }
@@ -50,6 +53,24 @@ const draft = {
 	days: { type: 'array', minItems: 1, maxItems: 30, items: day }
 }
 const target = { type: 'string', pattern: '^[a-z0-9-]{1,50}$' }
+const packingItem = object({
+	id: label(64),
+	title: label(60),
+	group: { type: 'string', enum: ['证件', '数码', '日化', '衣物', '其他'] },
+	owner: { type: 'string', enum: ['me', 'partner', 'both'] },
+	checked: flag
+})
+const companionBody = object({
+	packing: { type: 'array', maxItems: 80, items: packingItem },
+	visited: { type: 'array', maxItems: 600, uniqueItems: true, items: label(200) },
+	budgetCents: { type: 'integer', minimum: 0, maximum: 999999999 },
+	version: { type: 'integer', minimum: 0, maximum: 2147483646 }
+})
+type CompanionDraft = { packing: PackingItem[]; visited: string[]; budgetCents: number; version: number }
+
+function addDaysIso(startDate: string, offset: number) {
+	return new Date(Date.parse(startDate + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0, 10)
+}
 
 function checkTrip(data: Draft) {
 	if (data.days.some(day => day.loop && !day.origin)) throw new BusinessError(400, 'origin_missing')
@@ -129,6 +150,36 @@ export async function stopNoteRoutes(app:FastifyInstance) {
 			)).returning(fields)
 		if (!saved) throw new BusinessError(409,'stop_note_changed')
 		return reply.code(version ? 200 : 201).send(saved)
+	})
+
+	app.post<{ Body: { text: string; city?: string } }>('/parse-guide', {
+		schema: {
+			tags: ['双人旅行'],
+			security: [{ bearerAuth: [] }],
+			summary: 'AI 深度解析攻略文本为结构化站点列表',
+			body: {
+				type: 'object',
+				required: ['text'],
+				additionalProperties: false,
+				properties: {
+					text: { type: 'string', minLength: 2, maxLength: 3000 },
+					city: { type: 'string', maxLength: 40 }
+				}
+			}
+		}
+	}, async req => {
+		const userId = viewerId(req)
+		limit('guide:' + userId)
+		const text = req.body.text.trim()
+		const city = req.body.city?.trim() || undefined
+		if (!text) return { spots: [], byAi: false }
+		// 只有支持云函数的客户端才能消费票据。仅配置 Command Code 时由服务端直接返回解析结果。
+		const cloudClient = req.headers['x-hako-ai'] === 'cloudbase'
+		const legacy = config.LEDGER_AI_URL && config.LEDGER_AI_KEY
+		if (cloudEnabled && (cloudClient || (!config.HAKO_AI_BRIDGE_KEY && !legacy))) {
+			return beginCloud(userId, guideFlow(text, city))
+		}
+		return parseGuideText(text, city)
 	})
 }
 
@@ -260,6 +311,42 @@ function registerTrips(app:FastifyInstance, scope:'personal'|'shared') {
 		limit(req.params.id ?? 'user:'+viewerId(req))
 		return road(req.body.points, config.TENCENT_MAP_KEY)
 	})
+
+	const companionFields = {
+		packing: tripCompanions.packing,
+		visited: tripCompanions.visited,
+		budgetCents: tripCompanions.budgetCents,
+		version: tripCompanions.version
+	}
+
+	app.get<{ Params: TripParams }>('/trips/:tripId/companion', {
+		schema: { ...schema, summary: '读取行程行前清单、打卡记录与预算', params }
+	}, req => withTrips(viewerId(req), req.params, 'share', async tx => {
+		const [trip] = await tx.select({ id: trips.id }).from(trips).where(ownedTrip(viewerId(req), req.params))
+		if (!trip) throw new BusinessError(404, 'trip_not_found')
+		const [row] = await tx.select(companionFields).from(tripCompanions).where(eq(tripCompanions.tripId, trip.id))
+		return row ?? { packing: [], visited: [], budgetCents: 0, version: 0 }
+	}))
+
+	app.post<{ Params: TripParams; Body: CompanionDraft }>('/trips/:tripId/companion', {
+		schema: { ...schema, summary: '云端同步行程行前清单、打卡记录与预算', params, body: companionBody }
+	}, async (req, reply) => {
+		const saved = await withTrips(viewerId(req), req.params, 'update', async tx => {
+			const [trip] = await tx.select({ id: trips.id }).from(trips).where(ownedTrip(viewerId(req), req.params))
+			if (!trip) throw new BusinessError(404, 'trip_not_found')
+			const { packing, visited, budgetCents, version: ver } = req.body
+			const values = { packing, visited, budgetCents }
+			const [row] = ver === 0
+				? await tx.insert(tripCompanions).values({ tripId: trip.id, ...values }).onConflictDoNothing().returning(companionFields)
+				: await tx.update(tripCompanions)
+					.set({ ...values, version: ver + 1, updatedAt: new Date() })
+					.where(and(eq(tripCompanions.tripId, trip.id), eq(tripCompanions.version, ver)))
+					.returning(companionFields)
+			if (!row) throw new BusinessError(409, 'companion_changed')
+			return row
+		})
+		return reply.code(req.body.version ? 200 : 201).send(saved)
+	})
 }
 
 export async function travelRoutes(app:FastifyInstance) {
@@ -280,9 +367,83 @@ export async function travelRoutes(app:FastifyInstance) {
 			const [copy] = await tx.insert(trips).values({
 				spaceId:id,sourceTripId:source.id,title:source.title,startDate:source.startDate,days:source.days
 			}).returning(tripFields)
+			const [sourceCompanion] = await tx.select().from(tripCompanions).where(eq(tripCompanions.tripId, source.id))
+			if (sourceCompanion) {
+				await tx.insert(tripCompanions).values({
+					tripId: copy.id,
+					packing: sourceCompanion.packing,
+					visited: sourceCompanion.visited,
+					budgetCents: sourceCompanion.budgetCents
+				}).onConflictDoNothing()
+			}
 			return { status:201,trip:copy }
 		})
 		return reply.code(result.status).send(result.trip)
+	})
+
+	app.get<{ Params: Item }>('/trips/:tripId/expenses', {
+		schema: { ...common, summary: '按行程日期与标题自动归集双人账本花费', params: item }
+	}, req => {
+		const user = viewerId(req)
+		const { id, tripId } = req.params
+		return access(user, id, 'share', async tx => {
+			const [trip] = await tx.select(tripFields).from(trips).where(ownedTrip(user, { id, tripId }))
+			if (!trip) throw new BusinessError(404, 'trip_not_found')
+			const [companion] = await tx.select({ budgetCents: tripCompanions.budgetCents }).from(tripCompanions)
+				.where(eq(tripCompanions.tripId, trip.id))
+			const startDate = trip.startDate
+			const endDate = addDaysIso(startDate, Math.max(0, trip.days.length - 1))
+			const allPosted = await tx.select().from(ledgerBills).where(and(
+				eq(ledgerBills.spaceId, id),
+				eq(ledgerBills.status, 'posted'),
+				or(
+					and(gte(ledgerBills.spentAt, startDate + 'T00:00'), lte(ledgerBills.spentAt, endDate + 'T23:59')),
+					gte(ledgerBills.spentAt, addDaysIso(startDate, -60) + 'T00:00')
+				)
+			)).orderBy(desc(ledgerBills.spentAt), desc(ledgerBills.updatedAt))
+			const titleKey = trip.title.trim().toLowerCase()
+			const matched = allPosted.filter(bill => {
+				const inRange = bill.spentAt >= startDate + 'T00:00' && bill.spentAt <= endDate + 'T23:59'
+				if (inRange) return true
+				if (titleKey.length < 2) return false
+				return bill.note.toLowerCase().includes(titleKey) || bill.merchant.toLowerCase().includes(titleKey)
+			})
+			let totalCents = 0
+			let mineCents = 0
+			let partnerCents = 0
+			const categoryTotals = new Map<string, number>()
+			const bills = matched.map(row => {
+				const amount = net(row)
+				totalCents += amount
+				if (row.payerId === user) mineCents += amount
+				else partnerCents += amount
+				for (const share of shares(row)) {
+					categoryTotals.set(share.category, (categoryTotals.get(share.category) ?? 0) + share.amountCents)
+				}
+				return {
+					id: row.id,
+					spentAt: row.spentAt,
+					amountCents: amount,
+					category: row.category,
+					merchant: row.merchant,
+					note: row.note,
+					mine: row.payerId === user
+				}
+			})
+			const breakdown = Array.from(categoryTotals, ([category, amountCents]) => ({ category, amountCents }))
+				.sort((a, b) => b.amountCents - a.amountCents)
+			return {
+				startDate,
+				endDate,
+				budgetCents: companion?.budgetCents ?? 0,
+				totalCents,
+				mineCents,
+				partnerCents,
+				count: bills.length,
+				breakdown,
+				bills: bills.slice(0, 60)
+			}
+		})
 	})
 
 	app.get<{ Params: Space }>('/board', {

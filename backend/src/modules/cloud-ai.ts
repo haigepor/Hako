@@ -7,7 +7,7 @@ import { commandCode, commandEnabled } from './command-code.ts'
 import { viewerId } from './auth/http.ts'
 
 export type Question = { prompt:string; model: 'hy4-flash' | 'hy4'; image?:string; ocr?:boolean }
-export type Answer = { text:string; stop:boolean }
+export type Answer = { text:string; stop:boolean; cloudModel?:Question['model']; viaCommand?:boolean }
 export type Flow<T> = AsyncGenerator<Question,T,Answer>
 export const cloudEnabled = Boolean(config.HAKO_AI_BRIDGE_KEY) || commandEnabled
 const freeUntil = Date.parse(config.HAKO_AI_FREE_UNTIL)
@@ -37,7 +37,7 @@ async function viaCommand(job:Job) {
 		} catch {
 			throw new BusinessError(503,'ai_unavailable')
 		}
-		step = await job.flow.next({ text,stop:false })
+		step = await job.flow.next({ text,stop:false,viaCommand:true })
 		while (!step.done) step = await job.flow.next({ text:'',stop:true })
 		return step.value
 	} finally {
@@ -101,7 +101,10 @@ export async function cloudRoutes(app:FastifyInstance) {
 		jobs.delete(ticket)
 		if (answer?.fallback && commandEnabled) return { result:await viaCommand(job), switched:true }
 		try {
-			const result = await (answer ? job.flow.next(answer) : job.flow.next())
+			// 只在云函数直接交回答案时记录任务模型，服务端备用调用不继承该标记。
+			const result = await (answer
+				? job.flow.next({ ...answer,cloudModel:job.pending?.model })
+				: job.flow.next())
 			if (!result.done) {
 				job.pending = result.value
 				return { ticket:issue(job), ...result.value }

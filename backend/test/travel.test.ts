@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { setup } from './setup.ts'
 import { decodeLine, optimize } from '../src/modules/travel/planner.ts'
 import { itinerary, wishKey } from '../src/modules/travel/itinerary.ts'
+import { parseGuideFallback } from '../src/modules/travel/guide-parser.ts'
 
 const start = { name: '起点', latitude: 21.2, longitude: 110.3, address: '' }
 const stops = [0, 2, 1, 3].map(n => ({
@@ -17,6 +18,10 @@ test('腾讯纬经差分解压及行程约束', async () => {
 	assert.equal(points[2].longitude.toFixed(6), '127.468655')
 	assert.throws(() => decodeLine([20, 120, 5]), /route_invalid/)
 	assert.throws(() => decodeLine([20, 120, 5, '1']), /route_invalid/)
+	const parsed = parseGuideFallback('Day1: 故宫 → 景山公园 → 南锣鼓巷\nDay2: 颐和园、圆明园')
+	assert.deepEqual(parsed.map(s => [s.name, s.day]), [
+		['故宫', 0], ['景山公园', 0], ['南锣鼓巷', 0], ['颐和园', 1], ['圆明园', 1]
+	])
 	const best = await optimize(day)
 	assert.deepEqual(best.order, [0, 2, 1, 3])
 	assert.ok(best.before > best.after)

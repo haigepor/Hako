@@ -5,6 +5,9 @@ export type Point = { latitude: number; longitude: number }
 export type Place = Point & { name: string; address: string }
 export type Stop = { place: Place; minutes: number; at: string; note: string }
 export type Day = { origin: Place | null; loop: boolean; stops: Stop[] }
+export type PackingGroup = '证件' | '数码' | '日化' | '衣物' | '其他'
+export type PackingOwner = 'me' | 'partner' | 'both'
+export type PackingItem = { id: string; title: string; group: PackingGroup; owner: PackingOwner; checked: boolean }
 
 // 地点安排属于本人。采用路线时复制安排，之后独立编辑。
 export const stopNotes = pgTable('travel_stop_notes', {
@@ -40,6 +43,15 @@ export const trips = pgTable('trips', {
 	unique('trips_one_copy').on(t.spaceId, t.sourceTripId),
 	foreignKey({ columns:[t.sourceTripId], foreignColumns:[t.id] }).onDelete('set null')
 ])
+
+export const tripCompanions = pgTable('trip_companions', {
+	tripId: uuid('trip_id').primaryKey().references(() => trips.id, { onDelete: 'cascade' }),
+	packing: jsonb('packing').$type<PackingItem[]>().notNull().default([]),
+	visited: jsonb('visited').$type<string[]>().notNull().default([]),
+	budgetCents: integer('budget_cents').notNull().default(0),
+	version: integer('version').notNull().default(1),
+	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+})
 
 const owner = {
 	spaceId: uuid('space_id').notNull(),
