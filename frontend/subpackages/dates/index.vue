@@ -495,7 +495,7 @@
 		uni.navigateTo({ url: '/subpackages/travel/index?tab=trips' })
 	}
 	function visitTrip() {
-		uni.navigateTo({ url: '/subpackages/travel/index?tripId=' + current.value?.tripId })
+		uni.navigateTo({ url: '/subpackages/travel/trip?tripId=' + current.value?.tripId })
 	}
 	function openMap() {
 		const location = current.value?.location

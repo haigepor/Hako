@@ -23,12 +23,12 @@
 					</button>
 				</view>
 				<scroll-view scroll-y class="places" :style="{ height:'min(26vh,' + places.length * 62 + 'px)' }">
-					<button hover-class="none" v-for="p in places" :key="placeKey(p)" class="row place" :disabled="busy"
-						:aria-pressed="selected.has(placeKey(p))" @click="toggle(p)">
-						<place-thumb :place="p" :size="44" />
-						<view class="grow strong">{{ p.name }}<view v-if="p.address" class="hint ellipsis">{{ p.address }}</view></view>
-						<hako-icon :name="selected.has(placeKey(p)) ? 'checkCircle' : 'add'" :size="20"
-							:color="selected.has(placeKey(p)) ? theme.accent : '#71717a'" />
+					<button hover-class="none" v-for="place in places" :key="placeKey(place)" class="row place" :disabled="busy"
+						:aria-pressed="selected.has(placeKey(place))" @click="toggle(place)">
+						<place-thumb :place="place" :size="44" />
+						<view class="grow strong">{{ place.name }}<view v-if="place.address" class="hint ellipsis">{{ place.address }}</view></view>
+						<hako-icon :name="selected.has(placeKey(place)) ? 'checkCircle' : 'add'" :size="20"
+							:color="selected.has(placeKey(place)) ? theme.accent : '#71717a'" />
 					</button>
 				</scroll-view>
 				<!-- #ifdef MP-WEIXIN -->
@@ -38,7 +38,7 @@
 				</view>
 				<view v-if="ai && picks.length > 1" class="hint">只发送站点编号、距离和时间约束，不发送地名、坐标或备注。AI 不可用时显示本地建议。</view>
 				<!-- #endif -->
-				<button hover-class="none" class="pill submit" :disabled="busy || !fits" @click="generate">
+				<button hover-class="none" class="pill submit sheet-submit" :disabled="busy || !fits" @click="generate">
 					{{ busy ? '正在安排…' : fits ? '预览 ' + count + ' 天行程' : '请选择 ' + count + ' 至 ' + limit + ' 站' }}
 				</button>
 			</template>
@@ -62,9 +62,9 @@
 					<hako-icon name="time" :size="16" :color="theme.accent" />
 					<text class="grow">建议时间写入备注，不设为预约。请核对路程和营业时间。保存后两人都能看到安排，原行程提醒需重新设置。</text>
 				</view>
-				<view class="row submit">
+				<view class="row submit sheet-submit">
 					<button hover-class="none" class="pill soft grow" :disabled="busy" @click="preview = undefined">重新选择</button>
-					<button hover-class="none" class="pill grow" :disabled="busy" @click="apply">确认保存</button>
+					<button hover-class="none" class="pill grow" :disabled="busy" @click="apply">采用安排</button>
 				</view>
 			</template>
 		</view>
@@ -149,17 +149,17 @@
 	.dates { margin-bottom:14px; }
 	.advisory { align-items:flex-start; }
 	.submit .soft { flex:.72; }
-	.pace { position:relative; padding:13px 0; background:#f5f8fc; border:1px solid transparent; border-radius:15px; text-align:center; }
+	.pace { position:relative; padding:13px 0; background:#f4f4f5; border:1px solid transparent; border-radius:15px; text-align:center; }
 	.pace.active { border-color:var(--accent); background:var(--tint); color:var(--accent); }
 	.tick { position:absolute; right:4px; top:4px; height:14px; width:14px; background:var(--accent); border-radius:50%; }
 	.pace .small { margin-top:5px; font-size:12px; }
 	.places { margin-bottom:8px; }
-	.place { width:100%; min-height:62px; gap:12px; padding:8px 0; text-align:left; border-bottom:1px solid #eef3f9; font-size:14px; }
+	.place { width:100%; min-height:62px; gap:12px; padding:8px 0; text-align:left; border-bottom:1px solid #f4f4f5; font-size:14px; }
 	.place .hint { font-weight:400; }
-	.ai { border-radius:14px; padding:4px 10px 4px 14px; margin:8px 0; background:#f2f7fc; font-size:14px; }
+	.ai { border-radius:14px; padding:4px 10px 4px 14px; margin:8px 0; background:#f4f4f5; font-size:14px; }
 	.review { margin:12px 0; }
-	.group { padding:0 12px 12px; border:1px solid #e2edf7; border-radius:18px; margin-bottom:12px; overflow:hidden; }
-	.day-head { margin:0 -12px 6px; padding:12px; background:#f0f7ff; font-size:14px; }
+	.group { padding:0 12px 12px; border:1px solid #e4e4e7; border-radius:18px; margin-bottom:12px; overflow:hidden; }
+	.day-head { margin:0 -12px 6px; padding:12px; background:var(--tint); font-size:14px; }
 	.visit { margin-top:12px; gap:12px; font-size:14px; }
 	.visit .accent { font-variant-numeric:tabular-nums; }
 	.submit { margin-top: 16px; }

@@ -11,7 +11,7 @@
 							<text class="section-label">到达时间</text>
 						</view>
 						<view class="row time-val" :class="{ unset: !at }">
-							{{ at || '不固定' }}<hako-icon name="down" :size="15" color="#71717a" />
+							{{ at || '选择时间' }}<hako-icon name="down" :size="15" color="#71717a" />
 						</view>
 					</view>
 				</picker>
@@ -33,7 +33,7 @@
 					</view>
 				</view>
 				<view v-if="hint" class="between time-hint">
-					<text v-if="hint.departure">预计 {{ hint.departure }} 离开</text>
+					<text v-if="hint.departure">{{ hint.departure }} 离开</text>
 					<text v-if="hint.warning" class="warning">{{ hint.warning }}</text>
 				</view>
 				<view class="preset-grid">
@@ -134,21 +134,21 @@
 	.section-label { font-size:15px; line-height:22px; font-weight:600; }
 	.counter,.visibility-note { color:#71717a; font-size:12px; line-height:18px; }
 	.schedule-picker { flex:1; min-width:0; }
-	.time-picker { padding:0 14px 0 10px; min-height:52px; background:#f5f7fa; border-radius:16px; }
+	.time-picker { padding:0 14px 0 10px; min-height:52px; background:#f4f4f5; border-radius:16px; }
 	.icon-badge { width:32px; height:32px; border-radius:11px; }
 	.time-val { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
 	.time-val.unset,.clear-time { font-size:14px; font-weight:400; color:#62626b; }
 	.clear-time { height:44px; min-width:44px; }
 	.duration-block { margin-top:12px; }
-	.time-hint { flex-wrap:wrap; gap:3px; font-size:12px; line-height:18px; color:#46647f; margin:0 0 8px; }
+	.time-hint { flex-wrap:wrap; gap:3px; font-size:12px; line-height:18px; color:#52525b; margin:0 0 8px; }
 	.warning { color:#a44506; font-weight:600; }
 	.duration-head { margin-bottom:6px; }
 	.custom-min { gap:5px; height:44px; font-size:13px; color:#71717a; }
-	.minutes { height:44px; width:66px; text-align:center; font-size:16px; font-weight:600; color:#18181b; background:#f5f7fa; border-radius:14px; }
+	.minutes { height:44px; width:66px; text-align:center; font-size:16px; font-weight:600; color:#18181b; background:#f4f4f5; border-radius:14px; }
 	.preset-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-	.preset-pill { height:44px; font-size:14px; border-radius:14px; color:#3f3f46; background:#f5f7fa; }
+	.preset-pill { height:44px; font-size:14px; border-radius:14px; color:#3f3f46; background:#f4f4f5; }
 	.tag-row { display:flex; flex-wrap:wrap; gap:0 6px; margin:3px 0 4px; }
-	.tag-chip { flex:auto; height:44px; min-width:54px; padding:0 4px; color:#52525b; font-size:12px; background:#f5f7fa; background-clip:padding-box; border:solid transparent; border-width:6px 0; box-sizing:border-box; border-radius:18px; }
-	.memo-box { display:block; box-sizing:border-box; width:100%; height:88px; padding:12px 14px; line-height:1.6; font-size:14px; background:#f5f7fa; border-radius:16px; }
+	.tag-chip { flex:auto; height:44px; min-width:54px; padding:0 4px; color:#52525b; font-size:12px; background:#f4f4f5; background-clip:padding-box; border:solid transparent; border-width:6px 0; box-sizing:border-box; border-radius:18px; }
+	.memo-box { display:block; box-sizing:border-box; width:100%; height:88px; padding:12px 14px; line-height:1.6; font-size:14px; background:#f4f4f5; border-radius:16px; }
 	.visibility-note { margin-top:-8px; gap:5px; }
 </style>

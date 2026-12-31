@@ -1,33 +1,14 @@
 <template>
 	<view class="travel feed" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
-		<template v-if="showLead">
-			<button v-if="lead" class="row hero" hover-class="none" @click="openAtlas(lead)">
-				<image v-if="leadCover && failedCover !== leadCover" class="cover" :src="leadCover"
-					mode="aspectFill" @error="failedCover = leadCover" />
-				<image v-else class="cover" :src="fallbackCover" mode="aspectFill" />
-				<view class="grow">
-					<view class="hero-title">{{ lead.title }}</view>
-					<view class="small">{{ description(lead) }}</view>
-				</view>
-				<view class="row launch" :style="{ color: theme.accent }">打开地图<hako-icon name="next" :size="13" :color="theme.accent" /></view>
-			</button>
-			<view v-else-if="mapBusy" class="skeleton banner" />
-			<button hover-class="none" v-else-if="mapError" class="hint touch" @click="loadMaps">地图加载失败，点击重试</button>
-		</template>
-
 		<spot-matches v-if="search" :city-id="city.id" :query="search" :preview="preview" />
 		<template v-if="maps">
 			<view class="between heading" :class="{ ordering: !search }">
-				<text v-if="search" class="ellipsis">相关地图<text v-if="catalog.length" class="total">{{ total }} 张</text></text>
+				<text class="ellipsis">{{ search ? '相关地图' : '精选地图' }}<text v-if="catalog.length" class="total">{{ total }} 张</text></text>
 				<picker :range="sortOptions" range-key="name" :value="sort" @change="sort = Number($event.detail.value)">
-					<view class="row hint touch" :aria-label="total + ' 张地图，' + sortOptions[sort].name">{{ sortOptions[sort].name }}<hako-icon name="down" :size="14" color="#657083" /></view>
+					<view class="row hint touch" :aria-label="total + ' 张地图，' + sortOptions[sort].name">{{ sortOptions[sort].name }}<hako-icon name="down" :size="14" color="#71717a" /></view>
 				</picker>
 			</view>
-			<scroll-view v-if="categories.length" class="map-topics" scroll-x :show-scrollbar="false" scroll-with-animation :scroll-left="railOffset">
-				<view :style="{ minWidth: mapTopics.length * topicWidth + 'px' }">
-					<topic-tabs filters :labels="mapTopics" :active="category || '全部'" @select="category = $event === '全部' ? '' : $event" />
-				</view>
-			</scroll-view>
+			<topic-tabs v-if="categories.length" filters :labels="mapTopics" :active="category || '全部'" @select="category = $event === '全部' ? '' : $event" />
 			<map-grid v-if="catalog.length" :items="catalog" />
 		</template>
 		<template v-else>
@@ -59,8 +40,6 @@
 	import { getCatalog, type MapSummary } from './atlas'
 	import { discover, type Note, type Destination } from './discover'
 	import { photoSubject } from './guide'
-	import { fallbackCover } from './breeze'
-	import { openAtlas } from './map-directory'
 	import MapGrid from './map-grid.vue'
 	import NoteGrid from './note-grid.vue'
 	import TopicTabs from './topic-tabs.vue'
@@ -69,33 +48,22 @@
 
 	const props = defineProps({
 		city: { type: Object as PropType<Destination>, required: true },
-		maps: Boolean, hasTrip: Boolean,
+		maps: Boolean,
 		search: { type: String, required: true },
 		bottom: { type: Number, required: true }
 	})
 	const emit = defineEmits<{ browse: []; reset: []; cities: [] }>()
 	const { theme } = useTheme()
-	const failedCover = ref('')
 	const catalog = ref<MapSummary[]>([])
 	const categories = ref<string[]>([])
 	const category = ref('')
 	const mapTopics = computed(() => ['全部', ...categories.value])
-	const topicWidth = 84
-	const railOffset = computed(() => Math.max(0, mapTopics.value.indexOf(category.value) - 2) * topicWidth)
 	const sortOptions = [{ name: '推荐排序', key: 'recommend' },{ name: '最近更新', key: 'latest' },{ name: '最多点赞', key: 'likes' }]
 	const sort = ref(0)
 	const total = ref(0)
 	const offset = ref<number | null>(0)
 	const mapBusy = ref(false)
 	const mapError = ref(false)
-	const showLead = computed(() => !props.maps && !props.search && !props.hasTrip)
-	const lead = computed(() => catalog.value[0])
-	const leadCover = computed(() => lead.value?.coverUrl || '')
-	function description(item: MapSummary) {
-		const size = item.count ? item.count + ' 处' : item.layerCount + ' 个图层'
-		return item.durationDays ? size + ' · 建议 ' + item.durationDays + ' 天' : size
-	}
-
 	const topics = ['推荐', '情侣', '美食', '景点', '住宿', '攻略']
 	const topic = ref(topics[0])
 	const notes = ref<Note[]>([])
@@ -184,7 +152,7 @@
 		offset.value = 0
 		page.value = 1
 		secondarySearch = false
-		await Promise.all([props.maps || showLead.value ? loadMaps() : undefined, !props.maps ? loadNotes() : undefined])
+		await (props.maps ? loadMaps() : loadNotes())
 	}
 	defineExpose({ refresh })
 	function more() {
@@ -206,9 +174,9 @@
 		topic.value = '推荐'
 		categories.value = []
 	})
-	watch([() => props.city.id, () => props.maps, showLead, category, sort, () => props.maps ? props.search : ''], (_,__,cleanup) => {
+	watch([() => props.city.id, () => props.maps, category, sort, () => props.maps ? props.search : ''], (_,__,cleanup) => {
 		mapTicket++
-		if (!props.maps && !showLead.value) return
+		if (!props.maps) return
 		mapBusy.value = true
 		mapError.value = false
 		catalog.value = []
@@ -232,26 +200,14 @@
 <style scoped>
 	@import './travel.css';
 	.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-	.feed { position:relative; }
-	.feed .ordering { position:absolute; top:-56px; right:0; margin:0; }
-	.feed .hero { width: 100%; padding: 10px; gap: 12px; border-radius: 18px; background: #fff; text-align: left; box-shadow: 0 4px 14px #1c4c8f08; }
-	.hero .cover { flex: none; width: 74px; height: 62px; border-radius: 12px; background: #f2f6fb; }
-	.hero-title { font-size: 16px; line-height: 22px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-	.hero .small { margin-top: 4px; color: #626d7d; }
-	.launch { flex:none; font-weight:600; padding-left:12px; border-left:1px dashed #d7e2ef; min-height:44px; font-size:13px; gap:2px; }
-	@media (max-width:360px) {
-		.feed .ordering .hint { font-size:12px; gap:0; }
-		.feed .hero { gap:8px; }
-		.hero .cover { width:56px; height:56px; }
-		.hero .small { font-size:12px; }
-	}
-	.heading { font-weight: 650; font-size: 19px; margin: 8px 0 4px; min-height: 44px; }
-	.heading .hint,.total { font-size: 13px; font-weight: 400; color: #626d7d; gap: 3px; }
+	.feed { position: relative; }
+	.feed .ordering { margin: 0; }
+	.heading { font-weight: 700; font-size: 18px; color: #18181b; margin: 8px 0 4px; min-height: 44px; }
+	.heading .hint,.total { font-size: 13px; font-weight: 400; color: #71717a; gap: 3px; }
 	.total { margin-left: 8px; }
-	.map-topics { display: block; margin-bottom: 14px; }
 	.notes-heading { margin: 12px 0 0; }
-	.feed .jump { gap: 2px; font-weight: 550; }
+	.feed .jump { gap: 2px; font-weight: 600; }
 	.end { width: 100%; }
-	.skeleton { border-radius: 18px; height: 185px; background: #e6ebf2; }
-	.banner { height:82px; }
+
+
 </style>

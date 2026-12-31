@@ -1,6 +1,8 @@
 # 旅行：在微信地图上排一条两个人的路线
 
-入口为 `/subpackages/travel/index?tab=discover`；`tab=map` 是地图，`tab=trips` 是行程。纪念日可用 `?tab=trips&tripId=<uuid>` 打开本空间行程。
+入口为 `/subpackages/travel/index?tab=discover`；`tab=map` 是地图，`tab=trips` 是行程。纪念日通过 `/subpackages/travel/trip?tripId=<uuid>` 打开关联行程。
+
+微信端实时搜地点、攻略补坐标和路线规划使用腾讯位置服务。在 `frontend/.env.local` 中设置 `VITE_TENCENT_MAP_KEY` 后重新编译。该值会进入小程序包，请使用限制了小程序 AppID 的客户端 Key，不要填服务端密钥。未配置时不发起腾讯地图实时查询，路线可显示直线估算。
 
 首次进入旅行时会说明内容来源、位置共享、非导航用途和 AI 边界。点「同意并继续」后，当前设备会记住选择，再次进入旅行、地图、笔记或收藏时不再自动弹窗。关闭或返回不算同意。点底部「使用说明与隐私提示」可以重读。更换设备或清除本地数据后需要重新确认。
 

@@ -3,8 +3,8 @@
 		<view class="travel">
 			<view class="row search">
 				<view class="row grow query">
-					<hako-icon name="search" color="#687381" :size="17" />
-					<input v-model="query" class="grow" placeholder="城市、拼音或英文名" maxlength="50" confirm-type="search" />
+					<hako-icon name="search" color="#71717a" :size="17" />
+					<input v-model="query" class="grow" placeholder="搜索城市名或拼音" maxlength="50" confirm-type="search" />
 					<button hover-class="none" v-if="query" aria-label="清空搜索" class="center clear" @click="query = ''"><hako-icon name="x" :size="16" /></button>
 				</view>
 			</view>
@@ -21,13 +21,11 @@
 			<view v-else-if="!items.length" class="hint center status">没找到这个目的地，换个关键词试试</view>
 			<scroll-view v-else scroll-y class="results">
 				<view :class="term ? 'matches' : 'popular'">
-					<button hover-class="none" v-for="(item,i) in items" :key="item.id" class="row touch region" :aria-selected="item.id === current"
-						:class="{ blue: item.id === current, plain: i >= 3 }" @click="emit('select',item)">
-						<image v-if="!term && i < 3" :src="scenes[i]" mode="aspectFill" class="city-art" />
+					<button hover-class="none" v-for="item in items" :key="item.id" class="row touch region" :aria-selected="item.id === current"
+						:class="{ blue: item.id === current }" @click="emit('select',item)">
 						<text class="ellipsis">{{ item.name }}</text>
-						<text v-if="!term && item.nameEn" class="english ellipsis">{{ item.nameEn }}</text>
 						<text v-if="term" class="hint grow ellipsis">{{ item.nameEn }}</text>
-						<view v-if="item.id === current" class="center selected"><hako-icon name="check" :size="15" :color="term ? theme.accent : '#fff'" /></view>
+						<view v-if="item.id === current" class="center selected"><hako-icon name="check" :size="15" :color="theme.accent" /></view>
 					</button>
 				</view>
 			</scroll-view>
@@ -40,8 +38,6 @@
 	import { computed, ref, watch } from 'vue'
 	import HakoSheet from '@/components/hako-sheet/hako-sheet.vue'
 	import HakoIcon from '@/components/hako-icon/hako-icon.vue'
-	import { breeze } from './breeze'
-	const scenes = [breeze('coast'),breeze('lake'),breeze('sunset')]
 	import { useTheme } from '@/composables/useTheme'
 	import { destinations, type Destination } from './discover'
 
@@ -78,17 +74,15 @@
 <style scoped>
 	@import './travel.css';
 	.travel .locate { width: 100%; gap: 6px; margin: 4px 0; text-align: left; font-size: 14px; }
-	.query { background: #f3f6fa; }
-	.heading { font-weight: 600; margin: 16px 0 12px; }
+	.query { background: #f4f4f5; }
+	.heading { font-weight: 650; color: #18181b; margin: 14px 0 10px; }
 	.results { max-height: 48vh; }
-	.popular { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
-	.popular .region { position: relative; flex-direction: column; padding: 0 0 11px; gap: 3px; min-height: 72px; font-weight: 600; border-radius: 15px; background: #f2f7fc; justify-content: center; }
-	.popular .region.plain { padding-top: 11px; }
-	.city-art { width: 100%; height: 68px; margin-bottom: 4px; }
-	.english { font-weight: 400; font-size: 10px; letter-spacing: 1px; max-width: 94%; text-transform: uppercase; }
-	.popular .region.blue { box-shadow: inset 0 0 0 1px var(--accent); }
-	.popular .selected { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); }
-	.matches .region { width: 100%; border-bottom: 1px solid #eef0f4; }
+	.popular { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+	.popular .region { min-height: 44px; border-radius: 999px; background: #f4f4f5; font-size: 14px; justify-content: center; gap: 2px; }
+	.popular .region.blue { background: var(--accent); color: white; font-weight: 600; }
+	.popular .region .ellipsis { max-width: 90%; }
+	@media (max-width: 359px) { .popular { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+	.matches .region { width: 100%; border-bottom: 1px solid #f4f4f5; }
 	.region.blue { color: var(--accent); background: var(--tint); }
 	.status { height: 110px; width: 100%; }
 </style>

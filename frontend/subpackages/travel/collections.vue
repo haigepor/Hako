@@ -1,9 +1,10 @@
 <template>
 	<view class="life travel" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view class="travel-header"><hako-header :title="scrolled ? '我的收藏' : ''" glass :raised="scrolled" /></view>
-		<travel-mast scene="saved" title="我的收藏" :subtitle="items.length && !next ? items.length + ' 篇旅行笔记' : ''" />
+		<travel-mast scene="saved" title="我的收藏" />
 		<view class="content">
-			<travel-prompt v-if="!auth.signedIn" image="hearts" title="登录后查看收藏的旅行笔记" action="去登录" @press="account('login','resume=1')" />
+			<travel-prompt v-if="!auth.signedIn" centered image="hearts" title="登录后查看收藏" subtitle="你的旅行笔记会跟随账号同步。" action="登录查看" @press="account('login','resume=1')" />
+			<button v-if="!auth.signedIn" class="center touch accent browse" hover-class="none" @click="browse">先去发现看看</button>
 			<template v-else>
 				<view v-if="items.length" class="between heading">
 					<text class="headline">旅行笔记</text><text class="hint">最近收藏优先</text>
@@ -20,17 +21,24 @@
 								<view class="date">{{ item.savedDate }} 收藏</view>
 							</view>
 						</button>
-						<button hover-class="none" class="center touch remove" :aria-label="'取消收藏' + (item.preview?.title || item.id)" :disabled="actions.pending[item.id]" @click="remove(item)">
-							<hako-icon name="bookmark" :color="theme.accent" :size="22" />
+						<button hover-class="none" class="center touch remove" :aria-label="'取消收藏' + (item.preview?.title || item.id)" :disabled="actions.pending[item.id]" @click="pendingRemoval = item">
+							<hako-icon name="bookmarkOn" :color="theme.accent" :size="22" />
 						</button>
 					</view>
 				</view>
 				<hako-skeleton v-if="busy && !items.length" layout="dish" label="正在读取收藏" />
 				<view v-else-if="busy" class="center touch hint">正在读取收藏…</view>
 				<button hover-class="none" v-else-if="failed || next" class="center touch more accent" @click="load">{{ failed ? '收藏加载失败，点此重试' : '查看更多收藏' }}</button>
-				<travel-prompt v-else-if="!items.length" image="folded-map" title="还没有收藏旅行笔记" action="去发现看看" @press="browse" />
+				<travel-prompt v-else-if="!items.length" centered image="hearts" title="还没有收藏旅行笔记" subtitle="看到喜欢的攻略，点书签就能收藏。" action="去发现看看" @press="browse" />
 			</template>
 		</view>
+		<removal-sheet
+			v-if="pendingRemoval"
+			title="取消收藏这篇笔记？"
+			:content="pendingRemoval.preview?.title || '旅行笔记 #' + pendingRemoval.id"
+			action="取消收藏" keep="保留收藏"
+			@cancel="pendingRemoval = undefined" @confirm="remove"
+		/>
 	</view>
 </template>
 
@@ -47,7 +55,7 @@
 	import { account } from '@/utils/navigation'
 	import { fallbackCover } from './breeze'
 	import { collections, type Collection } from './discover'
-	import { confirm } from './actions'
+	import RemovalSheet from './removal-sheet.vue'
 	import { openNote, useNoteActions } from './note-actions'
 	import { travelNoticeAccepted } from './notice'
 	import TravelPrompt from './travel-prompt.vue'
@@ -58,6 +66,7 @@
 	const auth = useAuthStore()
 	const actions = useNoteActions()
 	const items = ref<Collection[]>([])
+	const pendingRemoval = ref<Collection>()
 	const broken = ref<Record<string, boolean>>({})
 	const next = ref<string | null>(null)
 	const busy = ref(false)
@@ -87,6 +96,7 @@
 	}
 	function reset() {
 		version++
+		pendingRemoval.value = undefined
 		items.value = []
 		broken.value = {}
 		next.value = null
@@ -108,10 +118,12 @@
 		items.value = items.value.filter(item => item.id !== id)
 		if (!items.value.length && next.value) void load()
 	}
-	async function remove(item: Collection) {
+	async function remove() {
+		const item = pendingRemoval.value
+		if (!item) return
+		pendingRemoval.value = undefined
 		const ticket = version
-		if (!await confirm('取消收藏？', item.preview?.title || '旅行笔记 #' + item.id, '取消收藏')) return
-		if (ticket === version && await actions.update(item.id, 'removeCollection')) discard(item.id)
+		if (await actions.update(item.id, 'removeCollection') && ticket === version) discard(item.id)
 	}
 	onShow(() => {
 		for (const item of items.value) {
@@ -126,16 +138,17 @@
 
 <style scoped>
 	@import './travel.css';
-	.travel-header { height: 0; }
-	.content { position: relative; background: #f5f8fc; border-radius: 25px 25px 0 0; margin-top: -22px; padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); }
-	.heading { min-height: 44px; margin-bottom: 8px; }
-	.saved { position: relative; background: white; border-radius: 18px; padding: 11px 14px 11px 11px; margin-bottom: 13px; box-shadow: 0 5px 18px #215b9209; }
-	.saved .read { text-align: left; gap: 15px; }
-	.read .grow { display: flex; flex-direction: column; justify-content: space-between; min-height: 104px; }
-	.cover { flex: none; width: 26%; height: 112px; border-radius: 13px; background: #edf3fc; }
-	.title { line-height: 1.45; font-size: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+	.content { padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
+	.heading { margin-bottom: 12px; }
+	.list { padding: 4px 12px; background: #fff; border-radius: 22px; }
+	.saved { padding: 12px 0; gap: 4px; }
+	.saved + .saved { border-top: 1px solid #f4f4f5; }
+	.saved .read { gap: 12px; text-align: left; }
+	.cover { width: 78px; height: 78px; flex: none; border-radius: 14px; }
+	.title { line-height: 1.42; margin: 4px 0; font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 	.meta { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-	.date { font-size: 12px; color: #627389; }
-	.remove { width: 44px; position: absolute; right: 5px; bottom: 4px; }
+	.date { font-size: 12px; color: #71717a; }
+	.remove { width: 44px; flex: none; }
 	.more { width: 100%; margin-top: 10px; font-size: 14px; }
+	.browse { width: 100%; margin: 16px 0; font-weight: 600; }
 </style>

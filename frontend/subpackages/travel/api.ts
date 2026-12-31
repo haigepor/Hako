@@ -58,6 +58,97 @@ export type Board = ReturnType<typeof board>
 export type Mark = { kind: 'wish'; place: Place } | { kind: 'route' | 'like' | 'share'; target: string }
 export type Road = { points: Point[]; meters: number; minutes: number }
 export type Pace = 'slow' | 'regular' | 'full'
+export type PackingGroup = '证件' | '数码' | '日化' | '衣物' | '其他'
+export type PackingOwner = 'me' | 'partner' | 'both'
+export type PackingItem = { id: string; title: string; group: PackingGroup; owner: PackingOwner; checked: boolean }
+
+function packingItem(value: unknown): PackingItem {
+	const row = object(value)
+	const group = str(row.group)
+	const owner = str(row.owner)
+	if (!['证件', '数码', '日化', '衣物', '其他'].includes(group)) invalid()
+	if (!['me', 'partner', 'both'].includes(owner)) invalid()
+	return {
+		id: str(row.id),
+		title: str(row.title),
+		group: group as PackingGroup,
+		owner: owner as PackingOwner,
+		checked: bool(row.checked)
+	}
+}
+
+function companion(value: unknown) {
+	const row = object(value)
+	const version = num(row.version)
+	const budgetCents = num(row.budgetCents)
+	if (!Number.isInteger(version) || version < 0 || !Number.isInteger(budgetCents) || budgetCents < 0) invalid()
+	return {
+		packing: list(row.packing, packingItem),
+		visited: list(row.visited, str),
+		budgetCents,
+		version
+	}
+}
+export type TripCompanion = ReturnType<typeof companion>
+
+function parsedGuide(value: unknown) {
+	const row = object(value)
+	return {
+		byAi: bool(row.byAi),
+		provider: row.provider === undefined ? undefined : str(row.provider),
+		cloudModel: row.cloudModel === undefined ? undefined : str(row.cloudModel),
+		spots: list(row.spots, entry => {
+			const item = object(entry)
+			return {
+				name: str(item.name),
+				day: num(item.day),
+				minutes: num(item.minutes),
+				note: str(item.note)
+			}
+		})
+	}
+}
+export type ParsedGuide = ReturnType<typeof parsedGuide>
+export type ParsedGuideSpot = ParsedGuide['spots'][number]
+
+function tripExpenses(value: unknown) {
+	const row = object(value)
+	return {
+		startDate: str(row.startDate),
+		endDate: str(row.endDate),
+		budgetCents: num(row.budgetCents),
+		totalCents: num(row.totalCents),
+		mineCents: num(row.mineCents),
+		partnerCents: num(row.partnerCents),
+		count: num(row.count),
+		breakdown: list(row.breakdown, entry => {
+			const item = object(entry)
+			return { category: str(item.category), amountCents: num(item.amountCents) }
+		}),
+		bills: list(row.bills, entry => {
+			const item = object(entry)
+			return {
+				id: str(item.id),
+				spentAt: str(item.spentAt),
+				amountCents: num(item.amountCents),
+				category: str(item.category),
+				merchant: str(item.merchant),
+				note: str(item.note),
+				mine: bool(item.mine)
+			}
+		})
+	}
+}
+export type TripExpenses = ReturnType<typeof tripExpenses>
+
+export function parseGuide(text: string, city?: string) {
+	return request('/travel/parse-guide', parsedGuide, {
+		method: 'POST',
+		cloud: true,
+		data: city ? { text, city } : { text },
+		timeout: 45000
+	})
+}
 
 function plan(value:unknown, trip:Trip, count:number, size:number) {
 	const row = object(value)
@@ -168,6 +259,15 @@ export function travel(spaceId: string | null) {
 				const r = object(v)
 				return { points: list(r.points, point), minutes: num(r.minutes), meters: num(r.meters) }
 			}, { method: 'POST', data: { points: points.map(({latitude, longitude}) => ({latitude, longitude})) } })
+		},
+		getCompanion(tripId: string) {
+			return request(`${url}/trips/${tripId}/companion`, companion)
+		},
+		saveCompanion(tripId: string, data: TripCompanion) {
+			return request(`${url}/trips/${tripId}/companion`, companion, { method: 'POST', data })
+		},
+		expenses(tripId: string) {
+			return request(`${url}/trips/${tripId}/expenses`, tripExpenses)
 		}
 	}
 }

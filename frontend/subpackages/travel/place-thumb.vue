@@ -1,5 +1,5 @@
 <template>
-	<view class="picture" :style="{ width:size+'px', height:size+'px' }">
+	<view class="picture" :style="{ width:size+'px', height:size+'px', backgroundColor: source ? '#f4f4f5' : marker.color + '14' }">
 		<image v-if="source" :key="source" class="spot-photo" :src="source" :data-src="source" mode="aspectFill" lazy-load @error="onError" />
 		<hako-icon v-else :name="marker.icon" :color="marker.color" :size="size < 44 ? 17 : 21" />
 	</view>
@@ -11,7 +11,7 @@
 	import type { Place } from './api'
 	import { symbol } from './atlas-geometry'
 	import { spotThumbnail } from './atlas'
-	import { failedPhotoUrl, fallbackCover, placeCover } from './breeze'
+	import { failedPhotoUrl, placeCover } from './breeze'
 
 	const props = defineProps({
 		place: { type: Object as PropType<Place>, required: true },
@@ -22,8 +22,7 @@
 	// 缩略图失败不清除原图；地图和行程详情仍可单独加载高清图。
 	const source = computed(() => {
 		const url = spotThumbnail(props.cover || placeCover(props.place))
-		if (url && !failed.value.has(url)) return url
-		return failed.value.has(fallbackCover) ? '' : fallbackCover
+		return failed.value.has(url) ? '' : url
 	})
 	function onError(event: Event) {
 		failed.value.add(failedPhotoUrl(event))
@@ -32,6 +31,6 @@
 </script>
 
 <style scoped>
-	.picture { display:flex; flex:none; align-items:center; justify-content:center; overflow:hidden; border-radius:12px; background:linear-gradient(135deg,#edf3fa,#f6f9fd); }
+	.picture { display:flex; flex:none; align-items:center; justify-content:center; overflow:hidden; border-radius:14px; }
 	.picture image { display:block; width:100%; height:100%; }
 </style>

@@ -147,7 +147,7 @@
 
 <style scoped>
 	@import './travel.css';
-	.discoveries { padding:16px 16px calc(24px + env(safe-area-inset-bottom)); background:#f5f8fc; }
+	.discoveries { padding:16px 16px calc(24px + env(safe-area-inset-bottom)); background:#f4f4f5; }
 	.discoveries.detail { padding:18px 18px calc(95px + env(safe-area-inset-bottom)); background:white; }
 	.heading { margin-bottom:14px; }
 	.heading .hint { margin-top:3px; }

@@ -4,7 +4,7 @@
 		<map id="atlas" class="map" :latitude="startPoint.latitude" :longitude="startPoint.longitude" :scale="startZoom"
 			:enable-rotate="false" :enable-overlooking="false" :enable-poi="false"
 			:markers="markers" :polyline="lines" @regionchange="regionChanged"
-			@markertap="markerTap" @labeltap="markerTap" @callouttap="markerTap" />
+			@markertap="markerTap" @labeltap="markerTap" @callouttap="markerTap" @tap="mapTap" />
 		<!-- #endif -->
 		<!-- #ifdef H5 -->
 		<view class="map sketch"
@@ -47,10 +47,13 @@
 			</button>
 		</view>
 		<!-- #endif -->
-		<view class="tools" :class="{ compact: frame.height - inset < 232 }">
+		<view class="tools" :class="{ compact: frame.height - inset < 268 }">
 			<button class="wish" hover-class="none" :aria-selected="saved" @click.stop="emit('toggleSaved')">
 				<hako-icon :name="saved ? 'bookmarkOn' : 'bookmark'" :size="19" :color="saved ? theme.accent : '#344156'" />
 				<text>{{ saved ? '全部' : '想去' }}</text>
+			</button>
+			<button hover-class="none" aria-label="定位到我的位置" @click.stop="locateMe">
+				<hako-icon name="pin" :size="20" :color="userLocation ? theme.accent : '#71717a'" />
 			</button>
 			<button hover-class="none" aria-label="复位地图视野" @click.stop="reset">
 				<hako-icon name="overview" :size="22" :color="theme.accent" />
@@ -69,7 +72,8 @@
 	import { useTheme } from '@/composables/useTheme'
 	import type { Spot } from './atlas'
 	import type { Point } from './api'
-	import { centered, corners, districtView, directionArrows, stationLabels, fit, fromRegion, mapMarkers, placeMarkers, placePins, routePins, maxZoom, screenPoint, type Frame } from './atlas-geometry'
+	import { type RoutePlan } from './qqmap'
+	import { centered, corners, districtView, directionArrows, stationLabels, fit, fitPoints, fromRegion, mapMarkers, placeMarkers, placePins, routePins, maxZoom, screenPoint, type Frame } from './atlas-geometry'
 
 	const props = defineProps({
 		center: { type: Object as PropType<Point>, required: true },
@@ -77,12 +81,14 @@
 		selected: { type: Number, required: true },
 		chosen: { type: Array as PropType<number[]>, required: true },
 		route: { type: Array as PropType<Spot[]>, required: true },
+		routePlan: { type: Object as PropType<RoutePlan>, default: undefined },
+		userLocation: { type: Object as PropType<Point | null>, default: null },
 		fitKey: { type: Number, required: true },
 		panel: { type:String, required:true },
 		inset: { type:Number, required:true },
 		saved: Boolean
 	})
-	const emit = defineEmits<{ select: [id: number]; toggleSaved: [] }>()
+	const emit = defineEmits<{ select: [id: number]; toggleSaved: []; locate: [] }>()
 	const { theme } = useTheme()
 	const owner = getCurrentInstance()?.proxy
 	// 从全城搜索进入时，原生底图首次挂载就使用目标坐标，避免初始化覆盖 includePoints。
@@ -155,7 +161,26 @@
 	}
 	function reset() {
 		const size = { width:frame.value.width, height:Math.max(90,frame.value.height-props.inset-24) }
-		show({ ...fit(size,visible.value,props.center), height:frame.value.height })
+		const extra = props.routePlan?.points?.length ? props.routePlan.points : []
+		const fitted = extra.length
+			? fitPoints(size, [...visible.value.map(s => s.place), ...extra], props.center)
+			: fit(size, visible.value, props.center)
+		show({ ...fitted, height:frame.value.height })
+	}
+	let followLocation = false
+	watch(() => props.userLocation, point => {
+		if (point && followLocation) locateMe()
+	})
+	function locateMe() {
+		followLocation = !props.userLocation
+		if (props.userLocation) {
+			show(centered(frame.value, props.userLocation, Math.max(14, frame.value.zoom)))
+		} else {
+			emit('locate')
+		}
+	}
+	function mapTap() {
+		if (props.selected && Date.now() >= ignoreTapUntil) emit('select', 0)
 	}
 	function focus() {
 		const spot = visible.value.find(s => s.id === props.selected)
@@ -234,7 +259,11 @@
 		else measure('resize')
 	}, { flush: 'post' })
 
+	watch(() => props.routePlan, plan => {
+		if (mounted && plan?.points.length && !props.selected) reset()
+	}, { flush: 'post' })
 	// #ifndef H5
+	const USER_MARKER_ID = 999998
 	let context: UniNamespace.MapContext
 	let regionTimer: ReturnType<typeof setTimeout>
 	let regionVersion = 0
@@ -279,22 +308,49 @@
 	}
 	function markerTap(event: { detail?: { markerId?: number }; markerId?: number }) {
 		const id = event.detail?.markerId ?? event.markerId
-		if (id === undefined) return
+		if (id === undefined || id === USER_MARKER_ID) return
 		if (props.route.length) activate(id)
 		else selectPlace(id)
 	}
 	const markers = computed(() => {
 		const accent = theme.value.accent
-		if (!props.route.length) return placeMarkers(frame.value,props.spots,props.selected,props.inset,props.chosen,accent)
-		return mapMarkers(frame.value,pins.value.map(pin => ({
-			id:pin.id, point:pin.point, name:pin.name, active:pin.active,
-			number:pin.text, color:accent, group:pin.members.length > 1
-		})),props.inset)
+		const userPin = props.userLocation ? [{
+			id: USER_MARKER_ID, point: props.userLocation, name: '', color: '#006fee', kind: 'user' as const
+		}] : []
+		if (!props.route.length) {
+			return [
+				...placeMarkers(frame.value,props.spots,props.selected,props.inset,props.chosen,accent),
+				...(userPin.length ? mapMarkers(frame.value, userPin, props.inset) : [])
+			]
+		}
+		return mapMarkers(frame.value,[
+			...pins.value.map(pin => ({
+				id:pin.id, point:pin.point, name:pin.name, active:pin.active,
+				number:pin.text, color:accent, group:pin.members.length > 1
+			})),
+			...userPin
+		],props.inset)
 	})
-	const lines = computed(() => props.route.length < 2 ? [] : [{
-		points: props.route.map(({ place }) => ({ latitude: place.latitude, longitude: place.longitude })),
-		color: theme.value.accent+'ca', width: 3, arrowLine:true, borderColor: '#ffffff', borderWidth: 1
-	}])
+	const lines = computed(() => {
+		if (props.route.length < 2) return []
+		if (props.routePlan && props.routePlan.points.length > 1) {
+			const walking = props.routePlan.mode === 'walking'
+			const modeColor = theme.value.accent
+			return [{
+				points: props.routePlan.points,
+				color: modeColor,
+				width: props.routePlan.partialFallback ? 5 : 6,
+				dottedLine: walking,
+				arrowLine: !walking,
+				borderColor: '#ffffff',
+				borderWidth: 1
+			}]
+		}
+		return [{
+			points: props.route.map(({ place }) => ({ latitude: place.latitude, longitude: place.longitude })),
+			color: theme.value.accent+'ca', width: 3, arrowLine:true, borderColor: '#ffffff', borderWidth: 1
+		}]
+	})
 	// #endif
 
 	// #ifdef H5
@@ -371,7 +427,7 @@
 	.annotations .place-label {
 		pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 5px;
 		position: absolute; padding: 0 10px 0 8px; margin: 0; border-radius: 22px;
-		background: rgba(255, 255, 255, .97); color: #15263b;
+		background: rgba(255, 255, 255, .97); color: #18181b;
 		line-height: 1.25; font-size: 12.5px; font-weight: 600; box-sizing: border-box;
 		border: 1px solid rgba(24, 24, 27, .1);
 		box-shadow: 0 3px 10px rgba(15, 23, 42, .11), 0 1px 2px rgba(15, 23, 42, .05);
@@ -415,9 +471,9 @@
 	.atlas-window .tools .wish { font-size: 11px; font-weight: 500; color: #3f3f46; flex-direction: column; gap: 2px; height: 52px; border-radius: 16px; line-height: 1.15; }
 	.tools button::after,.sketch .pin::after { border: none; }
 	.tools button[disabled] { opacity: .5; }
-	.atlas-window .tools button:nth-child(3) { margin-bottom:0; border-radius: 22px 22px 0 0; }
-	.atlas-window .tools button:nth-child(4) { border-radius: 0 0 22px 22px; margin-bottom: 0; border-top: 1px solid #edf1f6; }
-	.tools.compact button:nth-child(n+3) { display:none; }
+	.atlas-window .tools button:nth-child(4) { margin-bottom:0; border-radius: 22px 22px 0 0; }
+	.atlas-window .tools button:nth-child(5) { border-radius: 0 0 22px 22px; margin-bottom: 0; border-top: 1px solid #edf1f6; }
+	.tools.compact button:nth-child(n+4) { display:none; }
 	/* #ifdef H5 */
 	.sketch { touch-action:none; user-select:none; cursor:grab; background:radial-gradient(#6296b129 1px,transparent 1.2px) 0 0/22px 22px,radial-gradient(ellipse at 5% 10%,#e0f3ea,transparent 63%),radial-gradient(ellipse at 98% 94%,#d9edff,transparent 68%),#f4f7fb; }
 	.range,.band { position: absolute; pointer-events: none; }

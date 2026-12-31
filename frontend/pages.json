@@ -18,7 +18,17 @@
 		},
 		{ "root": "subpackages/ledger", "pages": [{ "path": "index", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }] },
 		{ "root": "subpackages/dates", "pages": [{ "path": "index", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }] },
-		{ "root": "subpackages/travel", "pages": [{ "path": "index", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }, { "path": "note", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }, { "path": "collections", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }] },
+		{
+			"root": "subpackages/travel",
+			"pages": [
+				{ "path": "index", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "atlas" },
+				{ "path": "trip", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "footprints", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "note", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } },
+				{ "path": "collections", "style": { "enablePullDownRefresh": true, "backgroundTextStyle": "dark" } }
+			]
+		},
 		{
 			"root": "subpackages/account",
 			"pages": [

@@ -168,7 +168,7 @@
 	.matches { margin-bottom: 10px; }
 	.heading { font-size: 19px; min-height: 44px; }
 	.heading .touch { gap: 5px; font-weight: 550; }
-	.matches:not(.embedded) { background:white; border-radius:22px; padding:6px 15px; margin:4px 0 18px; box-shadow:0 3px 14px #1b426209; }
+	.matches:not(.embedded) { background:white; border-radius:22px; padding:6px 15px; margin:4px 0 18px; box-shadow:0 3px 14px #18181b08; }
 	.places:not(.compact) { padding:0; }
 	.places .place.main { padding:8px 0; gap:12px; }
 	.main .strong { font-size: 17px; line-height: 1.35; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

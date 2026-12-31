@@ -2,9 +2,9 @@
 	<view class="life travel reading" :style="{ '--accent': theme.accent, '--tint': theme.tint }">
 		<view class="travel-header">
 			<hako-header :title="item ? '' : '旅行笔记'" glass />
-			<view v-if="item" class="row author">
+			<view v-if="item" class="row author" :style="{ right: authorRight + 'px' }">
 				<image v-if="item.author.avatar && !failedFaces[item.author.avatar]" :src="item.author.avatar" class="face" mode="aspectFill" @error="failedFaces[item.author.avatar] = true" />
-				<view v-else class="face center"><hako-icon name="user" color="#76849a" :size="17" /></view>
+				<view v-else class="face center"><hako-icon name="user" color="#71717a" :size="17" /></view>
 				<view class="grow">
 					<view class="strong ellipsis">{{ item.author.name }}</view>
 					<view class="hint ellipsis">{{ item.city }}{{ item.category ? ' · ' + item.category : '' }}</view>
@@ -16,7 +16,7 @@
 				<swiper class="slides" :current="slide" :duration="180" :style="{ height: slideHeight }" @change="slide = $event.detail.current">
 					<swiper-item v-for="(src,i) in item.images" :key="i">
 						<button hover-class="none" v-if="broken[i]" class="center retry" @click="broken[i] = false">图片加载失败，点击重试</button>
-						<image v-else-if="Math.abs(i - slide) <= 1" class="frame" :src="src" mode="aspectFit" @load="measureImage(i,$event)" @click="preview(src)" @error="broken[i] = true" />
+						<image v-else-if="Math.abs(i - slide) <= 1" class="frame" :src="src" mode="aspectFill" @load="measureImage(i,$event)" @click="preview(src)" @error="broken[i] = true" />
 					</swiper-item>
 				</swiper>
 				<text v-if="item.images.length > 1" class="position">{{ slide + 1 }} / {{ item.images.length }}</text>
@@ -35,7 +35,7 @@
 				<view class="section">公开评论{{ total ? ' · ' + total : '' }}</view>
 				<view v-for="c in replies" :key="c.id" class="row response">
 					<image v-if="c.author.avatar && !failedFaces[c.author.avatar]" class="face" :src="c.author.avatar" lazy-load mode="aspectFill" @error="failedFaces[c.author.avatar] = true" />
-					<view v-else class="face center"><hako-icon name="user" color="#76849a" :size="17" /></view>
+					<view v-else class="face center"><hako-icon name="user" color="#71717a" :size="17" /></view>
 					<view class="grow">
 						<view class="between hint"><text>{{ c.author.name }}{{ c.replyTo ? ' 回复 ' + c.replyTo : '' }}</text><text v-if="c.likes">{{ c.likes }} 赞</text></view>
 						<hako-comment-text class="reply-text" :text="c.content" />
@@ -52,7 +52,7 @@
 				<note-grid :items="others" />
 			</view>
 			<view class="row footer">
-				<button hover-class="none" class="compose row grow" @click="compose"><hako-icon name="edit" :size="16" color="#697589" />写一条公开评论…</button>
+				<button hover-class="none" class="compose row grow" @click="compose"><hako-icon name="edit" :size="16" color="#71717a" />写一条公开评论…</button>
 				<button hover-class="none" class="row touch" :disabled="actions.pending[id]" :aria-label="state?.liked ? '取消点赞' : '点赞'" @click="actions.update(id,'like')">
 					<hako-icon :name="state?.liked ? 'heartOn' : 'heart'" :color="state?.liked ? theme.accent : '#334155'" />{{ state?.likes ?? item.likes }}
 				</button>
@@ -66,7 +66,7 @@
 			<hako-skeleton v-else layout="note" label="正在加载笔记" />
 		</view>
 		<hako-sheet travel v-if="writing" title="发布公开评论" @close="writing = false">
-			<view class="row hint"><hako-icon name="globe" :size="16" color="#637a91" />所有浏览这篇笔记的人都能看到你的昵称和评论。</view>
+			<view class="row hint"><hako-icon name="globe" :size="16" color="#71717a" />所有读者都能看到你的昵称和评论。</view>
 			<view class="comment-field">
 				<textarea v-model="draft" focus maxlength="300" placeholder="有什么旅行经验想分享？" />
 				<view class="hint">{{ draft.length }}/300</view>
@@ -100,6 +100,13 @@
 	import TravelPrompt from './travel-prompt.vue'
 
 	const { theme } = useTheme()
+	let authorRight = 104
+	// #ifdef MP-WEIXIN
+	const capsule = uni.getMenuButtonBoundingClientRect()
+	const { windowWidth } = uni.getWindowInfo()
+	const pageRight = (windowWidth + Math.min(windowWidth, 480)) / 2
+	authorRight = Math.max(96, Math.ceil(pageRight - capsule.left + 10))
+	// #endif
 	const failedFaces = ref<Record<string,boolean>>({})
 	const auth = useAuthStore()
 	const actions = useNoteActions()
@@ -116,7 +123,7 @@
 	const ratios = ref<Record<number,number>>({})
 	const slideHeight = computed(() => {
 		const ratio = ratios.value[slide.value] || ratios.value[0] || 1.12
-		return 'min(' + Math.max(50,ratio*100) + 'vw,62vh,600px)'
+		return 'min(' + Math.min(78, Math.max(50,ratio*100)) + 'vw,42vh,460px)'
 	})
 	function measureImage(index:number, event: Event) {
 		const size = (event as CustomEvent<{ width:number; height:number }>).detail
@@ -259,34 +266,35 @@
 
 <style scoped>
 	@import './travel.css';
-	.life.reading { color:#18181b; background:white; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+	.life.reading { color:#18181b; background:white; padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
 	.reading .travel-header { background: #fff; border-bottom: 1px solid #0000000a; }
 	.author { position: absolute; z-index: 3; left: 55px; right: 104px; bottom: 0; height: 44px; gap: 8px; }
 	.author .strong { font-size:15px; font-weight:650; line-height:1.3; }
 	.author .face { width:36px; height:36px; }
 	.author .hint { color:#71717a; font-size:12px; line-height:1.35; }
+	.ellipsis { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 	.copy { background: white; }
 	.face { width: 30px; height: 30px; flex: none; border-radius: 50%; background: #edf1f5; }
-	.gallery { position:relative; background:#f6f7fa; }
+	.gallery { position:relative; background:white; }
 	.slides { transition:height 180ms ease-out; }
-	.comment-field { padding:14px; background:#f2f7fc; border-radius:16px; margin:16px 0 24px; }
-	.comment-field textarea { width:100%; height:min(16vh,128px); line-height:1.65; }
-	.comment-field .hint { text-align:right; font-variant-numeric:tabular-nums; }
+	.comment-field { padding: 14px; background: #f4f4f5; border-radius: 18px; margin: 16px 0 20px; }
+	.comment-field textarea { width: 100%; height: min(16vh, 128px); line-height: 1.65; color: #18181b; }
+	.comment-field .hint { text-align: right; font-variant-numeric: tabular-nums; }
 	.frame,.gallery .retry { width: 100%; height: 100%; }
-	.position { position: absolute; top: 14px; right: 14px; pointer-events:none; font-size: 12px; color: white; padding: 4px 10px; border-radius: 16px; background: #121926a6; }
-	.copy { padding: 18px 20px; }
-	.headline { font-size:20px; font-weight:700; line-height:1.44; color:#18181b; letter-spacing:-.01em; }
-	.prose,.reply-text { white-space: pre-wrap; display: block; margin-top: 12px; font-size:15.5px; line-height:1.82; color:#27272a; }
-	.reading .map-link { background: #f2f7fc; width: 100%; margin: 16px 0 4px; padding: 12px; border-radius: 16px; gap: 12px; }
-	.section { font-weight:700; font-size:16px; padding:12px 0; }
-	.copy .section { border-top:1px solid #f1f1f3; margin-top:20px; padding-top:18px; }
-	.recommend { background:#f5f6f8; }
-	.recommend .section { padding:6px 6px 12px; }
+	.position { position: absolute; bottom: 14px; right: 14px; pointer-events: none; font-size: 12px; color: white; padding: 4px 10px; border-radius: 999px; background: rgba(24, 24, 27, 0.58); backdrop-filter: blur(8px); }
+	.copy { padding: 20px; }
+	.headline { font-size: 20px; font-weight: 700; line-height: 1.44; color: #18181b; letter-spacing: -.015em; }
+	.prose,.reply-text { white-space: pre-wrap; display: block; margin-top: 12px; font-size: 15px; line-height: 1.8; color: #3f3f46; }
+	.reading .map-link { background: #f4f4f5; width: 100%; margin: 16px 0 4px; padding: 12px 14px; border-radius: 18px; gap: 12px; }
+	.section { font-weight: 700; font-size: 16px; color: #18181b; padding: 12px 0; }
+	.copy .section { border-top: 1px solid #f4f4f5; margin-top: 20px; padding-top: 18px; }
+	.recommend { background: #f5f5f5; }
+	.recommend .section { padding: 6px 6px 12px; }
 	.copy .response { margin-bottom: 14px; gap: 10px; align-items: flex-start; }
 	.reply-text { margin-top: 3px; font-size: 15px; line-height: 1.6; }
-	.recommend,.status { padding:12px; }
+	.recommend,.status { padding: 14px; }
 	.status { min-height: 45vh; }
-	.reading .footer { gap: 12px; font-size:14px; padding:9px 16px max(10px,env(safe-area-inset-bottom)); }
-	.footer .touch { gap: 4px; }
-	.footer .compose { padding: 0 12px; border-radius: 24px; height: 44px; color: #667386; background: #f3f5f8; }
+	.reading .footer { gap: 12px; font-size: 14px; padding: 10px 16px max(20px, env(safe-area-inset-bottom)); background: white; }
+	.footer .touch { gap: 4px; color: #3f3f46; }
+	.footer .compose { padding: 0 14px; border-radius: 999px; height: 44px; color: #71717a; background: #f4f4f5; }
 </style>

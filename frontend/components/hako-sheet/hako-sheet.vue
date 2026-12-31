@@ -96,10 +96,15 @@
 	@media (prefers-reduced-motion: reduce) {
 		.veil .mask, .veil .sheet { transition: none !important; animation: none !important; }
 	}
-	.breeze .sheet { border-radius: 27px 27px 0 0; color: #15263b; }
-	.breeze .mask { background: linear-gradient(#0c223644,#0e253f73); }
-	.breeze .grip { width: 42px; background: #d9e2eb; }
-	.breeze .caption { font-size: 22px; }
-	.breeze .close-icon { border-radius: 50%; background: #f1f5f9; }
+	.breeze .sheet { border-radius: 28px 28px 0 0; color: #18181b; box-shadow: 0 -4px 20px rgba(24,24,27,.06); }
+	.breeze .mask { background: rgba(24,24,27,.32); }
+	.breeze .grip { width: 38px; height: 5px; background: #d4d4d8; }
+	.breeze .caption { font-size: 19px; letter-spacing: -.02em; }
+	.breeze .close-icon { width: 36px; height: 36px; border-radius: 50%; background: #f5f5f5; }
 	.title-art { width: min(65vw, 276px); height: min(20.25vw, 86px); margin: -12px 0 -8px -12px; }
+	.breeze .handle { padding: 12px 0 7px; }
+	.breeze .sheet-head { z-index: 5; padding-bottom: 12px; }
+	.breeze .sheet-btn { min-width: 44px; height: 44px; }
+	.breeze .sheet-title { font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+	.breeze .sheet { scroll-padding: 90px 0; }
 </style>

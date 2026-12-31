@@ -10,11 +10,6 @@ export function breeze(name: Scene | Mast | 'notice' | 'share') {
 	return artwork + 'travel/breeze-v1/' + name + '.webp'
 }
 
-const scenic = artwork + 'travel/breeze-v2/'
-export function loadTravelInk() {
-	uni.loadFontFace({ family: 'TravelInk', source: 'url("' + scenic + 'ink.woff")' })
-}
-
 export const fallbackCover = artwork + 'travel/breeze-v3/plane.webp'
 
 // 根据触发错误的图片识别请求，避免切换地点后将新图标为失效。
@@ -23,7 +18,19 @@ export function failedPhotoUrl(event: Event) {
 	return image.dataset.src
 }
 
+function destinationArt(text: string) {
+	if (/北京|故宫博物院|颐和园|圆明园|天坛公园|八达岭/.test(text)) return '/subpackages/travel/static/journal-beijing.jpg'
+	if (/厦门|鼓浪屿|菽庄花园|沙坡尾|日光岩/.test(text)) return '/subpackages/travel/static/journal-xiamen.jpg'
+}
+
+// 先看行程名，再按站点识别；导出画布只使用分包里的本地图片。
+export function journalCover(trip: Trip) {
+	return destinationArt(trip.title) || destinationArt(trip.days.flatMap(day => day.stops.map(s => s.place.name)).join(' '))
+}
+
 export function tripScene(trip: Trip) {
+	const cover = journalCover(trip)
+	if (cover) return cover
 	const text = trip.title + ' ' + trip.days.map(day => day.stops[0]?.place.name).join(' ')
 	if (/大理|洱海|古城|田园|湖|喜洲/.test(text)) return breeze('lake')
 	if (/深圳|海|湾|岛|滩/.test(text)) return breeze('coast')
