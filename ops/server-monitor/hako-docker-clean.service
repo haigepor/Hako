@@ -1,0 +1,14 @@
+[Unit]
+Description=Prune aged build cache and untagged images only
+After=docker.service
+Requisite=docker.service
+
+[Service]
+Type=oneshot
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=20min
+ExecStartPre=/usr/bin/stat -f -c "FreeBefore %%a %%S" /
+ExecStart=/usr/bin/docker builder prune --force --all --filter until=72h
+ExecStart=/usr/bin/docker image prune --force --filter until=168h
+ExecStartPost=/usr/bin/stat -f -c "FreeAfter %%a %%S" /

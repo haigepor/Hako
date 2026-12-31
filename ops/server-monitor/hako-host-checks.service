@@ -1,0 +1,18 @@
+[Unit]
+Description=Read host health and backup metadata for Hako
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/services/hako-monitor
+ExecStart=/usr/bin/python3 -I host-checks.py
+TimeoutStartSec=25s
+UMask=0027
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/srv/services/hako-monitor/host
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_READ_SEARCH

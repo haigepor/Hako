@@ -28,6 +28,10 @@ project.private.config.json
 
 # Local deployment, diagnostics and design archives
 /compose.yaml
+/ops/server-monitor/monitor.nginx.conf
+/ops/server-monitor/data/
+/ops/server-monitor/host/
+/ops/server-monitor/panel.js
 /ops/xhs/
 /ops/xhs-spider/
 /docs/local/

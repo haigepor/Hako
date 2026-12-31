@@ -1,0 +1,32 @@
+name: hako-monitor
+services:
+  collector:
+    image: node:24-bookworm-slim
+    pull_policy: never
+    command: ["node", "/monitor/collector.ts"]
+    user: "10001:33"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    cpus: 0.15
+    pids_limit: 32
+    restart: unless-stopped
+    volumes:
+      - ./collector.ts:/monitor/collector.ts:ro
+      - ./metrics.ts:/monitor/metrics.ts:ro
+      - ./health.ts:/monitor/health.ts:ro
+      - ./host:/host:ro
+      - /sys/class/net/eth0/statistics:/counters:ro
+      - ./data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /data/live.json && test $$(($$(date +%s)-$$(stat -c %Y /data/live.json))) -lt 45"]
+      interval: 30s
+      start_period: 10s
+      timeout: 3s
+      retries: 2
+    logging:
+      options:
+        max-size: "1m"
+        max-file: "2"

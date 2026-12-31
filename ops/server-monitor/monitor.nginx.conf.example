@@ -1,0 +1,36 @@
+# Include inside the administrator HTTPS server block.
+sub_filter '</html>' '<script type="module" src="/server-panel.js"></script></html>';
+
+location = /server-panel.js {
+    alias /srv/services/hako-monitor/panel.js;
+    default_type application/javascript;
+    expires -1;
+}
+
+# /admin/session is always 200, even for guests. Use the read-only session-gated status route.
+location = /_monitor_session {
+    internal;
+    proxy_pass http://hako_admin_session/login/status;
+    proxy_method GET;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_set_header Host $server_name;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Authorization "";
+}
+
+location ~ ^/admin/monitor/(live|history)\.json$ {
+    limit_req zone=hako_admin burst=15 nodelay;
+    limit_except GET { deny all; }
+    auth_request /_monitor_session;
+    alias /srv/services/hako-monitor/data/$1.json;
+    default_type application/json;
+    add_header Cache-Control "private, no-store" always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Frame-Options DENY always;
+    add_header X-Content-Type-Options nosniff always;
+    gzip on;
+    gzip_types application/json;
+    etag off;
+    if_modified_since off;
+}
